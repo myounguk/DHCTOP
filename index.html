@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DHC TOP 최고위과정 3기</title>
-    <!-- 스마트폰 홈 화면 앱 아이콘 & 파비콘 (dhc.png 적용) -->
+    <!-- 스마트폰 홈 화면 앱 아이콘 & 파비콘 (dhc.png) -->
     <link rel="apple-touch-icon" href="dhc.png">
     <link rel="apple-touch-icon" sizes="152x152" href="dhc.png">
     <link rel="apple-touch-icon" sizes="180x180" href="dhc.png">
@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="DHC TOP">
     
-    <!-- ★ [카카오톡/SNS 링크 공유 미리보기 설정 (Open Graph)] ★ -->
+    <!-- 카카오톡/SNS 링크 공유 미리보기 설정 (Open Graph) -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="DHC TOP 원우회">
     <meta property="og:title" content="⛳ DHC TOP 최고위 3기 원우회 어플">
@@ -41,7 +41,7 @@
 </head>
 <body class="text-slate-800 antialiased pb-24 selection:bg-emerald-100">
 
-    <!-- 1. 프리미엄 상단 헤더 -->
+    <!-- 1. 상단 프리미엄 헤더 -->
     <header class="bg-gradient-to-r from-emerald-950 via-slate-900 to-emerald-950 text-white sticky top-0 z-40 shadow-md border-b border-emerald-800/40">
         <div class="max-w-md mx-auto px-4 h-14 flex justify-between items-center">
             <div class="flex items-center gap-2.5">
@@ -55,10 +55,10 @@
                 </div>
             </div>
             
-            <!-- 실시간 동기화 상태 인디케이터 (클라우드 DB 연결 상태 표시) -->
+            <!-- 실시간 동기화 상태 인디케이터 -->
             <button onclick="handleSyncBadgeClick()" id="syncStatusBadge" class="flex items-center gap-1.5 text-[11px] text-emerald-200 bg-white/5 px-2.5 py-1 rounded-full border border-white/10 transition hover:bg-white/10">
                 <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span id="syncText">동기화 확인중</span>
+                <span id="syncText">실시간 동기화</span>
             </button>
         </div>
     </header>
@@ -72,7 +72,7 @@
             <button onclick="logoutAdmin()" class="bg-slate-900 px-2 py-0.5 rounded text-white text-[11px]">로그아웃</button>
         </div>
 
-        <!-- 2. 프리미엄 재정 요약 위젯 (입금/지출 기반 실통장 잔고) -->
+        <!-- 2. 프리미엄 재정 요약 위젯 -->
         <section class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 rounded-3xl p-5 text-white shadow-xl border border-emerald-800/30">
             <div class="absolute -right-10 -bottom-10 w-36 h-36 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
             
@@ -122,19 +122,15 @@
             </div>
         </section>
 
-        <!-- 3단 탭 네비게이션 -->
-        <div class="bg-slate-200/80 p-1 rounded-2xl flex text-xs">
-            <button onclick="switchTab('plan')" id="tabBtnPlan" class="flex-1 py-2.5 rounded-xl tab-active transition-all flex items-center justify-center gap-1">
-                <i class="fa-regular fa-calendar-check"></i>
-                <span>사업계획</span>
+        <!-- ★ 깔끔해진 2단 탭 네비게이션 (50:50 시원한 터치 비율) ★ -->
+        <div class="bg-slate-200/80 p-1.5 rounded-2xl flex text-xs shadow-inner">
+            <button onclick="switchTab('plan')" id="tabBtnPlan" class="flex-1 py-2.5 rounded-xl tab-active transition-all flex items-center justify-center gap-1.5 font-bold">
+                <i class="fa-regular fa-calendar-check text-sm"></i>
+                <span>2027 사업계획</span>
             </button>
-            <button onclick="switchTab('income')" id="tabBtnIncome" class="flex-1 py-2.5 rounded-xl text-slate-600 transition-all flex items-center justify-center gap-1">
-                <i class="fa-solid fa-hand-holding-dollar"></i>
-                <span>회비·입금</span>
-            </button>
-            <button onclick="switchTab('carryover')" id="tabBtnCarryover" class="flex-1 py-2.5 rounded-xl text-slate-600 transition-all flex items-center justify-center gap-1">
-                <i class="fa-solid fa-coins"></i>
-                <span>이월금</span>
+            <button onclick="switchTab('income')" id="tabBtnIncome" class="flex-1 py-2.5 rounded-xl text-slate-600 transition-all flex items-center justify-center gap-1.5 font-medium">
+                <i class="fa-solid fa-hand-holding-dollar text-sm"></i>
+                <span>회비·입금 현황</span>
             </button>
         </div>
 
@@ -171,7 +167,7 @@
             </div>
         </section>
 
-        <!-- ================= [TAB 2] 회비·입금 내역 (원우 열람 가능) ================= -->
+        <!-- ================= [TAB 2] 회비·입금 내역 (원우 투명 열람) ================= -->
         <section id="tabContentIncome" class="hidden space-y-3">
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-3">
                 <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
@@ -179,7 +175,7 @@
                         <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
                             <i class="fa-solid fa-receipt text-emerald-600"></i> 회비 및 수입 입금 내역
                         </h3>
-                        <p class="text-[11px] text-slate-400 mt-0.5">납부된 회비와 찬조금의 실시간 투명 내역입니다.</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">원우님들의 소중한 회비 납부 투명 내역입니다.</p>
                     </div>
                     <span id="incomeCountBadge" class="text-xs bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full">
                         총 0건
@@ -189,52 +185,6 @@
                 <!-- 입금 리스트 -->
                 <div id="incomeListContainer" class="space-y-2 pt-1 text-xs">
                     <!-- JS 렌더링 -->
-                </div>
-            </div>
-        </section>
-
-        <!-- ================= [TAB 3] 이월금 및 자산 ================= -->
-        <section id="tabContentCarryover" class="hidden space-y-3">
-            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-4">
-                <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
-                    <div>
-                        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                            <i class="fa-solid fa-coins text-amber-500"></i> 이월금 및 인계 자산 현황
-                        </h3>
-                        <p class="text-[11px] text-slate-400 mt-0.5">전년도 결산에 따른 2027년 실 인계 재정 내역</p>
-                    </div>
-                </div>
-
-                <div class="space-y-2.5 text-xs">
-                    <div class="p-3.5 bg-slate-50 rounded-2xl flex justify-between items-center border border-slate-100">
-                        <div>
-                            <div class="font-bold text-slate-800 text-sm">전년도 이월금</div>
-                            <div class="text-[11px] text-slate-400">전년도 결산 잔액</div>
-                        </div>
-                        <span id="viewCarryVal1" class="font-bold text-slate-900 text-sm">-</span>
-                    </div>
-
-                    <div class="p-3.5 bg-rose-50/50 rounded-2xl flex justify-between items-center border border-rose-100">
-                        <div>
-                            <div class="font-bold text-rose-950 text-sm">2026년 12월 집행</div>
-                            <div class="text-[11px] text-rose-500">이취임식 상패 및 행사 준비 비용</div>
-                        </div>
-                        <span id="viewCarryVal2" class="font-bold text-rose-600 text-sm">-</span>
-                    </div>
-
-                    <div class="p-4 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl flex justify-between items-center border border-emerald-200 shadow-2xs">
-                        <div>
-                            <div class="font-black text-emerald-950 text-sm">통장 실 이월금</div>
-                            <div class="text-[11px] text-emerald-700 font-medium">2027년 회계연도 실 인계 잔고</div>
-                        </div>
-                        <span id="viewCarryVal3" class="font-black text-emerald-800 text-base">-</span>
-                    </div>
-                </div>
-
-                <div id="adminCarryoverEditArea" class="hidden pt-2 border-t border-slate-100 text-right">
-                    <button onclick="openCarryoverModal()" class="text-xs bg-slate-900 text-white px-3.5 py-2 rounded-xl font-bold shadow-sm">
-                        <i class="fa-solid fa-pen-to-square mr-1"></i> 이월금 금액 수정
-                    </button>
                 </div>
             </div>
         </section>
@@ -321,7 +271,33 @@
                 </button>
             </div>
 
-            <!-- 관리자 도구 3: 카카오톡 결산 공지 생성기 -->
+            <!-- 관리자 도구 3: [총무 전용] 이월금 및 자산 관리 현황 -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
+                <div class="flex justify-between items-center border-b pb-2">
+                    <h3 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-coins text-amber-500"></i> 전년도 이월금 현황 관리
+                    </h3>
+                    <button onclick="openCarryoverModal()" class="text-xs bg-slate-900 text-white px-2.5 py-1 rounded-lg font-bold shadow-xs">
+                        수정
+                    </button>
+                </div>
+                <div class="space-y-2 text-xs">
+                    <div class="p-2.5 bg-slate-50 rounded-xl flex justify-between items-center">
+                        <span class="text-slate-500">전년도 이월금</span>
+                        <span id="viewCarryVal1" class="font-bold text-slate-800">-</span>
+                    </div>
+                    <div class="p-2.5 bg-rose-50/50 rounded-xl flex justify-between items-center">
+                        <span class="text-rose-500">2026년 12월 집행</span>
+                        <span id="viewCarryVal2" class="font-bold text-rose-600">-</span>
+                    </div>
+                    <div class="p-2.5 bg-emerald-50 rounded-xl flex justify-between items-center">
+                        <span class="text-emerald-700 font-bold">통장 실 이월금</span>
+                        <span id="viewCarryVal3" class="font-black text-emerald-800">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 관리자 도구 4: 카카오톡 결산 공지 생성기 -->
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
                 <div class="flex justify-between items-center border-b pb-2">
                     <h3 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
@@ -416,15 +392,15 @@
         </div>
     </div>
 
-    <!-- 모달 2: 이월금 수정 모달 -->
+    <!-- 모달 2: 이월금 수정 모달 (관리자 전용) -->
     <div id="carryoverModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 text-xs">
             <div class="flex justify-between items-center border-b pb-2">
-                <h3 class="font-bold text-slate-900 text-sm">이월금 현황 수정</h3>
+                <h3 class="font-bold text-slate-900 text-sm">전년도 이월금 현황 수정</h3>
                 <button onclick="closeCarryoverModal()" class="text-slate-400 text-xl">&times;</button>
             </div>
             <div>
-                <label class="text-slate-500 block mb-1">이월금 (전년도 결산 잔액)</label>
+                <label class="text-slate-500 block mb-1">전년도 이월금 (전년도 결산 잔액)</label>
                 <input type="text" id="modalCarry1" class="w-full border rounded-xl p-2.5">
             </div>
             <div>
@@ -432,7 +408,7 @@
                 <input type="text" id="modalCarry2" class="w-full border rounded-xl p-2.5">
             </div>
             <div>
-                <label class="text-slate-500 block mb-1">통장이월금 (실 인계 잔고)</label>
+                <label class="text-slate-500 block mb-1">통장 실 이월금 (실 인계 잔고)</label>
                 <input type="text" id="modalCarry3" class="w-full border rounded-xl p-2.5">
             </div>
             <button onclick="saveCarryoverModal()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl mt-2">
@@ -472,10 +448,10 @@
     <!-- 핵심 로직 자바스크립트 -->
     <script>
         // ==========================================================================
-        // ★ [여기에 Firebase DB URL을 넣어두시면 모든 원우 기기에서 자동 실시간 동기화됩니다!] ★
+        // ★ [Firebase DB URL을 넣어두시면 모든 원우 기기에서 자동 실시간 동기화됩니다!] ★
         // 예시: const DEFAULT_FIREBASE_URL = "https://dhctop3-default-rtdb.firebaseio.com";
         // ==========================================================================
-        const DEFAULT_FIREBASE_URL = "https://dhctop-d0c07-default-rtdb.firebaseio.com/"; 
+        const DEFAULT_FIREBASE_URL = ""; 
 
         // 콤마 유틸리티
         function formatCurrencyInput(input) {
@@ -521,11 +497,10 @@
         let isAdminLoggedIn = sessionStorage.getItem("dhc_admin") === "true";
         let currentModalEditId = null;
 
-        // Firebase & Gemini 환경설정 (코드 내 기본값 or localStorage)
         let firebaseUrl = localStorage.getItem("dhc_firebase_url") || DEFAULT_FIREBASE_URL;
         let geminiApiKey = localStorage.getItem("dhc_gemini_key") || "";
 
-        // 로고 fallback 처리
+        // 로고 fallback
         let logoTryIndex = 0;
         const logoCandidates = ["dhc.png", "logo.png", "logo.jpg", "dhc_logo.png"];
         function handleLogoFallback(imgElement) {
@@ -546,19 +521,17 @@
             updateAdminUI();
             updateSyncBadge();
 
-            // 클라우드에서 최신 데이터 가져오기
             if (firebaseUrl) {
                 fetchFromFirebase();
             }
 
-            // ★ 실시간 백그라운드 자동 동기화 (5초마다 자동 갱신) ★
+            // 5초 백그라운드 자동 갱신
             setInterval(() => {
                 if (firebaseUrl && !document.hidden) {
-                    fetchFromFirebase(true); // 조용한 백그라운드 동기화
+                    fetchFromFirebase(true);
                 }
             }, 5000);
 
-            // 화면을 다시 활성화했을 때 즉시 동기화
             document.addEventListener("visibilitychange", () => {
                 if (!document.hidden && firebaseUrl) {
                     fetchFromFirebase(true);
@@ -566,7 +539,6 @@
             });
         };
 
-        // 상단 동기화 상태 뱃지 업데이트
         function updateSyncBadge() {
             const badge = document.getElementById("syncStatusBadge");
             const dot = document.getElementById("syncDot");
@@ -595,20 +567,22 @@
             }
         }
 
-        // 탭 전환
+        // ★ 2단 탭 전환 함수 ([사업계획], [회비·입금]) ★
         function switchTab(tab) {
-            const tabs = ['plan', 'income', 'carryover'];
+            const tabs = ['plan', 'income'];
             tabs.forEach(t => {
                 const content = document.getElementById(`tabContent${t.charAt(0).toUpperCase() + t.slice(1)}`);
                 const btn = document.getElementById(`tabBtn${t.charAt(0).toUpperCase() + t.slice(1)}`);
                 if (t === tab) {
                     content.classList.remove('hidden');
                     btn.classList.add('tab-active');
-                    btn.classList.remove('text-slate-600');
+                    btn.classList.remove('text-slate-600', 'font-medium');
+                    btn.classList.add('font-bold');
                 } else {
                     content.classList.add('hidden');
                     btn.classList.remove('tab-active');
-                    btn.classList.add('text-slate-600');
+                    btn.classList.add('text-slate-600', 'font-medium');
+                    btn.classList.remove('font-bold');
                 }
             });
         }
@@ -627,7 +601,7 @@
             renderBudgetCards();
         }
 
-        // 사업계획 리스트 렌더링
+        // 사업계획 렌더링
         function renderBudgetCards() {
             const container = document.getElementById("planCardContainer");
             container.innerHTML = "";
@@ -730,7 +704,7 @@
             });
         }
 
-        // 종합 재정 통계 계산
+        // 통계 계산
         function updateBudgetSummaryStats() {
             const targetBudget = 18000000;
             const totalIncome = incomeRecords.reduce((sum, r) => sum + Number(r.amount || 0), 0);
@@ -748,9 +722,12 @@
         }
 
         function renderCarryoverView() {
-            document.getElementById("viewCarryVal1").innerText = carryoverData.carry1;
-            document.getElementById("viewCarryVal2").innerText = carryoverData.carry2;
-            document.getElementById("viewCarryVal3").innerText = carryoverData.carry3;
+            const el1 = document.getElementById("viewCarryVal1");
+            const el2 = document.getElementById("viewCarryVal2");
+            const el3 = document.getElementById("viewCarryVal3");
+            if (el1) el1.innerText = carryoverData.carry1;
+            if (el2) el2.innerText = carryoverData.carry2;
+            if (el3) el3.innerText = carryoverData.carry3;
         }
 
         // ================= 관리자: 회비/입금 등록 및 삭제 =================
@@ -786,7 +763,6 @@
             renderIncomeList();
             updateBudgetSummaryStats();
             
-            // 클라우드 저장 실행
             await saveDataToCloud();
             alert(`${sender} 원우님의 입금 ${amount.toLocaleString()}원이 성공적으로 등록 및 동기화되었습니다.`);
 
@@ -912,19 +888,16 @@
             const adminNoticeBar = document.getElementById("adminNoticeBar");
             const adminOnlySection = document.getElementById("adminOnlySection");
             const adminSavePlanBtn = document.getElementById("adminSavePlanBtn");
-            const adminCarryoverEditArea = document.getElementById("adminCarryoverEditArea");
 
             if (isAdminLoggedIn) {
                 adminNoticeBar.classList.remove("hidden");
                 adminOnlySection.classList.remove("hidden");
                 adminSavePlanBtn.classList.remove("hidden");
-                adminCarryoverEditArea.classList.remove("hidden");
                 generateDefaultKakao();
             } else {
                 adminNoticeBar.classList.add("hidden");
                 adminOnlySection.classList.add("hidden");
                 adminSavePlanBtn.classList.add("hidden");
-                adminCarryoverEditArea.classList.add("hidden");
             }
         }
 
@@ -1146,7 +1119,6 @@
 
             if (firebaseUrl) {
                 alert("Firebase 클라우드 DB가 연결되었습니다! 실시간 동기화를 시작합니다.");
-                // 연결 즉시 현재 로컬 데이터를 클라우드에 1차 업로드하여 초기화
                 await saveDataToCloud();
                 await fetchFromFirebase();
             } else {

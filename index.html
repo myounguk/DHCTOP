@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DHC 최고위 3기 2027년 예산 관리 및 정산기</title>
+  <title>DHC TOP 원우회 - 2027년 사업계획 및 예산 운영 시스템</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
@@ -12,30 +12,30 @@
 
   <div class="max-w-4xl mx-auto p-3 md:p-6">
     <!-- 헤더 (모바일 한 줄 완벽 대응) -->
-    <header class="bg-blue-900 text-white px-4 py-3.5 rounded-2xl shadow-md mb-4 flex justify-between items-center">
+    <header class="bg-[#1e3a8a] text-white px-4 py-3.5 rounded-2xl shadow-md mb-4 flex justify-between items-center">
       <div class="truncate">
-        <h1 class="text-base sm:text-lg md:text-xl font-bold flex items-center gap-1.5 whitespace-nowrap">
-          ⛳ DHC 최고위 3기 원우회
+        <h1 class="text-base sm:text-lg md:text-xl font-bold flex items-center gap-1.5 whitespace-nowrap tracking-tight">
+          ⛳ DHC TOP 원우회
         </h1>
-        <p class="text-blue-200 text-[11px] sm:text-xs mt-0.5 whitespace-nowrap">2027년 사업예산 운영 & 스마트 정산기</p>
+        <p class="text-blue-200 text-[11px] sm:text-xs mt-0.5 whitespace-nowrap">2027년 사업계획 예산 운영 & 스마트 정산기</p>
       </div>
       
-      <!-- AI 상태 초록색 점 표시 (슬림화) -->
+      <!-- AI 연결 상태 (슬림한 초록 점) -->
       <div class="flex-shrink-0 ml-2">
         <button id="aiStatusBtn" onclick="openApiModal()" class="flex items-center gap-1.5 bg-blue-950/80 hover:bg-blue-800 px-2.5 py-1.5 rounded-full border border-blue-700/60 shadow-inner transition">
-          <span id="aiDot" class="w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse"></span>
+          <span id="aiDot" class="w-2.5 h-2.5 rounded-full bg-green-400"></span>
           <span class="text-[11px] font-semibold text-blue-100">AI</span>
         </button>
       </div>
     </header>
 
-    <!-- 탭 네비게이션 -->
+    <!-- 탭 메뉴 -->
     <div class="flex border-b border-gray-300 mb-5 bg-white rounded-t-xl overflow-hidden shadow-sm text-sm">
       <button id="tabBtn1" onclick="switchTab(1)" class="flex-1 py-3 px-2 font-bold text-center border-b-2 border-blue-600 text-blue-600 flex items-center justify-center gap-1.5">
         <i class="fa-solid fa-receipt"></i> 월례회 정산 & 공지
       </button>
       <button id="tabBtn2" onclick="switchTab(2)" class="flex-1 py-3 px-2 font-bold text-center text-gray-500 hover:text-blue-600 flex items-center justify-center gap-1.5">
-        <i class="fa-solid fa-chart-pie"></i> 2027년 사업예산
+        <i class="fa-solid fa-chart-pie"></i> 2027년 사업예산(안)
       </button>
     </div>
 
@@ -47,25 +47,25 @@
       <!-- 1. 행사 선택 및 영수증 등록 -->
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200">
         <h2 class="text-sm sm:text-base font-bold text-gray-800 mb-3 flex items-center gap-2">
-          <i class="fa-solid fa-calendar-check text-blue-600"></i> 1. 정산 행사 선택 및 영수증 촬영
+          <i class="fa-solid fa-calendar-check text-blue-600"></i> 1. 정산할 2027년 행사 선택 & 영수증
         </h2>
         
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-gray-600 mb-1">정산할 2027년 행사 선택</label>
-            <select id="eventSelect" onchange="onEventChange()" class="w-full border rounded-xl p-2.5 bg-gray-50 text-sm font-semibold text-gray-700 focus:ring-2 focus:ring-blue-500">
-              <!-- JS 자동 생성 -->
+            <label class="block text-xs font-bold text-gray-600 mb-1">행사 선택</label>
+            <select id="eventSelect" onchange="onEventChange()" class="w-full border rounded-xl p-2.5 bg-gray-50 text-xs sm:text-sm font-semibold text-gray-700 focus:ring-2 focus:ring-blue-500">
+              <!-- JS 동적 로드 -->
             </select>
           </div>
           <div>
             <label class="block text-xs font-bold text-gray-600 mb-1">2027년 배정 예산</label>
-            <input type="text" id="assignedBudget" readonly class="w-full border rounded-xl p-2.5 bg-gray-100 font-bold text-blue-600 text-sm" value="0원">
+            <input type="text" id="assignedBudget" readonly class="w-full border rounded-xl p-2.5 bg-gray-100 font-bold text-blue-600 text-xs sm:text-sm" value="0원">
           </div>
         </div>
 
         <div class="mt-3">
           <label class="block text-xs font-bold text-gray-600 mb-1">참석 원우 명단 (쉼표 구분)</label>
-          <input type="text" id="attendees" value="김원우, 이원우, 박원우, 최원우, 정원우" class="w-full border rounded-xl p-2.5 text-sm" placeholder="예: 김회장, 이총무, 박원우, 최원우">
+          <input type="text" id="attendees" value="김원우, 이원우, 박원우, 최원우, 정원우" class="w-full border rounded-xl p-2.5 text-xs sm:text-sm" placeholder="예: 김회장, 이총무, 박원우">
         </div>
 
         <!-- 영수증 AI 자동 인식 구역 -->
@@ -74,7 +74,7 @@
             <i class="fa-solid fa-camera text-blue-600"></i> 영수증 사진 업로드 (무료 AI 자동인식)
           </label>
           <input type="file" id="receiptFile" accept="image/*" onchange="handleReceiptUpload(event)" class="text-xs sm:text-sm mt-1 w-full file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer">
-          <p id="aiStatus" class="text-[11px] text-gray-500 mt-2">영수증을 올리면 상호명과 결제 금액을 AI가 1초 만에 자동으로 읽어옵니다.</p>
+          <p id="aiStatus" class="text-[11px] text-gray-500 mt-2">사진을 올리면 가맹점명과 결제 금액을 AI가 1초 만에 읽어옵니다.</p>
         </div>
       </div>
 
@@ -82,7 +82,7 @@
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200">
         <div class="flex justify-between items-center mb-3">
           <h2 class="text-sm sm:text-base font-bold text-gray-800 flex items-center gap-1.5">
-            <i class="fa-solid fa-receipt text-blue-600"></i> 2. 실 지출 내역
+            <i class="fa-solid fa-receipt text-blue-600"></i> 2. 실 지출 내역 입력
           </h2>
           <button onclick="addExpenseRow()" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold px-2.5 py-1 rounded-lg border">
             + 차수 추가
@@ -91,18 +91,18 @@
 
         <div id="expenseContainer" class="space-y-2.5">
           <div class="flex gap-2 items-center expense-row">
-            <input type="text" placeholder="항목명 (예: 1차 식사)" value="1차 모임" class="border rounded-xl p-2.5 text-sm w-1/2 row-title">
-            <input type="number" placeholder="금액" value="650000" oninput="calculateTotal()" class="border rounded-xl p-2.5 text-sm w-1/2 row-cost font-semibold">
+            <input type="text" placeholder="항목명 (예: 식사)" value="1차 모임" class="border rounded-xl p-2.5 text-xs sm:text-sm w-1/2 row-title">
+            <input type="number" placeholder="금액" value="600000" oninput="calculateTotal()" class="border rounded-xl p-2.5 text-xs sm:text-sm w-1/2 row-cost font-semibold">
           </div>
         </div>
 
         <!-- 실시간 집계 바 -->
         <div class="mt-3 pt-3 border-t flex justify-between items-center text-xs sm:text-sm font-bold bg-gray-50 p-2.5 rounded-xl">
-          <span>실지출: <span id="totalSpentText" class="text-red-600 text-sm sm:text-base">0</span>원</span>
+          <span>실지출 합계: <span id="totalSpentText" class="text-red-600 text-sm sm:text-base">0</span>원</span>
           <span>예산 잔액: <span id="budgetDiffText" class="text-blue-600 text-sm sm:text-base">0</span>원</span>
         </div>
 
-        <button onclick="saveToBudget()" class="w-full mt-3 bg-gray-900 hover:bg-black text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
+        <button onclick="saveToBudget()" class="w-full mt-3 bg-gray-900 hover:bg-black text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
           <i class="fa-solid fa-floppy-disk"></i> 이 지출 내역을 2027년 예산 장부에 반영하기
         </button>
       </div>
@@ -110,10 +110,10 @@
       <!-- 3. 카카오톡 공지 & 결산 카드 -->
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200">
         <h2 class="text-sm sm:text-base font-bold text-gray-800 mb-3 flex items-center gap-1.5">
-          <i class="fa-solid fa-share-nodes text-blue-600"></i> 3. 카카오톡 공유 & 결산 카드
+          <i class="fa-solid fa-share-nodes text-blue-600"></i> 3. 카카오톡 공유 공지 & 결산 카드
         </h2>
 
-        <textarea id="kakaoMessage" rows="8" class="w-full border rounded-xl p-3 text-xs sm:text-sm bg-gray-50 font-mono" readonly></textarea>
+        <textarea id="kakaoMessage" rows="9" class="w-full border rounded-xl p-3 text-xs sm:text-sm bg-gray-50 font-mono" readonly></textarea>
         
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
           <button onclick="copyKakao()" class="bg-yellow-400 hover:bg-yellow-500 text-yellow-950 font-bold py-3 rounded-xl flex items-center justify-center gap-2 shadow-sm text-sm">
@@ -127,14 +127,14 @@
     </div>
 
     <!-- ============================================== -->
-    <!-- [탭 2] 2027년 사업예산 현황 (터치 팝업 수정 방식) -->
+    <!-- [탭 2] 2027년 사업계획 및 예산(안) 메인 뷰 -->
     <!-- ============================================== -->
     <div id="tabContent2" class="hidden space-y-4">
       <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-200">
         <div class="flex justify-between items-center mb-3">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-gray-800">📊 2027년 사업계획 및 예산안</h2>
-            <p class="text-[11px] text-gray-500">항목을 터치(클릭)하면 팝업창에서 바로 수정됩니다.</p>
+            <h2 class="text-base sm:text-lg font-bold text-gray-900">2027년 사업계획 및 예산(안)</h2>
+            <p class="text-[11px] text-gray-500">(2027. 01. 01. ~ 2027. 12. 31.) &nbsp;|&nbsp; 단위: 원</p>
           </div>
           <button onclick="resetToDefaultBudget()" class="text-xs bg-gray-50 text-gray-500 hover:bg-gray-100 px-2.5 py-1.5 rounded-lg border text-[11px]">
             초기화
@@ -144,29 +144,29 @@
         <!-- 통계 요약 카드 3종 -->
         <div class="grid grid-cols-3 gap-2 mb-4 text-center">
           <div class="bg-blue-50 p-3 rounded-xl border border-blue-100">
-            <div class="text-[11px] text-blue-600 font-semibold">2027 총예산</div>
-            <div id="statTotalBudget" class="text-xs sm:text-base font-bold text-gray-800 mt-0.5">20,600,000원</div>
+            <div class="text-[11px] text-blue-600 font-semibold">2027 총 예산</div>
+            <div id="statTotalBudget" class="text-xs sm:text-base font-bold text-gray-800 mt-0.5">18,000,000원</div>
           </div>
           <div class="bg-red-50 p-3 rounded-xl border border-red-100">
             <div class="text-[11px] text-red-600 font-semibold">총 집행액</div>
             <div id="statTotalSpent" class="text-xs sm:text-base font-bold text-gray-800 mt-0.5">0원</div>
           </div>
           <div class="bg-green-50 p-3 rounded-xl border border-green-100">
-            <div class="text-[11px] text-green-600 font-semibold">잔여 예산</div>
-            <div id="statBalance" class="text-xs sm:text-base font-bold text-gray-800 mt-0.5">20,600,000원</div>
+            <div class="text-[11px] text-green-600 font-semibold">남은 잔여예산</div>
+            <div id="statBalance" class="text-xs sm:text-base font-bold text-gray-800 mt-0.5">18,000,000원</div>
           </div>
         </div>
 
-        <!-- 2027 세부 사업계획표 (글자 잘림 없이 넓고 시원하게 터치 가능) -->
-        <div class="overflow-x-auto rounded-xl border border-gray-200">
+        <!-- 2027 메인 사업계획표 (공식 문서 양식 적용) -->
+        <div class="overflow-x-auto rounded-xl border border-gray-300">
           <table class="w-full text-left text-xs sm:text-sm border-collapse">
             <thead>
-              <tr class="bg-gray-100 border-b text-gray-600 text-[11px] sm:text-xs">
-                <th class="py-2.5 px-3 text-center whitespace-nowrap">월별</th>
-                <th class="py-2.5 px-3 whitespace-nowrap">사업 및 행사명</th>
-                <th class="py-2.5 px-3 text-right whitespace-nowrap">배정예산</th>
-                <th class="py-2.5 px-3 text-right whitespace-nowrap">집행액</th>
-                <th class="py-2.5 px-3 text-center whitespace-nowrap">상태</th>
+              <tr class="bg-[#1e3a8a] text-white text-[11px] sm:text-xs">
+                <th class="py-2.5 px-3 text-center whitespace-nowrap w-16">월별</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">항목</th>
+                <th class="py-2.5 px-3 text-right whitespace-nowrap w-24">예산</th>
+                <th class="py-2.5 px-3 text-right whitespace-nowrap w-24">집행액</th>
+                <th class="py-2.5 px-3 text-center whitespace-nowrap w-16">상태</th>
               </tr>
             </thead>
             <tbody id="budgetTableBody">
@@ -174,17 +174,62 @@
             </tbody>
           </table>
         </div>
-        <p class="text-[11px] text-center text-gray-400 mt-2">💡 수정하고 싶은 월/행사를 손가락으로 누르시면 수정 팝업이 뜹니다.</p>
+        <p class="text-[11px] text-center text-gray-400 mt-2">💡 수정이 필요한 월/행사를 터치하시면 팝업창에서 바로 수정됩니다.</p>
+
+        <!-- 하단 이월금 관리 현황표 (공식 양식 연동) -->
+        <div class="mt-6 pt-4 border-t border-gray-200">
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="text-xs sm:text-sm font-bold text-gray-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-vault text-blue-600"></i> 이월금 관리 현황
+            </h3>
+            <button onclick="editCarryoverModal()" class="text-[11px] text-blue-600 hover:underline">
+              <i class="fa-solid fa-pen"></i> 금액 입력
+            </button>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-gray-200">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead class="bg-gray-100 text-gray-600">
+                <tr>
+                  <th class="p-2.5 w-28">구분</th>
+                  <th class="p-2.5">내용</th>
+                  <th class="p-2.5 text-right w-28">금액</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200 bg-white">
+                <tr>
+                  <td class="p-2.5 font-bold text-gray-700">이월금</td>
+                  <td class="p-2.5 text-gray-500" id="coDesc1">전년도 결산 잔액</td>
+                  <td class="p-2.5 text-right font-semibold text-gray-700" id="coVal1">0원</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-bold text-gray-700">2026년 12월</td>
+                  <td class="p-2.5 text-gray-700">이취임식 전년도 상패 및 준비</td>
+                  <td class="p-2.5 text-right font-semibold text-gray-700" id="coVal2">-</td>
+                </tr>
+                <tr class="bg-blue-50/60">
+                  <td class="p-2.5 font-bold text-blue-900">통장이월금</td>
+                  <td class="p-2.5 text-blue-900" id="coDesc3">2027년 실 인계 잔고</td>
+                  <td class="p-2.5 text-right font-bold text-blue-600" id="coVal3">0원</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 문서 꼬리표 표기 -->
+        <div class="mt-4 pt-2 text-[11px] text-gray-400 flex justify-between">
+          <span>DHC TOP 원우회 | 2027년 사업계획 및 예산(안)</span>
+          <span>Page 1 of 1</span>
+        </div>
+
       </div>
     </div>
 
   </div>
 
-  <!-- ============================================== -->
-  <!-- 팝업 모달창: 모바일에서 시원하게 예산 수정 -->
-  <!-- ============================================== -->
+  <!-- 팝업 모달창 (월별 예산 터치 수정용) -->
   <div id="editRowModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-2xl transform transition-all border border-gray-100">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-2xl border border-gray-100">
       <div class="flex justify-between items-center mb-4">
         <h3 id="modalHeaderMonth" class="text-base font-bold text-gray-900 flex items-center gap-1.5">
           <i class="fa-solid fa-pen text-blue-600"></i> 예산안 수정
@@ -196,8 +241,8 @@
 
       <div class="space-y-3">
         <div>
-          <label class="block text-xs font-bold text-gray-600 mb-1">사업 및 행사명</label>
-          <input type="text" id="modalInputTitle" class="w-full border rounded-xl p-3 text-sm font-medium focus:ring-2 focus:ring-blue-500 bg-gray-50">
+          <label class="block text-xs font-bold text-gray-600 mb-1">사업 및 항목명</label>
+          <input type="text" id="modalInputTitle" class="w-full border rounded-xl p-3 text-xs sm:text-sm font-medium focus:ring-2 focus:ring-blue-500 bg-gray-50">
         </div>
         <div>
           <label class="block text-xs font-bold text-gray-600 mb-1">2027년 배정 예산 (원)</label>
@@ -220,26 +265,26 @@
   <canvas id="receiptCanvas" width="600" height="430" class="hidden"></canvas>
 
   <script>
-    // 2027년도 기본 사업계획 및 예산 마스터 데이터
-    const initial2027Budget = [
-      { month: "1월", title: "신년음악회", budget: 500000, spent: 0, status: "대기" },
-      { month: "2월", title: "킹스싱어즈", budget: 1000000, spent: 0, status: "대기" },
-      { month: "3월", title: "한재미나리+청도소싸움(주말)", budget: 1000000, spent: 0, status: "대기" },
-      { month: "4월", title: "대마도 1박2일", budget: 3000000, spent: 0, status: "대기" },
-      { month: "5월", title: "김천 치유의 숲(도시락)", budget: 1000000, spent: 0, status: "대기" },
-      { month: "6월", title: "임기명골프회장배 골프대회", budget: 1000000, spent: 0, status: "대기" },
-      { month: "7월", title: "치맥페스티벌(두류공원)", budget: 1200000, spent: 0, status: "대기" },
-      { month: "8월", title: "하계 휴회", budget: 0, spent: 0, status: "휴회" },
-      { month: "9월", title: "팔공산 하늘정원/바베큐", budget: 1200000, spent: 0, status: "대기" },
-      { month: "10월", title: "오페라축제 or 부산국제영화제", budget: 1500000, spent: 0, status: "대기" },
-      { month: "10월(기타)", title: "총동골프대회 참석대체", budget: 0, spent: 0, status: "대체" },
-      { month: "11월", title: "뮤지컬 빨래관람", budget: 1000000, spent: 0, status: "대기" },
-      { month: "12월", title: "송년회 및 총회 (이월금대체)", budget: 5400000, spent: 0, status: "대기" },
-      { month: "연간분담", title: "총동창회 기수분담금", budget: 2000000, spent: 0, status: "대기" },
-      { month: "예비비", title: "예비비", budget: 800000, spent: 0, status: "대기" }
+    // [공식 확정] 2027년도 사업계획 및 예산(안) 마스터 데이터 (문서 원본 100% 반영)
+    const official2027Budget = [
+      { month: "1월", title: "[신년교류회] 신년하례 및 와인 살롱", budget: 600000, spent: 0, status: "대기" },
+      { month: "2월", title: "[실내대항전] 팀 락볼링·스크린스포츠 & 치맥", budget: 1000000, spent: 0, status: "대기" },
+      { month: "3월", title: "[관람] 간송미술관", budget: 1000000, spent: 0, status: "대기" },
+      { month: "4월", title: "[힐링] 경주 벚꽃/불국사 힐링 산책", budget: 1200000, spent: 0, status: "대기" },
+      { month: "5월", title: "총동행사 사유원", budget: 1000000, spent: 0, status: "대기" },
+      { month: "6월", title: "[해양레저] 포항 영일만 요트 투어 & 물회", budget: 1500000, spent: 0, status: "대기" },
+      { month: "7월", title: "[하계 페스티벌] 루프탑 와인 & BBQ 파티", budget: 1200000, spent: 0, status: "대기" },
+      { month: "8월", title: "[혹서기 휴회] 정기행사 미운영", budget: 0, spent: 0, status: "휴회" },
+      { month: "9월", title: "[문화예술] 대구국제오페라축제 관람 & 디너", budget: 1200000, spent: 0, status: "대기" },
+      { month: "10월", title: "[익스트림] 문경 짚라인·모노레일 & 가을 트래킹", budget: 1500000, spent: 0, status: "대기" },
+      { month: "11월", title: "[문화예술] 대형 뮤지컬 단체 관람 & 와인", budget: 1200000, spent: 0, status: "대기" },
+      { month: "12월", title: "[정기총회] DHC TOP 원우의 밤 & 송년회", budget: 4000000, spent: 0, status: "대기" },
+      { month: "연간", title: "총동창회 기수분담금", budget: 2000000, spent: 0, status: "대기" },
+      { month: "예비", title: "예 비 비", budget: 600000, spent: 0, status: "대기" }
     ];
 
-    let budgetData = JSON.parse(localStorage.getItem('dhc_budget_2027_v3')) || initial2027Budget;
+    // 공식 고유 키 적용 (구버전 캐시 자동 소거)
+    let budgetData = JSON.parse(localStorage.getItem('dhc_top_2027_official')) || official2027Budget;
     let geminiApiKey = localStorage.getItem('dhc_gemini_key') || '';
 
     window.onload = function() {
@@ -247,9 +292,9 @@
       renderEventSelect();
       renderBudgetTable();
       calculateTotal();
+      loadCarryover();
     };
 
-    // 상단 초록색 점 상태 업데이트
     function updateApiKeyUI() {
       const dot = document.getElementById('aiDot');
       if (geminiApiKey && geminiApiKey.trim().length > 5) {
@@ -299,8 +344,8 @@
       const div = document.createElement('div');
       div.className = "flex gap-2 items-center expense-row";
       div.innerHTML = `
-        <input type="text" placeholder="항목명" value="2차 모임" class="border rounded-xl p-2.5 text-sm w-1/2 row-title">
-        <input type="number" placeholder="금액" value="0" oninput="calculateTotal()" class="border rounded-xl p-2.5 text-sm w-1/2 row-cost font-semibold">
+        <input type="text" placeholder="항목명" value="2차 모임" class="border rounded-xl p-2.5 text-xs sm:text-sm w-1/2 row-title">
+        <input type="number" placeholder="금액" value="0" oninput="calculateTotal()" class="border rounded-xl p-2.5 text-xs sm:text-sm w-1/2 row-cost font-semibold">
         <button onclick="this.parentElement.remove(); calculateTotal();" class="text-red-500 px-2 font-bold text-sm">✕</button>
       `;
       container.appendChild(div);
@@ -340,7 +385,7 @@
 
       const diffDesc = diff >= 0 ? `+${diff.toLocaleString()}원 절감` : `${Math.abs(diff).toLocaleString()}원 초과`;
 
-      const msg = `[DHC 최고위 3기 ${item.month} 월례회 결산]
+      const msg = `[DHC TOP 원우회 2027년 ${item.month} 결산]
 
 원우님, 안녕하십니까!
 2027년 ${item.month} 행사 [${item.title}] 지출 및 정산 내역을 공지합니다.
@@ -359,7 +404,7 @@ ${rowsText}
 ※ 영수증 합산 증빙표는 첨부된 결산 이미지를 확인해 주시기 바랍니다.
 ※ 절감된 예산은 총회 기금 및 기수 이월금으로 적립됩니다.
 
-- DHC 최고위과정 3기 총무단 배상 -`;
+- DHC TOP 원우회 총무단 배상 -`;
 
       document.getElementById('kakaoMessage').value = msg;
     }
@@ -380,12 +425,11 @@ ${rowsText}
 
       budgetData[idx].spent = total;
       budgetData[idx].status = "집행 완료";
-      localStorage.setItem('dhc_budget_2027_v3', JSON.stringify(budgetData));
+      localStorage.setItem('dhc_top_2027_official', JSON.stringify(budgetData));
       renderBudgetTable();
       alert(`[${budgetData[idx].month} - ${budgetData[idx].title}] 지출(${total.toLocaleString()}원)이 2027년 예산 장부에 저장되었습니다!`);
     }
 
-    // 2027 예산표 렌더링 (각 행을 터치하면 팝업 열림)
     function renderBudgetTable() {
       const tbody = document.getElementById('budgetTableBody');
       tbody.innerHTML = '';
@@ -399,24 +443,37 @@ ${rowsText}
         tr.className = "border-b hover:bg-blue-50 active:bg-blue-100 cursor-pointer transition";
         tr.onclick = function() { openEditRowModal(i); };
 
+        const isSpecial = item.month === "12월";
+        const titleClass = isSpecial ? "font-bold text-red-600" : "font-medium text-gray-900";
+        const budgetClass = isSpecial ? "font-bold text-red-600" : "font-semibold text-gray-700";
+        const budgetDisplay = item.budget === 0 ? "-" : item.budget.toLocaleString();
+
         tr.innerHTML = `
-          <td class="py-3 px-3 text-center font-bold text-gray-700 whitespace-nowrap">${item.month}</td>
-          <td class="py-3 px-3 font-medium text-gray-900">${item.title} <i class="fa-solid fa-pen text-[10px] text-gray-300 ml-1"></i></td>
-          <td class="py-3 px-3 text-right font-semibold text-gray-700 whitespace-nowrap">${item.budget.toLocaleString()}원</td>
-          <td class="py-3 px-3 text-right font-bold ${item.spent > 0 ? 'text-blue-600' : 'text-gray-400'} whitespace-nowrap">${item.spent.toLocaleString()}원</td>
-          <td class="py-3 px-3 text-center whitespace-nowrap"><span class="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full ${item.status === '집행 완료' ? 'bg-green-100 text-green-700 font-bold' : 'bg-gray-100 text-gray-500'}">${item.status}</span></td>
+          <td class="py-2.5 px-3 text-center font-bold text-gray-700 whitespace-nowrap">${item.month}</td>
+          <td class="py-2.5 px-3 ${titleClass}">${item.title} <i class="fa-solid fa-pen text-[9px] text-gray-300 ml-1"></i></td>
+          <td class="py-2.5 px-3 text-right ${budgetClass} whitespace-nowrap">${budgetDisplay}</td>
+          <td class="py-2.5 px-3 text-right font-bold ${item.spent > 0 ? 'text-blue-600' : 'text-gray-400'} whitespace-nowrap">${item.spent.toLocaleString()}</td>
+          <td class="py-2.5 px-3 text-center whitespace-nowrap"><span class="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full ${item.status === '집행 완료' ? 'bg-green-100 text-green-700 font-bold' : (item.status === '휴회' ? 'bg-gray-100 text-gray-400' : 'bg-gray-100 text-gray-500')}">${item.status}</span></td>
         `;
         tbody.appendChild(tr);
       });
+
+      // 합계 금액 행 (문서 양식 그대로)
+      const trTotal = document.createElement('tr');
+      trTotal.className = "bg-gray-100 font-bold border-t-2 border-gray-400 text-xs sm:text-sm";
+      trTotal.innerHTML = `
+        <td colspan="2" class="py-3 px-3 text-center text-gray-900 font-extrabold tracking-wider">합 계 금 액</td>
+        <td class="py-3 px-3 text-right text-blue-950 font-extrabold whitespace-nowrap">${totalB.toLocaleString()}</td>
+        <td class="py-3 px-3 text-right text-red-600 whitespace-nowrap">${totalS.toLocaleString()}</td>
+        <td class="py-3 px-3 text-center text-[11px] text-gray-400">-</td>
+      `;
+      tbody.appendChild(trTotal);
 
       document.getElementById('statTotalBudget').innerText = totalB.toLocaleString() + '원';
       document.getElementById('statTotalSpent').innerText = totalS.toLocaleString() + '원';
       document.getElementById('statBalance').innerText = (totalB - totalS).toLocaleString() + '원';
     }
 
-    // ============================================
-    // 팝업 모달창 열기 / 닫기 / 저장
-    // ============================================
     function openEditRowModal(index) {
       const item = budgetData[index];
       document.getElementById('modalTargetIndex').value = index;
@@ -437,14 +494,14 @@ ${rowsText}
       const newBudget = parseInt(document.getElementById('modalInputBudget').value) || 0;
 
       if (!newTitle) {
-        alert("행사명을 입력해주세요.");
+        alert("항목명을 입력해주세요.");
         return;
       }
 
       budgetData[idx].title = newTitle;
       budgetData[idx].budget = newBudget;
 
-      localStorage.setItem('dhc_budget_2027_v3', JSON.stringify(budgetData));
+      localStorage.setItem('dhc_top_2027_official', JSON.stringify(budgetData));
       
       closeEditRowModal();
       renderBudgetTable();
@@ -453,13 +510,33 @@ ${rowsText}
     }
 
     function resetToDefaultBudget() {
-      if (confirm("2027년 예산안을 초기 기본 설정으로 되돌리시겠습니까?")) {
-        budgetData = JSON.parse(JSON.stringify(initial2027Budget));
-        localStorage.setItem('dhc_budget_2027_v3', JSON.stringify(budgetData));
+      if (confirm("2027년 예산안을 공식 기준안(1,800만 원)으로 되돌리시겠습니까?")) {
+        budgetData = JSON.parse(JSON.stringify(official2027Budget));
+        localStorage.setItem('dhc_top_2027_official', JSON.stringify(budgetData));
         renderEventSelect();
         renderBudgetTable();
-        alert("기본 예산안으로 초기화되었습니다.");
+        alert("공식 예산안으로 초기화되었습니다.");
       }
+    }
+
+    // 이월금 간편 편집
+    function editCarryoverModal() {
+      const val1 = prompt("전년도 이월금 금액을 입력하세요 (숫자만):", "0");
+      if (val1 !== null) {
+        const val3 = prompt("2027년 통장이월금 잔고를 입력하세요 (숫자만):", val1);
+        if (val3 !== null) {
+          localStorage.setItem('dhc_co_val1', parseInt(val1) || 0);
+          localStorage.setItem('dhc_co_val3', parseInt(val3) || 0);
+          loadCarryover();
+        }
+      }
+    }
+
+    function loadCarryover() {
+      const c1 = parseInt(localStorage.getItem('dhc_co_val1')) || 0;
+      const c3 = parseInt(localStorage.getItem('dhc_co_val3')) || 0;
+      document.getElementById('coVal1').innerText = c1.toLocaleString() + '원';
+      document.getElementById('coVal3').innerText = c3.toLocaleString() + '원';
     }
 
     function generateImage() {
@@ -485,7 +562,7 @@ ${rowsText}
 
       ctx.fillStyle = "#ffffff";
       ctx.font = "bold 17px sans-serif";
-      ctx.fillText(`DHC 최고위 3기 2027년 ${item.month} 결산 [${item.title}]`, 20, 37);
+      ctx.fillText(`DHC TOP 원우회 2027년 ${item.month} 결산 [${item.title}]`, 20, 37);
 
       ctx.fillStyle = "#f8fafc";
       ctx.fillRect(20, 80, 560, 75);
@@ -526,10 +603,10 @@ ${rowsText}
       y += 25;
       ctx.fillStyle = "#64748b";
       ctx.font = "12px sans-serif";
-      ctx.fillText("투명한 회계 문화를 함께 만듭니다. - DHC 최고위 3기 총무단 -", 20, y);
+      ctx.fillText("투명한 회계 문화를 함께 만듭니다. - DHC TOP 원우회 총무단 -", 20, y);
 
       const link = document.createElement('a');
-      link.download = `DHC_3기_2027년_${item.month}_결산영수증.png`;
+      link.download = `DHC_TOP_2027년_${item.month}_결산영수증.png`;
       link.href = canvas.toDataURL();
       link.click();
     }

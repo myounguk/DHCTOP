@@ -4,6 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DHC TOP 최고위과정 3기</title>
+
+    <!-- ★ [스마트폰 홈 화면 앱 아이콘 설정] ★ -->
+    <!-- 아이폰/아이패드 홈 화면 앱 아이콘 -->
+    <link rel="apple-touch-icon" href="logo.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="logo.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="logo.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="logo.png">
+    
+    <!-- 일반 브라우저 파비콘 -->
+    <link rel="icon" type="image/png" href="logo.png">
+    
+    <!-- 아이폰 홈 화면 추가 시 앱 이름 및 상단바 스타일 -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="DHC TOP">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome 아이콘 CDN -->
@@ -67,7 +83,6 @@
                 </span>
             </div>
 
-            <!-- 메인 잔액 강조 -->
             <div class="my-2">
                 <div class="text-[11px] text-slate-400">현재 사용 가능한 예산 잔액</div>
                 <div class="flex items-baseline gap-1 mt-0.5">
@@ -76,12 +91,11 @@
                 </div>
             </div>
 
-            <!-- 시각화 프로그레스 바 -->
+            <!-- 시각화 프로그레스 게이지 바 -->
             <div class="w-full bg-white/10 h-2 rounded-full overflow-hidden mt-3">
                 <div id="statProgressBar" class="bg-gradient-to-r from-emerald-400 to-teal-300 h-full rounded-full transition-all duration-700" style="width: 0%"></div>
             </div>
 
-            <!-- 하단 그리드 -->
             <div class="grid grid-cols-2 gap-3 pt-3 mt-3 border-t border-white/10 text-xs">
                 <div>
                     <span class="text-[10px] text-slate-400 block">총 편성 예산</span>
@@ -135,7 +149,7 @@
                 </button>
             </div>
 
-            <!-- 동적으로 생성되는 프리미엄 카드 리스트 -->
+            <!-- 카드 리스트 -->
             <div id="planCardContainer" class="space-y-2.5">
                 <!-- JS로 렌더링 -->
             </div>
@@ -199,14 +213,12 @@
                     <button onclick="openConfigModal()" class="text-[11px] text-slate-400 underline hover:text-slate-700">AI/DB 설정</button>
                 </div>
 
-                <!-- 무료 Gemini 영수증 사진 업로드 -->
                 <label class="flex items-center justify-center w-full py-3 px-3 bg-amber-50 hover:bg-amber-100/80 border-2 border-dashed border-amber-300 rounded-2xl cursor-pointer transition text-xs text-amber-950 font-bold mb-3">
                     <i class="fa-solid fa-camera mr-2 text-amber-600 text-sm"></i>
                     <span id="ocrStatusText">영수증 사진 촬영 (가게명·금액 자동인식)</span>
                     <input type="file" id="receiptFileInput" accept="image/*" class="hidden" onchange="handleReceiptUpload(event)">
                 </label>
 
-                <!-- 입력 폼: 금액(expenseAmount)에 실시간 콤마 적용 -->
                 <div class="grid grid-cols-2 gap-2 text-xs">
                     <select id="expenseTargetMonth" class="border rounded-xl p-2.5 bg-slate-50 font-medium">
                         <option value="1">1월 신년교류회</option>
@@ -224,7 +236,6 @@
                     </select>
                     <input type="text" id="expenseItem" placeholder="지출 항목 (예: 식대)" class="border rounded-xl p-2.5">
                     
-                    <!-- 금액 실시간 콤마 입력 -->
                     <input type="text" inputmode="numeric" id="expenseAmount" placeholder="지출 금액 (원)" 
                            class="border rounded-xl p-2.5 font-bold text-slate-900" oninput="formatCurrencyInput(this)">
                     
@@ -235,7 +246,6 @@
                 </button>
             </div>
 
-            <!-- 관리자: 카카오톡 결산 공지 도구 -->
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
                 <div class="flex justify-between items-center border-b pb-2">
                     <h3 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
@@ -256,7 +266,6 @@
                 </div>
             </div>
 
-            <!-- 캡처용 숨김 카드 영역 -->
             <div id="captureAreaContainer" style="position: absolute; left: -9999px;">
                 <div id="captureCard" class="w-[380px] p-6 bg-white text-slate-800 rounded-3xl border border-slate-200">
                     <div class="border-b-2 border-emerald-900 pb-3 mb-4 flex justify-between items-end">
@@ -292,7 +301,7 @@
         </div>
     </footer>
 
-    <!-- 모달 1: 행사 상세 정보 및 예산/집행액 수정 (콤마 자동 지원) -->
+    <!-- 모달 1: 행사 상세 정보 -->
     <div id="planDetailModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[85vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b pb-2">
@@ -333,7 +342,7 @@
         </div>
     </div>
 
-    <!-- 모달 2: 이월금 수정 모달 -->
+    <!-- 모달 2: 이월금 수정 -->
     <div id="carryoverModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 text-xs">
             <div class="flex justify-between items-center border-b pb-2">
@@ -379,10 +388,7 @@
         </div>
     </div>
 
-    <!-- 로직 자바스크립트 -->
     <script>
-        // --- 콤마(,) 유틸리티 함수 ---
-        // 입력 중 실시간으로 1,000 단위 콤마 추가
         function formatCurrencyInput(input) {
             let val = input.value.replace(/[^0-9]/g, '');
             if (val) {
@@ -392,13 +398,11 @@
             }
         }
 
-        // 콤마가 포함된 문자열을 숫자로 변환
         function parseCurrency(val) {
             if (!val) return 0;
             return parseInt(String(val).replace(/,/g, ''), 10) || 0;
         }
 
-        // 1. 공식 2027년 사업계획 기본 데이터
         const DEFAULT_BUDGET_PLANS = [
             { id: 1, quarter: "Q1", month: "01월", tag: "신년교류", program: "[신년교류회] 신년하례 및 와인 살롱", budget: 600000, spent: 0, desc: "신년 덕담 및 비전 공유, 호텔 라운지/와인 바" },
             { id: 2, quarter: "Q1", month: "02월", tag: "단합스포츠", program: "[실내대항전] 팀 락볼링·스크린스포츠 & 치맥", budget: 1000000, spent: 0, desc: "추위 대비 실내 단합전, 조별 대항 게임" },
@@ -430,7 +434,6 @@
         let firebaseUrl = localStorage.getItem("dhc_firebase_url") || "";
         let geminiApiKey = localStorage.getItem("dhc_gemini_key") || "";
 
-        // 로고 로드 fallback 처리
         let logoTryIndex = 0;
         const logoCandidates = ["logo.png", "logo.jpg", "dhc_logo.png", "dhc.png"];
         function handleLogoFallback(imgElement) {
@@ -450,7 +453,6 @@
             if (firebaseUrl) fetchFromFirebase();
         };
 
-        // 탭 전환
         function switchTab(tab) {
             if (tab === 'plan') {
                 document.getElementById('tabContentPlan').classList.remove('hidden');
@@ -467,7 +469,6 @@
             }
         }
 
-        // 분기 필터
         function setQuarterFilter(q) {
             currentQuarter = q;
             ['all', 'Q1', 'Q2', 'Q3', 'Q4'].forEach(key => {
@@ -481,7 +482,6 @@
             renderBudgetCards();
         }
 
-        // 사업계획 카드 리스트 렌더링
         function renderBudgetCards() {
             const container = document.getElementById("planCardContainer");
             container.innerHTML = "";
@@ -535,7 +535,6 @@
             });
         }
 
-        // 전체 통계 계산 및 게이지 바
         function updateBudgetSummaryStats() {
             const totalBudget = budgetPlans.reduce((sum, p) => sum + Number(p.budget || 0), 0);
             const totalSpent = budgetPlans.reduce((sum, p) => sum + Number(p.spent || 0), 0);
@@ -555,7 +554,6 @@
             document.getElementById("viewCarryVal3").innerText = carryoverData.carry3;
         }
 
-        // 상세 모달 열기 (금액 콤마 지원)
         function openPlanModal(id) {
             currentModalEditId = id;
             const item = budgetPlans.find(p => p.id === id);
@@ -599,7 +597,6 @@
             if (!item) return;
 
             item.program = document.getElementById("modalInputProgram").value;
-            // 콤마 제거 후 숫자로 저장
             item.budget = parseCurrency(document.getElementById("modalInputBudget").value);
             item.spent = parseCurrency(document.getElementById("modalInputSpent").value);
             item.desc = document.getElementById("modalInputDesc").value;
@@ -611,7 +608,6 @@
             saveDataToCloud();
         }
 
-        // 이월금 모달
         function openCarryoverModal() {
             document.getElementById("modalCarry1").value = carryoverData.carry1;
             document.getElementById("modalCarry2").value = carryoverData.carry2;
@@ -631,7 +627,6 @@
             saveDataToCloud();
         }
 
-        // ================= 관리자 로그인 =================
         function promptAdminLogin() {
             if (isAdminLoggedIn) {
                 alert("이미 관리자로 로그인되어 있습니다.");
@@ -675,12 +670,10 @@
             }
         }
 
-        // ================= 관리자: 지출 등록 & 결산 =================
         function addExpenseRecord() {
             if (!isAdminLoggedIn) return;
             const monthVal = parseInt(document.getElementById("expenseTargetMonth").value);
             const item = document.getElementById("expenseItem").value.trim();
-            // 콤마 제거 후 숫자 파싱
             const amount = parseCurrency(document.getElementById("expenseAmount").value);
             const attendees = parseInt(document.getElementById("expenseAttendees").value) || 1;
 
@@ -700,7 +693,6 @@
                 updateSettlementOutputs(targetPlan, item, amount, attendees);
                 alert(`${targetPlan.month} 예산에 ${amount.toLocaleString()}원이 성공적으로 반영되었습니다.`);
                 
-                // 입력 필드 리셋
                 document.getElementById("expenseItem").value = "";
                 document.getElementById("expenseAmount").value = "";
                 document.getElementById("expenseAttendees").value = "";
@@ -753,7 +745,6 @@
             });
         }
 
-        // ================= 무료 Gemini AI 영수증 분석 =================
         async function handleReceiptUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -794,7 +785,6 @@
                     const parsedTotal = parseInt(parsed.total, 10) || 0;
 
                     document.getElementById("expenseItem").value = parsed.store || "식음료비";
-                    // 콤마가 포함된 형태로 자동 채움
                     document.getElementById("expenseAmount").value = parsedTotal.toLocaleString();
                     statusText.innerText = `인식 완료: ${parsed.store} (${parsedTotal.toLocaleString()}원)`;
                 } else {
@@ -816,7 +806,6 @@
             });
         }
 
-        // ================= Firebase 실시간 클라우드 연동 =================
         async function saveDataToCloud() {
             if (!firebaseUrl) return;
             try {
@@ -855,7 +844,6 @@
             }
         }
 
-        // 환경설정 모달
         function openConfigModal() {
             document.getElementById("cfgFirebaseUrl").value = firebaseUrl;
             document.getElementById("cfgGeminiKey").value = geminiApiKey;

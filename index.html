@@ -4,26 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DHC TOP 최고위과정 3기</title>
-
-    <!-- 스마트폰 홈 화면 앱 아이콘 & 파비콘 -->
-    <link rel="apple-touch-icon" href="logo.png">
+    <!-- 스마트폰 홈 화면 앱 아이콘 & 파비콘 (dhc.png 적용) -->
+    <link rel="apple-touch-icon" href="dhc.png">
     <link rel="apple-touch-icon" sizes="152x152" href="dhc.png">
     <link rel="apple-touch-icon" sizes="180x180" href="dhc.png">
     <link rel="apple-touch-icon" sizes="167x167" href="dhc.png">
-    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="icon" type="image/png" href="dhc.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="DHC TOP">
+    
     <!-- ★ [카카오톡/SNS 링크 공유 미리보기 설정 (Open Graph)] ★ -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="DHC TOP 원우회">
-    <meta property="og:title" content="DHC TOP 최고위 3기 원우회 어플">
+    <meta property="og:title" content="⛳ DHC TOP 최고위 3기 원우회 어플">
     <meta property="og:description" content="2027 연간 사업계획 일정 및 투명 재정·회비 실시간 포털">
-    <!-- 카카오톡 미리보기에 뜰 로고 이미지 (절대 경로) -->
     <meta property="og:image" content="https://myounguk.github.io/DHCTOP/dhc.png">
     <meta property="og:image:width" content="800">
     <meta property="og:image:height" content="800">
     <meta property="og:url" content="https://myounguk.github.io/DHCTOP/">
+    
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome 아이콘 CDN -->
@@ -46,7 +46,7 @@
         <div class="max-w-md mx-auto px-4 h-14 flex justify-between items-center">
             <div class="flex items-center gap-2.5">
                 <div class="h-9 w-9 rounded-lg bg-white/10 p-1 flex items-center justify-center border border-white/15 overflow-hidden">
-                    <img id="appLogo" src="logo.png" alt="DHC" class="h-full w-full object-contain"
+                    <img id="appLogo" src="dhc.png" alt="DHC" class="h-full w-full object-contain"
                          onerror="handleLogoFallback(this)">
                 </div>
                 <div class="leading-tight">
@@ -54,11 +54,12 @@
                     <div class="text-sm font-black tracking-tight text-white">원우회 공식 포털</div>
                 </div>
             </div>
-
-            <div class="flex items-center gap-1.5 text-[11px] text-emerald-200 bg-white/5 px-2.5 py-1 rounded-full border border-white/10">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>실시간</span>
-            </div>
+            
+            <!-- 실시간 동기화 상태 인디케이터 (클라우드 DB 연결 상태 표시) -->
+            <button onclick="handleSyncBadgeClick()" id="syncStatusBadge" class="flex items-center gap-1.5 text-[11px] text-emerald-200 bg-white/5 px-2.5 py-1 rounded-full border border-white/10 transition hover:bg-white/10">
+                <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="syncText">동기화 확인중</span>
+            </button>
         </div>
     </header>
 
@@ -74,7 +75,7 @@
         <!-- 2. 프리미엄 재정 요약 위젯 (입금/지출 기반 실통장 잔고) -->
         <section class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 rounded-3xl p-5 text-white shadow-xl border border-emerald-800/30">
             <div class="absolute -right-10 -bottom-10 w-36 h-36 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
-
+            
             <div class="flex justify-between items-center mb-2.5">
                 <span class="text-xs font-semibold text-emerald-300 flex items-center gap-1.5">
                     <i class="fa-solid fa-vault text-emerald-400"></i> 원우회 통장 실 잔고
@@ -139,7 +140,6 @@
 
         <!-- ================= [TAB 1] 2027 연간 사업계획 ================= -->
         <section id="tabContentPlan" class="space-y-3">
-            
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
                 <button onclick="setQuarterFilter('all')" id="qChip-all" class="filter-chip-active px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border border-slate-300 bg-white text-slate-700 shadow-2xs transition">
                     전체 (14개)
@@ -160,7 +160,7 @@
 
             <div class="flex justify-between items-center px-1 text-[11px] text-slate-500">
                 <span>터치 시 상세 행사 프로그램 및 장소를 확인하실 수 있습니다.</span>
-                <button id="adminSavePlanBtn" onclick="saveDataToCloud()" class="hidden text-xs bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-bold">
+                <button id="adminSavePlanBtn" onclick="saveDataToCloud()" class="hidden text-xs bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-bold shadow-xs">
                     <i class="fa-solid fa-cloud-arrow-up mr-0.5"></i> 동기화
                 </button>
             </div>
@@ -179,7 +179,7 @@
                         <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
                             <i class="fa-solid fa-receipt text-emerald-600"></i> 회비 및 수입 입금 내역
                         </h3>
-                        <p class="text-[11px] text-slate-400 mt-0.5">납부된 회비와 찬조금의 투명 내역입니다.</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">납부된 회비와 찬조금의 실시간 투명 내역입니다.</p>
                     </div>
                     <span id="incomeCountBadge" class="text-xs bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full">
                         총 0건
@@ -242,7 +242,7 @@
         <!-- ================= [관리자 전용 패널] ================= -->
         <section id="adminOnlySection" class="hidden space-y-4 pt-2">
             
-            <!-- 관리자 도구 1: 회비/입금 등록 (신규 추가!) -->
+            <!-- 관리자 도구 1: 회비/입금 등록 -->
             <div class="bg-white rounded-3xl p-5 shadow-sm border-2 border-emerald-500">
                 <div class="flex justify-between items-center mb-3">
                     <h2 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
@@ -272,18 +272,18 @@
                 </div>
 
                 <button onclick="addIncomeRecord()" class="mt-3 w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-xs shadow-sm transition">
-                    + 입금 내역 저장 및 통장 잔고 반영
+                    + 입금 내역 저장 및 전 기기 실시간 동기화
                 </button>
             </div>
 
-            <!-- 관리자 도구 2: 행사 지출 등록 (기존 AI 영수증 연동) -->
+            <!-- 관리자 도구 2: 행사 지출 등록 (AI 영수증 연동) -->
             <div class="bg-white rounded-3xl p-5 shadow-sm border-2 border-amber-400">
                 <div class="flex justify-between items-center mb-3">
                     <h2 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                         <span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full text-[10px] font-black">총무 전용</span>
                         <span>🧾 행사 지출 등록 (AI 영수증 연동)</span>
                     </h2>
-                    <button onclick="openConfigModal()" class="text-[11px] text-slate-400 underline hover:text-slate-700">AI/DB 설정</button>
+                    <button onclick="openConfigModal()" class="text-[11px] text-slate-400 underline hover:text-slate-700">클라우드/AI 설정</button>
                 </div>
 
                 <!-- Gemini 영수증 사진 업로드 -->
@@ -315,6 +315,7 @@
                     
                     <input type="number" id="expenseAttendees" placeholder="참석 인원수 (명)" class="border rounded-xl p-2.5">
                 </div>
+
                 <button onclick="addExpenseRecord()" class="mt-3 w-full bg-slate-900 hover:bg-black text-white font-bold py-2.5 rounded-xl text-xs shadow-sm transition">
                     + 지출 기록 저장 및 총예산 반영
                 </button>
@@ -328,9 +329,7 @@
                     </h3>
                     <span class="text-[10px] text-slate-400">관리자 전용</span>
                 </div>
-
                 <textarea id="kakaoShareText" rows="5" class="w-full text-xs p-3 border rounded-2xl bg-slate-50 font-mono text-slate-700 leading-relaxed" readonly></textarea>
-
                 <div class="grid grid-cols-2 gap-2">
                     <button onclick="copyKakaoText()" class="w-full bg-[#FEE500] hover:bg-[#FDD800] text-slate-900 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-xs">
                         <i class="fa-solid fa-copy"></i> 카톡 문구 복사
@@ -363,7 +362,6 @@
             </div>
 
         </section>
-
     </main>
 
     <!-- 3. 최하단 푸터 -->
@@ -412,7 +410,7 @@
 
             <div id="modalAdminBtnArea" class="hidden pt-2 border-t">
                 <button onclick="savePlanModalChanges()" class="w-full bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-xs shadow-sm">
-                    수정 내용 저장
+                    수정 내용 저장 및 클라우드 동기화
                 </button>
             </div>
         </div>
@@ -443,29 +441,42 @@
         </div>
     </div>
 
-    <!-- 모달 3: 환경설정 모달 -->
+    <!-- 모달 3: 환경설정 모달 (Firebase 클라우드 연동) -->
     <div id="configModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 text-xs">
             <div class="flex justify-between items-center border-b pb-2">
-                <h3 class="font-bold text-slate-900 text-sm">클라우드 및 무료 AI 설정</h3>
+                <h3 class="font-bold text-slate-900 text-sm">클라우드 실시간 동기화 설정</h3>
                 <button onclick="closeConfigModal()" class="text-slate-400 text-xl">&times;</button>
             </div>
+            
+            <div class="p-3 bg-emerald-50 rounded-xl text-emerald-950 text-[11px] leading-relaxed">
+                <b>💡 전 원우 실시간 공유 안내</b><br>
+                Firebase Realtime Database URL을 한 번만 등록하시면 모든 원우들의 스마트폰에서 실시간으로 잔액과 입금 내역이 공유됩니다.
+            </div>
+
             <div>
-                <label class="text-slate-600 block mb-1 font-bold">Firebase Realtime DB URL</label>
-                <input type="text" id="cfgFirebaseUrl" placeholder="https://dhctop-default-rtdb.firebaseio.com/" class="w-full border rounded-xl p-2">
+                <label class="text-slate-700 block mb-1 font-bold">Firebase Realtime DB URL</label>
+                <input type="text" id="cfgFirebaseUrl" placeholder="https://프로젝트명-default-rtdb.firebaseio.com/" class="w-full border rounded-xl p-2.5 font-mono text-[11px]">
             </div>
             <div>
-                <label class="text-slate-600 block mb-1 font-bold">Google Gemini API Key (무료)</label>
-                <input type="password" id="cfgGeminiKey" placeholder="Gemini API Key" class="w-full border rounded-xl p-2">
+                <label class="text-slate-700 block mb-1 font-bold">Google Gemini API Key (무료 영수증 OCR)</label>
+                <input type="password" id="cfgGeminiKey" placeholder="Gemini API Key" class="w-full border rounded-xl p-2.5 font-mono text-[11px]">
             </div>
-            <button onclick="saveConfigSettings()" class="w-full bg-emerald-800 text-white font-bold py-2 rounded-xl mt-2">
-                설정 저장
+            
+            <button onclick="saveConfigSettings()" class="w-full bg-emerald-800 text-white font-bold py-2.5 rounded-xl mt-2 shadow-sm">
+                설정 저장 및 즉시 동기화
             </button>
         </div>
     </div>
 
     <!-- 핵심 로직 자바스크립트 -->
     <script>
+        // ==========================================================================
+        // ★ [여기에 Firebase DB URL을 넣어두시면 모든 원우 기기에서 자동 실시간 동기화됩니다!] ★
+        // 예시: const DEFAULT_FIREBASE_URL = "https://dhctop3-default-rtdb.firebaseio.com";
+        // ==========================================================================
+        const DEFAULT_FIREBASE_URL = "https://dhctop-d0c07-default-rtdb.firebaseio.com/"; 
+
         // 콤마 유틸리티
         function formatCurrencyInput(input) {
             let val = input.value.replace(/[^0-9]/g, '');
@@ -475,7 +486,6 @@
                 input.value = '';
             }
         }
-
         function parseCurrency(val) {
             if (!val) return 0;
             return parseInt(String(val).replace(/,/g, ''), 10) || 0;
@@ -505,20 +515,19 @@
             carry2: "2026년 12월(이취임식 상패)",
             carry3: "통장이월금(2027년 실 인계 잔고)"
         };
-
-        // 회비 및 입금 데이터 배열
         let incomeRecords = JSON.parse(localStorage.getItem("dhc_income_records_2027")) || [];
-
+        
         let currentQuarter = "all";
         let isAdminLoggedIn = sessionStorage.getItem("dhc_admin") === "true";
         let currentModalEditId = null;
 
-        let firebaseUrl = localStorage.getItem("dhc_firebase_url") || "";
+        // Firebase & Gemini 환경설정 (코드 내 기본값 or localStorage)
+        let firebaseUrl = localStorage.getItem("dhc_firebase_url") || DEFAULT_FIREBASE_URL;
         let geminiApiKey = localStorage.getItem("dhc_gemini_key") || "";
 
-        // 로고 fallback
+        // 로고 fallback 처리
         let logoTryIndex = 0;
-        const logoCandidates = ["logo.png", "logo.jpg", "dhc_logo.png", "dhc.png"];
+        const logoCandidates = ["dhc.png", "logo.png", "logo.jpg", "dhc_logo.png"];
         function handleLogoFallback(imgElement) {
             logoTryIndex++;
             if (logoTryIndex < logoCandidates.length) {
@@ -529,17 +538,64 @@
         }
 
         window.onload = function() {
-            // 오늘 날짜 기본 세팅
             document.getElementById("incomeDate").value = new Date().toISOString().substring(0, 10);
             renderBudgetCards();
             renderIncomeList();
             renderCarryoverView();
             updateBudgetSummaryStats();
             updateAdminUI();
-            if (firebaseUrl) fetchFromFirebase();
+            updateSyncBadge();
+
+            // 클라우드에서 최신 데이터 가져오기
+            if (firebaseUrl) {
+                fetchFromFirebase();
+            }
+
+            // ★ 실시간 백그라운드 자동 동기화 (5초마다 자동 갱신) ★
+            setInterval(() => {
+                if (firebaseUrl && !document.hidden) {
+                    fetchFromFirebase(true); // 조용한 백그라운드 동기화
+                }
+            }, 5000);
+
+            // 화면을 다시 활성화했을 때 즉시 동기화
+            document.addEventListener("visibilitychange", () => {
+                if (!document.hidden && firebaseUrl) {
+                    fetchFromFirebase(true);
+                }
+            });
         };
 
-        // 탭 전환 (3개 탭)
+        // 상단 동기화 상태 뱃지 업데이트
+        function updateSyncBadge() {
+            const badge = document.getElementById("syncStatusBadge");
+            const dot = document.getElementById("syncDot");
+            const text = document.getElementById("syncText");
+
+            if (firebaseUrl) {
+                dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+                text.innerText = "실시간 동기화";
+                badge.className = "flex items-center gap-1.5 text-[11px] text-emerald-200 bg-emerald-900/40 px-2.5 py-1 rounded-full border border-emerald-500/30 transition";
+            } else {
+                dot.className = "w-2 h-2 rounded-full bg-amber-400";
+                text.innerText = "로컬 모드";
+                badge.className = "flex items-center gap-1.5 text-[11px] text-amber-200 bg-amber-900/40 px-2.5 py-1 rounded-full border border-amber-500/30 cursor-pointer hover:bg-amber-900/60 transition";
+            }
+        }
+
+        function handleSyncBadgeClick() {
+            if (!firebaseUrl) {
+                if (isAdminLoggedIn) {
+                    openConfigModal();
+                } else {
+                    alert("현재 로컬 모드입니다.\n관리자가 Firebase DB URL을 연결하면 모든 기기에서 실시간 동기화됩니다.");
+                }
+            } else {
+                fetchFromFirebase();
+            }
+        }
+
+        // 탭 전환
         function switchTab(tab) {
             const tabs = ['plan', 'income', 'carryover'];
             tabs.forEach(t => {
@@ -575,7 +631,6 @@
         function renderBudgetCards() {
             const container = document.getElementById("planCardContainer");
             container.innerHTML = "";
-
             const filtered = currentQuarter === 'all' 
                 ? budgetPlans 
                 : budgetPlans.filter(item => item.quarter === currentQuarter);
@@ -586,22 +641,18 @@
                 
                 const card = document.createElement("div");
                 card.onclick = () => openPlanModal(item.id);
-
                 let borderClass = isDec 
                     ? "border-amber-400 ring-2 ring-amber-300/40 bg-gradient-to-r from-amber-50/40 via-white to-amber-50/30" 
                     : "border-slate-200/80 bg-white hover:border-emerald-500";
-
                 let monthBg = isDec ? "bg-amber-500 text-white" : (isOff ? "bg-slate-200 text-slate-500" : "bg-emerald-950 text-emerald-300");
 
                 card.className = `p-3.5 rounded-2xl border ${borderClass} shadow-2xs cursor-pointer transition-all duration-200`;
-
                 card.innerHTML = `
                     <div class="flex items-start gap-3">
                         <div class="w-12 h-12 rounded-xl ${monthBg} flex flex-col items-center justify-center shrink-0 shadow-2xs">
                             <span class="text-[9px] uppercase font-bold tracking-wider opacity-80">2027</span>
                             <span class="text-xs font-black tracking-tight">${item.month}</span>
                         </div>
-
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center gap-1.5 mb-0.5">
                                 <span class="text-[9px] font-bold px-1.5 py-0.2 rounded-md ${isDec ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600'}">
@@ -612,7 +663,6 @@
                             <h4 class="font-bold text-xs text-slate-900 truncate tracking-tight">${item.program}</h4>
                             <p class="text-[11px] text-slate-400 truncate mt-0.5">${item.desc}</p>
                         </div>
-
                         <div class="text-right shrink-0">
                             <div class="text-xs font-black text-slate-900">${(item.budget / 10000).toLocaleString()}만원</div>
                             <div class="text-[10px] ${item.spent > 0 ? 'text-amber-600 font-bold' : 'text-slate-300'}">
@@ -643,9 +693,7 @@
                 return;
             }
 
-            // 최신 입금순 정렬
             const sorted = [...incomeRecords].reverse();
-
             sorted.forEach(rec => {
                 const item = document.createElement("div");
                 item.className = "p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between";
@@ -682,20 +730,12 @@
             });
         }
 
-        // 종합 재정 통계 계산 (총예산, 총입금, 총지출, 실통장잔액)
+        // 종합 재정 통계 계산
         function updateBudgetSummaryStats() {
-            const targetBudget = 18000000; // 목표 공식 예산 (1,800만원)
-            
-            // 실제 수입 총액 (원우 회비 입금 합계)
+            const targetBudget = 18000000;
             const totalIncome = incomeRecords.reduce((sum, r) => sum + Number(r.amount || 0), 0);
-            
-            // 실제 누적 지출액 합계
             const totalSpent = budgetPlans.reduce((sum, p) => sum + Number(p.spent || 0), 0);
-            
-            // 실제 통장 잔고 (수입 - 지출)
             const realBalance = totalIncome - totalSpent;
-            
-            // 회비 목표 달성률 (입금 / 1,800만 * 100)
             const collectionRate = targetBudget > 0 ? Math.min(100, Math.round((totalIncome / targetBudget) * 100)) : 0;
 
             document.getElementById("statRealBalanceLarge").innerText = realBalance.toLocaleString();
@@ -714,9 +754,8 @@
         }
 
         // ================= 관리자: 회비/입금 등록 및 삭제 =================
-        function addIncomeRecord() {
+        async function addIncomeRecord() {
             if (!isAdminLoggedIn) return;
-
             const sender = document.getElementById("incomeSender").value.trim();
             const category = document.getElementById("incomeCategory").value;
             const amount = parseCurrency(document.getElementById("incomeAmount").value);
@@ -746,25 +785,24 @@
             
             renderIncomeList();
             updateBudgetSummaryStats();
-            saveDataToCloud();
+            
+            // 클라우드 저장 실행
+            await saveDataToCloud();
+            alert(`${sender} 원우님의 입금 ${amount.toLocaleString()}원이 성공적으로 등록 및 동기화되었습니다.`);
 
-            alert(`${sender} 원우님의 입금 ${amount.toLocaleString()}원이 성공적으로 등록되었습니다.`);
-
-            // 필드 초기화
             document.getElementById("incomeSender").value = "";
             document.getElementById("incomeAmount").value = "";
             document.getElementById("incomeMemo").value = "";
         }
 
-        function deleteIncomeRecord(id) {
+        async function deleteIncomeRecord(id) {
             if (!isAdminLoggedIn) return;
             if (!confirm("해당 입금 내역을 삭제하시겠습니까? 통장 잔고가 재계산됩니다.")) return;
-
             incomeRecords = incomeRecords.filter(r => r.id !== id);
             localStorage.setItem("dhc_income_records_2027", JSON.stringify(incomeRecords));
             renderIncomeList();
             updateBudgetSummaryStats();
-            saveDataToCloud();
+            await saveDataToCloud();
         }
 
         // ================= 행사 상세 모달 =================
@@ -805,7 +843,7 @@
             document.getElementById("planDetailModal").classList.add("hidden");
         }
 
-        function savePlanModalChanges() {
+        async function savePlanModalChanges() {
             if (!isAdminLoggedIn) return;
             const item = budgetPlans.find(p => p.id === currentModalEditId);
             if (!item) return;
@@ -819,7 +857,7 @@
             renderBudgetCards();
             updateBudgetSummaryStats();
             closePlanModal();
-            saveDataToCloud();
+            await saveDataToCloud();
         }
 
         // 이월금 모달
@@ -829,17 +867,19 @@
             document.getElementById("modalCarry3").value = carryoverData.carry3;
             document.getElementById("carryoverModal").classList.remove("hidden");
         }
+
         function closeCarryoverModal() {
             document.getElementById("carryoverModal").classList.add("hidden");
         }
-        function saveCarryoverModal() {
+
+        async function saveCarryoverModal() {
             carryoverData.carry1 = document.getElementById("modalCarry1").value;
             carryoverData.carry2 = document.getElementById("modalCarry2").value;
             carryoverData.carry3 = document.getElementById("modalCarry3").value;
             localStorage.setItem("dhc_carryover_2027", JSON.stringify(carryoverData));
             renderCarryoverView();
             closeCarryoverModal();
-            saveDataToCloud();
+            await saveDataToCloud();
         }
 
         // ================= 관리자 로그인 =================
@@ -853,7 +893,7 @@
                 isAdminLoggedIn = true;
                 sessionStorage.setItem("dhc_admin", "true");
                 updateAdminUI();
-                renderIncomeList(); // 삭제 버튼 렌더링
+                renderIncomeList();
                 alert("총무(관리자) 모드로 전환되었습니다.");
             } else if (pwd !== null) {
                 alert("비밀번호가 올바르지 않습니다.");
@@ -889,7 +929,7 @@
         }
 
         // ================= 지출 등록 =================
-        function addExpenseRecord() {
+        async function addExpenseRecord() {
             if (!isAdminLoggedIn) return;
             const monthVal = parseInt(document.getElementById("expenseTargetMonth").value);
             const item = document.getElementById("expenseItem").value.trim();
@@ -907,7 +947,7 @@
                 localStorage.setItem("dhc_budget_plans_2027", JSON.stringify(budgetPlans));
                 renderBudgetCards();
                 updateBudgetSummaryStats();
-                saveDataToCloud();
+                await saveDataToCloud();
                 
                 updateSettlementOutputs(targetPlan, item, amount, attendees);
                 alert(`${targetPlan.month} 예산에 ${amount.toLocaleString()}원이 성공적으로 반영되었습니다.`);
@@ -921,7 +961,6 @@
         function updateSettlementOutputs(plan, item, amount, attendees) {
             const perPerson = Math.ceil(amount / attendees);
             const diff = plan.budget - plan.spent;
-
             const kakaoMsg = `[DHC TOP 최고위 3기 ${plan.month} 정산 안내]\n\n` +
                 `■ 행사명: ${plan.program}\n` +
                 `■ 배정 예산: ${plan.budget.toLocaleString()}원\n` +
@@ -932,7 +971,6 @@
                 `원우님들의 적극적인 참여에 감사드립니다.\n- DHC 최고위 3기 재정위원회 -`;
 
             document.getElementById("kakaoShareText").value = kakaoMsg;
-
             document.getElementById("cardEventTitle").innerText = `${plan.month} 결산 보고`;
             document.getElementById("cardBudget").innerText = `${plan.budget.toLocaleString()}원`;
             document.getElementById("cardSpent").innerText = `${plan.spent.toLocaleString()}원`;
@@ -1003,7 +1041,6 @@
                 if (jsonMatch) {
                     const parsed = JSON.parse(jsonMatch[0]);
                     const parsedTotal = parseInt(parsed.total, 10) || 0;
-
                     document.getElementById("expenseItem").value = parsed.store || "식음료비";
                     document.getElementById("expenseAmount").value = parsedTotal.toLocaleString();
                     statusText.innerText = `인식 완료: ${parsed.store} (${parsedTotal.toLocaleString()}원)`;
@@ -1028,10 +1065,14 @@
 
         // ================= Firebase 실시간 클라우드 동기화 =================
         async function saveDataToCloud() {
-            if (!firebaseUrl) return;
+            if (!firebaseUrl) {
+                console.log("Firebase DB URL 미설정: 로컬에만 저장됨");
+                return;
+            }
+
             try {
                 const endpoint = firebaseUrl.replace(/\/$/, "") + "/dhc_data.json";
-                await fetch(endpoint, {
+                const res = await fetch(endpoint, {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
@@ -1041,31 +1082,45 @@
                         updatedAt: new Date().toISOString()
                     })
                 });
-                alert("클라우드에 실시간 저장되었습니다.");
+
+                if (res.ok) {
+                    console.log("클라우드 저장 성공");
+                } else {
+                    console.error("클라우드 저장 실패", res.status);
+                }
             } catch (err) {
-                console.error(err);
+                console.error("클라우드 동기화 통신 오류:", err);
             }
         }
 
-        async function fetchFromFirebase() {
+        async function fetchFromFirebase(isSilent = false) {
+            if (!firebaseUrl) return;
+
             try {
                 const endpoint = firebaseUrl.replace(/\/$/, "") + "/dhc_data.json";
                 const res = await fetch(endpoint);
                 const data = await res.json();
+                
                 if (data) {
                     if (data.budgetPlans) budgetPlans = data.budgetPlans;
                     if (data.carryoverData) carryoverData = data.carryoverData;
                     if (data.incomeRecords) incomeRecords = data.incomeRecords;
+
                     localStorage.setItem("dhc_budget_plans_2027", JSON.stringify(budgetPlans));
                     localStorage.setItem("dhc_carryover_2027", JSON.stringify(carryoverData));
                     localStorage.setItem("dhc_income_records_2027", JSON.stringify(incomeRecords));
+
                     renderBudgetCards();
                     renderIncomeList();
                     renderCarryoverView();
                     updateBudgetSummaryStats();
+
+                    if (!isSilent) {
+                        console.log("클라우드 데이터 갱신 완료");
+                    }
                 }
             } catch (e) {
-                console.log("Firebase 연동 대기");
+                console.error("Firebase 데이터 읽기 실패:", e);
             }
         }
 
@@ -1074,18 +1129,32 @@
             document.getElementById("cfgGeminiKey").value = geminiApiKey;
             document.getElementById("configModal").classList.remove("hidden");
         }
+
         function closeConfigModal() {
             document.getElementById("configModal").classList.add("hidden");
         }
-        function saveConfigSettings() {
+
+        async function saveConfigSettings() {
             firebaseUrl = document.getElementById("cfgFirebaseUrl").value.trim();
             geminiApiKey = document.getElementById("cfgGeminiKey").value.trim();
+
             localStorage.setItem("dhc_firebase_url", firebaseUrl);
             localStorage.setItem("dhc_gemini_key", geminiApiKey);
+
             closeConfigModal();
-            alert("설정이 저장되었습니다.");
-            if (firebaseUrl) fetchFromFirebase();
+            updateSyncBadge();
+
+            if (firebaseUrl) {
+                alert("Firebase 클라우드 DB가 연결되었습니다! 실시간 동기화를 시작합니다.");
+                // 연결 즉시 현재 로컬 데이터를 클라우드에 1차 업로드하여 초기화
+                await saveDataToCloud();
+                await fetchFromFirebase();
+            } else {
+                alert("설정이 저장되었습니다.");
+            }
         }
     </script>
 </body>
 </html>
+   - **방법 A (가장 추천)**: 위 소스코드의 289번째 줄 `const DEFAULT_FIREBASE_URL = "복사한_URL";`에 주소를 입력해두면, **모든 원우가 링크 접속 시 자동으로 실시간 연결**됩니다.
+   - **방법 B**: 앱 우측 하단 `🔒 관리자` 로그인(`3기`) ➔ `클라우드/AI 설정` ➔ URL 붙여넣기 ➔ [설정 저장] 클릭.

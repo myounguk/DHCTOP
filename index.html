@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DHC 최고위 3기 회비 정산 및 예산 관리</title>
+  <!-- Tailwind CSS CDN (디자인용) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+  <div class="max-w-4xl mx-auto p-4 md:p-6">
+    <!-- 헤더 -->
+    <header class="bg-blue-900 text-white p-6 rounded-2xl shadow-lg mb-6 flex flex-col md:flex-row justify-between items-center">
+      <div>
+        <h1 class="text-2xl font-bold">⛳ DHC 최고위 3기 원우회</h1>
+        <p class="text-blue-200 text-sm mt-1">2027년도 예산 운영 & 월례회 스마트 결산기</p>
+      </div>
+      <div class="mt-4 md:mt-0">
+        <button onclick="openApiModal()" class="bg-blue-700 hover:bg-blue-600 text-xs text-white px-3 py-2 rounded-lg flex items-center gap-1 border border-blue-400">
+          <i class="fa-solid fa-key"></i> 구글 무료 AI 키 설정
+        </button>
+      </div>
+    </header>
+
+    <!-- 탭 네비게이션 -->
+    <div class="flex border-b border-gray-300 mb-6 bg-white rounded-t-xl overflow-hidden shadow-sm">
+      <button id="tabBtn1" onclick="switchTab(1)" class="flex-1 py-3 px-4 font-bold text-center border-b-2 border-blue-600 text-blue-600">
+        📝 월례회 결산 & 카톡 공지
+      </button>
+      <button id="tabBtn2" onclick="switchTab(2)" class="flex-1 py-3 px-4 font-bold text-center text-gray-500 hover:text-blue-600">
+        📊 2027년 사업예산 현황
+      </button>
+    </div>
+
+    <!-- [탭 1] 월례회 결산 & 공지 생성 -->
+    <div id="tabContent1" class="space-y-6">
+      
+      <!-- 1. 기본 정보 입력 -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+        <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-calendar-check text-blue-600"></i> 1. 행사 선택 및 영수증 등록
+        </h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold mb-1 text-gray-700">정산할 행사(월) 선택</label>
+            <select id="eventSelect" onchange="onEventChange()" class="w-full border rounded-lg p-2.5 bg-gray-50 text-sm">
+              <!-- JS에서 자동 채움 -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold mb-1 text-gray-700">배정 예산</label>
+            <input type="text" id="assignedBudget" readonly class="w-full border rounded-lg p-2.5 bg-gray-100 font-bold text-blue-600 text-sm" value="0원">
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <label class="block text-sm font-semibold mb-1 text-gray-700">참석자 명단 (쉼표 구분)</label>
+          <input type="text" id="attendees" value="김원우, 이원우, 박원우, 최원우, 정원우" class="w-full border rounded-lg p-2.5 text-sm" placeholder="예: 김원우, 이원우, 박원우">
+        </div>
+
+        <!-- 영수증 AI 자동 인식 구역 -->
+        <div class="mt-4 p-4 border-2 border-dashed border-blue-200 rounded-xl bg-blue-50/50">
+          <label class="block text-sm font-bold text-blue-900 mb-1 flex items-center gap-2">
+            <i class="fa-solid fa-camera"></i> 📷 영수증 사진 찍기 (구글 무료 AI 자동인식)
+          </label>
+          <input type="file" id="receiptFile" accept="image/*" onchange="handleReceiptUpload(event)" class="text-sm mt-1 w-full file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer">
+          <p id="aiStatus" class="text-xs text-gray-500 mt-2">영수증 사진을 올리면 상호명과 결제 금액을 AI가 자동으로 읽어옵니다.</p>
+        </div>
+      </div>
+
+      <!-- 2. 지출 세부 내역 -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+            <i class="fa-solid fa-receipt text-blue-600"></i> 2. 실 지출 내역
+          </h2>
+          <button onclick="addExpenseRow()" class="text-xs bg-gray-200 hover:bg-gray-300 font-semibold px-2.5 py-1.5 rounded-lg">+ 차수 추가</button>
+        </div>
+
+        <div id="expenseContainer" class="space-y-3">
+          <div class="flex gap-2 items-center expense-row">
+            <input type="text" placeholder="항목명 (예: 1차 만찬)" value="1차 식사" class="flex-2 border rounded-lg p-2 text-sm w-1/2 row-title">
+            <input type="number" placeholder="금액" value="650000" oninput="calculateTotal()" class="flex-1 border rounded-lg p-2 text-sm w-1/2 row-cost">
+          </div>
+        </div>
+
+        <!-- 계산 요약 -->
+        <div class="mt-4 pt-4 border-t flex justify-between items-center text-sm font-bold">
+          <span>실제 지출 합계: <span id="totalSpentText" class="text-red-600 text-base">0</span>원</span>
+          <span>예산 잔액: <span id="budgetDiffText" class="text-blue-600 text-base">0</span>원</span>
+        </div>
+        <button onclick="saveToBudget()" class="w-full mt-3 bg-gray-800 hover:bg-gray-900 text-white font-bold py-2 rounded-lg text-xs">
+          💾 이 지출을 2027년 예산 장부에 저장하기
+        </button>
+      </div>
+
+      <!-- 3. 카카오톡 공지 및 이미지 생성 -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+        <h2 class="text-lg font-bold text-gray-800 mb-3 flex items-center gap-2">
+          <i class="fa-solid fa-share-nodes text-blue-600"></i> 3. 카카오톡 공유 및 결산 카드
+        </h2>
+
+        <textarea id="kakaoMessage" rows="9" class="w-full border rounded-xl p-3 text-sm bg-gray-50 font-mono" readonly></textarea>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+          <button onclick="copyKakao()" class="bg-yellow-400 hover:bg-yellow-500 text-yellow-950 font-bold py-3 rounded-xl flex items-center justify-center gap-2 shadow-sm text-sm">
+            <i class="fa-solid fa-comment"></i> 카카오톡 공지문 복사
+          </button>
+          <button onclick="generateImage()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 shadow-sm text-sm">
+            <i class="fa-solid fa-image"></i> 결산 카드(이미지) 다운로드
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- [탭 2] 2027년 예산 장부 현황 -->
+    <div id="tabContent2" class="hidden space-y-6">
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+        <h2 class="text-lg font-bold text-gray-800 mb-4">📊 2027년도 사업계획 및 예산 현황</h2>
+        
+        <div class="grid grid-cols-3 gap-3 mb-6 text-center">
+          <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
+            <div class="text-xs text-blue-600 font-semibold">총 배정예산</div>
+            <div id="statTotalBudget" class="text-lg font-bold text-gray-800 mt-1">20,600,000원</div>
+          </div>
+          <div class="bg-red-50 p-4 rounded-xl border border-red-100">
+            <div class="text-xs text-red-600 font-semibold">총 집행액</div>
+            <div id="statTotalSpent" class="text-lg font-bold text-gray-800 mt-1">0원</div>
+          </div>
+          <div class="bg-green-50 p-4 rounded-xl border border-green-100">
+            <div class="text-xs text-green-600 font-semibold">남은 잔여예산</div>
+            <div id="statBalance" class="text-lg font-bold text-gray-800 mt-1">20,600,000원</div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead>
+              <tr class="bg-gray-100 border-b text-gray-600">
+                <th class="p-2.5">구분</th>
+                <th class="p-2.5">행사 및 항목명</th>
+                <th class="p-2.5 text-right">기존예산</th>
+                <th class="p-2.5 text-right">실집행액</th>
+                <th class="p-2.5 text-center">상태</th>
+              </tr>
+            </thead>
+            <tbody id="budgetTableBody">
+              <!-- JS에서 자동 렌더링 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 숨겨진 캔버스 (이미지 생성용) -->
+  <canvas id="receiptCanvas" width="600" height="420" class="hidden"></canvas>
+
+  <script>
+    // 2027년 기본 예산 마스터 데이터 (제공해주신 계획안 반영)
+    let budgetData = JSON.parse(localStorage.getItem('dhc_budget_2027')) || [
+      { month: "1월", title: "신년음악회", budget: 500000, spent: 0, status: "대기" },
+      { month: "2월", title: "킹스싱어즈", budget: 1000000, spent: 0, status: "대기" },
+      { month: "3월", title: "한재미나리+청도소싸움(주말)", budget: 1000000, spent: 0, status: "대기" },
+      { month: "4월", title: "대마도 1박2일", budget: 3000000, spent: 0, status: "대기" },
+      { month: "5월", title: "김천 치유의 숲(도시락)", budget: 1000000, spent: 0, status: "대기" },
+      { month: "6월", title: "임기명골프회장배 골프대회", budget: 1000000, spent: 0, status: "대기" },
+      { month: "7월", title: "치맥페스티벌(두류공원)", budget: 1200000, spent: 0, status: "대기" },
+      { month: "8월", title: "하계 휴회", budget: 0, spent: 0, status: "휴회" },
+      { month: "9월", title: "팔공산 하늘정원/바베큐", budget: 1200000, spent: 0, status: "대기" },
+      { month: "10월", title: "오페라축제 or 부산국제영화제", budget: 1500000, spent: 0, status: "대기" },
+      { month: "11월", title: "뮤지컬 빨래관람", budget: 1000000, spent: 0, status: "대기" },
+      { month: "12월", title: "송년회 및 총회", budget: 5400000, spent: 0, status: "대기" },
+      { month: "고정", title: "총동창회 기수분담금", budget: 2000000, spent: 0, status: "대기" },
+      { month: "예비", title: "예비비", budget: 800000, spent: 0, status: "대기" }
+    ];
+
+    let geminiApiKey = localStorage.getItem('dhc_gemini_key') || '';
+
+    // 초기화
+    window.onload = function() {
+      renderEventSelect();
+      renderBudgetTable();
+      calculateTotal();
+    };
+
+    function renderEventSelect() {
+      const select = document.getElementById('eventSelect');
+      select.innerHTML = '';
+      budgetData.forEach((item, index) => {
+        if(item.budget > 0) {
+          const opt = document.createElement('option');
+          opt.value = index;
+          opt.innerText = `[${item.month}] ${item.title}`;
+          select.appendChild(opt);
+        }
+      });
+      onEventChange();
+    }
+
+    function onEventChange() {
+      const idx = document.getElementById('eventSelect').value;
+      const item = budgetData[idx];
+      document.getElementById('assignedBudget').value = item.budget.toLocaleString() + '원';
+      calculateTotal();
+    }
+
+    function addExpenseRow() {
+      const container = document.getElementById('expenseContainer');
+      const div = document.createElement('div');
+      div.className = "flex gap-2 items-center expense-row";
+      div.innerHTML = `
+        <input type="text" placeholder="항목명" value="추가 모임" class="flex-2 border rounded-lg p-2 text-sm w-1/2 row-title">
+        <input type="number" placeholder="금액" value="0" oninput="calculateTotal()" class="flex-1 border rounded-lg p-2 text-sm w-1/2 row-cost">
+        <button onclick="this.parentElement.remove(); calculateTotal();" class="text-red-500 px-2 font-bold text-xs">✕</button>
+      `;
+      container.appendChild(div);
+      calculateTotal();
+    }
+
+    function calculateTotal() {
+      const idx = document.getElementById('eventSelect').value;
+      const assigned = budgetData[idx].budget;
+
+      let total = 0;
+      const rows = document.querySelectorAll('.expense-row');
+      rows.forEach(r => {
+        const val = parseInt(r.querySelector('.row-cost').value) || 0;
+        total += val;
+      });
+
+      const diff = assigned - total;
+      document.getElementById('totalSpentText').innerText = total.toLocaleString();
+      document.getElementById('budgetDiffText').innerText = (diff >= 0 ? '+' : '') + diff.toLocaleString();
+
+      updateKakaoText(total, diff);
+    }
+
+    function updateKakaoText(total, diff) {
+      const idx = document.getElementById('eventSelect').value;
+      const item = budgetData[idx];
+      const attendees = document.getElementById('attendees').value;
+      const count = attendees.split(',').filter(x => x.trim()).length;
+
+      let rowsText = '';
+      document.querySelectorAll('.expense-row').forEach((r, i) => {
+        const title = r.querySelector('.row-title').value;
+        const cost = parseInt(r.querySelector('.row-cost').value) || 0;
+        rowsText += `• ${title}: ${cost.toLocaleString()}원\n`;
+      });
+
+      const diffDesc = diff >= 0 ? `+${diff.toLocaleString()}원 절감` : `${Math.abs(diff).toLocaleString()}원 초과`;
+
+      const msg = `[DHC 최고위 3기 ${item.month} 월례회 결산]
+
+원우님, 안녕하십니까!
+${item.month} 행사 [${item.title}] 지출 및 결산 내역을 공지합니다.
+
+■ 참석 원우 (${count}명): ${attendees}
+
+----------------------------------------
+[💰 예산 집행 결과]
+• 배정 예산: ${item.budget.toLocaleString()}원
+• 실제 지출: ${total.toLocaleString()}원
+• 예산 차액: ${diffDesc}
+----------------------------------------
+
+[📋 세부 지출 증빙]
+${rowsText}
+※ 영수증 합산 증빙표는 첨부된 결산 이미지를 확인 바랍니다.
+※ 남은 예산은 기수 이월금 및 총회 기금으로 적립됩니다.
+
+- DHC 최고위 3기 원우회 총무단 배상 -`;
+
+      document.getElementById('kakaoMessage').value = msg;
+    }
+
+    function copyKakao() {
+      const txt = document.getElementById('kakaoMessage');
+      txt.select();
+      navigator.clipboard.writeText(txt.value);
+      alert('카카오톡 공지문이 복사되었습니다! 단톡방에 바로 붙여넣기 하세요.');
+    }
+
+    // 2027 장부 저장
+    function saveToBudget() {
+      const idx = document.getElementById('eventSelect').value;
+      let total = 0;
+      document.querySelectorAll('.expense-row').forEach(r => {
+        total += parseInt(r.querySelector('.row-cost').value) || 0;
+      });
+
+      budgetData[idx].spent = total;
+      budgetData[idx].status = "집행 완료";
+      localStorage.setItem('dhc_budget_2027', JSON.stringify(budgetData));
+      renderBudgetTable();
+      alert(`[${budgetData[idx].month}] 실집행액(${total.toLocaleString()}원)이 연간 장부에 저장되었습니다!`);
+    }
+
+    function renderBudgetTable() {
+      const tbody = document.getElementById('budgetTableBody');
+      tbody.innerHTML = '';
+
+      let totalB = 0, totalS = 0;
+
+      budgetData.forEach(item => {
+        totalB += item.budget;
+        totalS += item.spent;
+        const tr = document.createElement('tr');
+        tr.className = "border-b hover:bg-gray-50";
+        tr.innerHTML = `
+          <td class="p-2.5 font-bold">${item.month}</td>
+          <td class="p-2.5">${item.title}</td>
+          <td class="p-2.5 text-right">${item.budget.toLocaleString()}원</td>
+          <td class="p-2.5 text-right font-semibold ${item.spent > 0 ? 'text-blue-600' : ''}">${item.spent.toLocaleString()}원</td>
+          <td class="p-2.5 text-center"><span class="text-xs px-2 py-1 rounded-full ${item.status === '집행 완료' ? 'bg-green-100 text-green-700 font-bold' : 'bg-gray-100 text-gray-500'}">${item.status}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('statTotalBudget').innerText = totalB.toLocaleString() + '원';
+      document.getElementById('statTotalSpent').innerText = totalS.toLocaleString() + '원';
+      document.getElementById('statBalance').innerText = (totalB - totalS).toLocaleString() + '원';
+    }
+
+    // 결산 이미지 다운로드 (HTML Canvas)
+    function generateImage() {
+      const canvas = document.getElementById('receiptCanvas');
+      const ctx = canvas.getContext('2d');
+      const idx = document.getElementById('eventSelect').value;
+      const item = budgetData[idx];
+
+      let total = 0;
+      const rows = [];
+      document.querySelectorAll('.expense-row').forEach(r => {
+        const t = r.querySelector('.row-title').value;
+        const c = parseInt(r.querySelector('.row-cost').value) || 0;
+        total += c;
+        rows.push({ t, c });
+      });
+
+      // 배경
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // 상단 헤더
+      ctx.fillStyle = "#1e3a8a";
+      ctx.fillRect(0, 0, canvas.width, 60);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText(`DHC 최고위 3기 ${item.month} 결산 [${item.title}]`, 20, 38);
+
+      // 예산 요약 박스
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(20, 80, 560, 75);
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.strokeRect(20, 80, 560, 75);
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "14px sans-serif";
+      ctx.fillText(`배정 예산 : ${item.budget.toLocaleString()} 원`, 35, 110);
+      ctx.fillStyle = "#dc2626";
+      ctx.fillText(`실제 지출 : ${total.toLocaleString()} 원`, 35, 135);
+
+      const diff = item.budget - total;
+      ctx.fillStyle = "#2563eb";
+      ctx.font = "bold 15px sans-serif";
+      ctx.fillText(`결과 : ${diff >= 0 ? '+' : ''}${diff.toLocaleString()}원`, 380, 122);
+
+      // 세부 내역
+      let y = 185;
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 14px sans-serif";
+      ctx.fillText("■ 세부 지출 증빙 목록", 20, y);
+      y += 25;
+
+      rows.forEach(r => {
+        ctx.fillStyle = "#475569";
+        ctx.font = "13px sans-serif";
+        ctx.fillText(`• ${r.t}`, 35, y);
+        ctx.fillText(`${r.c.toLocaleString()} 원`, 460, y);
+        y += 25;
+      });
+
+      // 하단선
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.beginPath();
+      ctx.moveTo(20, y);
+      ctx.lineTo(580, y);
+      ctx.stroke();
+
+      y += 25;
+      ctx.fillStyle = "#64748b";
+      ctx.font = "12px sans-serif";
+      ctx.fillText("투명한 회계 문화를 함께 만듭니다. - DHC 최고위 3기 총무단 -", 20, y);
+
+      // 다운로드
+      const link = document.createElement('a');
+      link.download = `DHC_3기_${item.month}_결산영수증.png`;
+      link.href = canvas.toDataURL();
+      link.click();
+    }
+
+    // 구글 무료 AI 영수증 자동 인식 (Gemini 1.5 Flash API 직접 호출)
+    async function handleReceiptUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (!geminiApiKey) {
+        alert("구글 무료 API 키가 필요합니다! 상단의 [구글 무료 AI 키 설정] 버튼을 눌러 등록해주세요.");
+        return;
+      }
+
+      const status = document.getElementById('aiStatus');
+      status.innerText = "🤖 구글 무료 AI가 영수증 상호명과 금액을 읽고 있습니다...";
+      status.className = "text-xs font-bold text-blue-600 mt-2";
+
+      const reader = new FileReader();
+      reader.onload = async function() {
+        const base64Data = reader.result.split(',')[1];
+        
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiApiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: '영수증에서 상호명과 총 결제금액을 찾아 반드시 {"store":"상호명", "total": 123456} 형태로만 JSON 응답해줘. 콤마없이 숫자만.' },
+                  { inline_data: { mime_type: file.type, data: base64Data } }
+                ]
+              }]
+            })
+          });
+
+          const data = await res.json();
+          let txt = data.candidates[0].content.parts[0].text;
+          txt = txt.replace(/```json/g, '').replace(/```/g, '').trim();
+          const parsed = JSON.parse(txt);
+
+          // 첫 번째 줄에 자동 채우기
+          const firstRow = document.querySelector('.expense-row');
+          if (firstRow) {
+            firstRow.querySelector('.row-title').value = parsed.store || "식사";
+            firstRow.querySelector('.row-cost').value = parsed.total || 0;
+            calculateTotal();
+          }
+
+          status.innerText = `✅ 인식 성공! [상호: ${parsed.store} / 금액: ${parsed.total.toLocaleString()}원]`;
+          status.className = "text-xs font-bold text-green-600 mt-2";
+        } catch (err) {
+          console.error(err);
+          status.innerText = "⚠️ 인식 실패 (영수증이 흐리거나 키가 잘못되었습니다. 수동 입력 부탁드립니다.)";
+          status.className = "text-xs text-red-500 mt-2";
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // 탭 전환
+    function switchTab(num) {
+      if (num === 1) {
+        document.getElementById('tabContent1').classList.remove('hidden');
+        document.getElementById('tabContent2').classList.add('hidden');
+        document.getElementById('tabBtn1').className = "flex-1 py-3 px-4 font-bold text-center border-b-2 border-blue-600 text-blue-600";
+        document.getElementById('tabBtn2').className = "flex-1 py-3 px-4 font-bold text-center text-gray-500 hover:text-blue-600";
+      } else {
+        document.getElementById('tabContent1').classList.add('hidden');
+        document.getElementById('tabContent2').classList.remove('hidden');
+        document.getElementById('tabBtn2').className = "flex-1 py-3 px-4 font-bold text-center border-b-2 border-blue-600 text-blue-600";
+        document.getElementById('tabBtn1').className = "flex-1 py-3 px-4 font-bold text-center text-gray-500 hover:text-blue-600";
+      }
+    }
+
+    function openApiModal() {
+      const key = prompt("구글 무료 Gemini API 키를 입력하세요:", geminiApiKey);
+      if (key !== null) {
+        geminiApiKey = key.trim();
+        localStorage.setItem('dhc_gemini_key', geminiApiKey);
+        alert("키가 안전하게 저장되었습니다!");
+      }
+    }
+  </script>
+</body>
+</html>

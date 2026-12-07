@@ -40,7 +40,6 @@
     </style>
 </head>
 <body class="text-slate-800 antialiased pb-24 selection:bg-emerald-100">
-
     <!-- 1. 상단 프리미엄 헤더 -->
     <header class="bg-gradient-to-r from-emerald-950 via-slate-900 to-emerald-950 text-white sticky top-0 z-40 shadow-md border-b border-emerald-800/40">
         <div class="max-w-md mx-auto px-4 h-14 flex justify-between items-center">
@@ -62,16 +61,13 @@
             </button>
         </div>
     </header>
-
     <!-- 메인 컨테이너 -->
     <main class="max-w-md mx-auto px-4 pt-3.5 space-y-4">
-
         <!-- 관리자 로그인 알림 바 -->
         <div id="adminNoticeBar" class="hidden bg-amber-500 text-slate-950 px-3.5 py-2 rounded-xl text-xs font-bold flex justify-between items-center shadow-md">
             <span><i class="fa-solid fa-user-shield mr-1"></i> 총무(관리자) 모드 활성화됨</span>
             <button onclick="logoutAdmin()" class="bg-slate-900 px-2 py-0.5 rounded text-white text-[11px]">로그아웃</button>
         </div>
-
         <!-- 2. 재정 요약 카드 (통장 실 잔고 & 회비 수납률) -->
         <section class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 rounded-3xl p-5 text-white shadow-xl border border-emerald-800/30">
             <div class="absolute -right-10 -bottom-10 w-36 h-36 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
@@ -84,7 +80,6 @@
                     회비 수납률 0%
                 </span>
             </div>
-
             <div class="my-1.5">
                 <div class="text-[11px] text-slate-400">현재 입금 기준 사용 가능한 실잔액</div>
                 <div class="flex items-baseline gap-1 mt-0.5">
@@ -92,23 +87,21 @@
                     <span class="text-sm font-semibold text-slate-300">원</span>
                 </div>
             </div>
-
             <!-- 회비 모금 게이지 바 -->
             <div class="space-y-1 mt-3">
                 <div class="flex justify-between text-[10px] text-slate-400">
-                    <span>연간 목표 (1,800만 원)</span>
+                    <span id="statTargetBudgetLabel">연간 목표 (1,800만 원)</span>
                     <span id="statCollectionText">0원 입금됨</span>
                 </div>
                 <div class="w-full bg-white/10 h-2 rounded-full overflow-hidden">
                     <div id="statProgressBar" class="bg-gradient-to-r from-emerald-400 to-teal-300 h-full rounded-full transition-all duration-700" style="width: 0%"></div>
                 </div>
             </div>
-
             <!-- 하단 3단 스탯 -->
             <div class="grid grid-cols-3 gap-2 pt-3 mt-3 border-t border-white/10 text-center text-xs">
                 <div>
                     <span class="text-[10px] text-slate-400 block">목표 예산</span>
-                    <span class="font-bold text-slate-200">1,800만</span>
+                    <span id="statTargetBudgetBottom" class="font-bold text-slate-200">1,800만</span>
                 </div>
                 <div>
                     <span class="text-[10px] text-emerald-400 block">총 입금(수입)</span>
@@ -120,7 +113,6 @@
                 </div>
             </div>
         </section>
-
         <!-- ★ 3대 핵심 탭 네비게이션: [사업계획], [원우 주소록], [회비·재정] ★ -->
         <div class="bg-slate-200/80 p-1 rounded-2xl flex text-xs shadow-inner">
             <button onclick="switchTab('plan')" id="tabBtnPlan" class="flex-1 py-2.5 rounded-xl tab-active transition-all flex items-center justify-center gap-1 font-bold">
@@ -136,7 +128,6 @@
                 <span>회비·재정</span>
             </button>
         </div>
-
         <!-- ================= [TAB 1] 2027 연간 사업계획 ================= -->
         <section id="tabContentPlan" class="space-y-3">
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
@@ -156,21 +147,18 @@
                     ❄️ 4분기
                 </button>
             </div>
-
             <div class="flex justify-between items-center px-1 text-[11px] text-slate-500">
                 <span>터치 시 상세 행사 프로그램 및 장소를 확인하실 수 있습니다.</span>
                 <button id="adminSavePlanBtn" onclick="saveDataToCloud()" class="hidden text-xs bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-bold shadow-xs">
                     <i class="fa-solid fa-cloud-arrow-up mr-0.5"></i> 동기화
                 </button>
             </div>
-
             <!-- 행사 카드 리스트 -->
             <div id="planCardContainer" class="space-y-2.5">
                 <!-- JS 렌더링 -->
             </div>
         </section>
-
-        <!-- ================= [TAB 2] ★ 원우 주소록 (NEW!) ★ ================= -->
+        <!-- ================= [TAB 2] ★ 원우 주소록 ★ ================= -->
         <section id="tabContentMembers" class="hidden space-y-3">
             <!-- 검색창 및 원우 수 표시 바 -->
             <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 space-y-2">
@@ -185,13 +173,11 @@
                     <span id="memberCountBadge" class="font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full">총 42명</span>
                 </div>
             </div>
-
             <!-- 원우 명함 카드 리스트 -->
             <div id="memberListContainer" class="space-y-2">
                 <!-- JS 렌더링 -->
             </div>
         </section>
-
         <!-- ================= [TAB 3] 회비·입금 내역 (원우 투명 열람) ================= -->
         <section id="tabContentIncome" class="hidden space-y-3">
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-3">
@@ -206,14 +192,12 @@
                         총 0건
                     </span>
                 </div>
-
                 <!-- 입금 내역 리스트 -->
                 <div id="incomeListContainer" class="space-y-2 pt-1 text-xs">
                     <!-- JS 렌더링 -->
                 </div>
             </div>
         </section>
-
         <!-- ================= [관리자 전용 패널] ================= -->
         <section id="adminOnlySection" class="hidden space-y-4 pt-2">
             
@@ -226,7 +210,6 @@
                     </h2>
                     <span class="text-[10px] text-slate-400">통장 입금 시 등록</span>
                 </div>
-
                 <div class="space-y-2 text-xs">
                     <div class="grid grid-cols-2 gap-2">
                         <input type="text" id="incomeSender" placeholder="입금자명 (예: 홍길동)" class="border rounded-xl p-2.5 font-bold">
@@ -245,12 +228,10 @@
                     </div>
                     <input type="text" id="incomeMemo" placeholder="비고 / 메모 (선택사항)" class="w-full border rounded-xl p-2.5">
                 </div>
-
                 <button onclick="addIncomeRecord()" class="mt-3 w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-xs shadow-sm transition">
                     + 입금 내역 저장 및 전 기기 실시간 동기화
                 </button>
             </div>
-
             <!-- 관리자 도구 2: 행사 지출 등록 (AI 영수증 연동) -->
             <div class="bg-white rounded-3xl p-5 shadow-sm border-2 border-amber-400">
                 <div class="flex justify-between items-center mb-3">
@@ -260,14 +241,12 @@
                     </h2>
                     <button onclick="openConfigModal()" class="text-[11px] text-slate-400 underline hover:text-slate-700">클라우드/AI 설정</button>
                 </div>
-
                 <!-- Gemini 영수증 사진 업로드 -->
                 <label class="flex items-center justify-center w-full py-3 px-3 bg-amber-50 hover:bg-amber-100/80 border-2 border-dashed border-amber-300 rounded-2xl cursor-pointer transition text-xs text-amber-950 font-bold mb-3">
                     <i class="fa-solid fa-camera mr-2 text-amber-600 text-sm"></i>
                     <span id="ocrStatusText">영수증 사진 촬영 (가게명·금액 자동인식)</span>
                     <input type="file" id="receiptFileInput" accept="image/*" class="hidden" onchange="handleReceiptUpload(event)">
                 </label>
-
                 <div class="grid grid-cols-2 gap-2 text-xs">
                     <select id="expenseTargetMonth" class="border rounded-xl p-2.5 bg-slate-50 font-medium">
                         <option value="1">1월 신년교류회</option>
@@ -288,12 +267,10 @@
                            class="border rounded-xl p-2.5 font-bold text-slate-900" oninput="formatCurrencyInput(this)">
                     <input type="number" id="expenseAttendees" placeholder="참석 인원수 (명)" class="border rounded-xl p-2.5">
                 </div>
-
                 <button onclick="addExpenseRecord()" class="mt-3 w-full bg-slate-900 hover:bg-black text-white font-bold py-2.5 rounded-xl text-xs shadow-sm transition">
                     + 지출 기록 저장 및 총예산 반영
                 </button>
             </div>
-
             <!-- 관리자 도구 3: 전년도 이월금 관리 -->
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
                 <div class="flex justify-between items-center border-b pb-2">
@@ -317,7 +294,6 @@
                     </div>
                 </div>
             </div>
-
             <!-- 관리자 도구 4: 카톡 결산 공지 생성기 -->
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
                 <div class="flex justify-between items-center border-b pb-2">
@@ -336,7 +312,6 @@
                     </button>
                 </div>
             </div>
-
             <!-- 정산 카드 캡처용 영역 -->
             <div id="captureAreaContainer" style="position: absolute; left: -9999px;">
                 <div id="captureCard" class="w-[380px] p-6 bg-white text-slate-800 rounded-3xl border border-slate-200">
@@ -357,10 +332,8 @@
                     <div class="text-[10px] text-center text-slate-400">DHC 최고위과정 3기 원우회</div>
                 </div>
             </div>
-
         </section>
     </main>
-
     <!-- 3. 최하단 푸터 -->
     <footer class="max-w-md mx-auto text-center pt-8 pb-4 text-xs text-slate-400">
         <div class="font-medium text-slate-500">DHC TOP 최고위과정 3기 원우회</div>
@@ -371,7 +344,6 @@
             </button>
         </div>
     </footer>
-
     <!-- 모달 1: 행사 상세 정보 모달 -->
     <div id="planDetailModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[85vh] overflow-y-auto">
@@ -404,7 +376,6 @@
                     <textarea id="modalInputDesc" rows="3" class="w-full border rounded-xl p-2.5 text-slate-700 bg-slate-50 leading-relaxed font-medium" readonly></textarea>
                 </div>
             </div>
-
             <div id="modalAdminBtnArea" class="hidden pt-2 border-t">
                 <button onclick="savePlanModalChanges()" class="w-full bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-xs shadow-sm">
                     수정 내용 저장 및 클라우드 동기화
@@ -412,7 +383,6 @@
             </div>
         </div>
     </div>
-
     <!-- 모달 2: 원우 상세 정보 모달 (주소 / 생일 / 복사) -->
     <div id="memberDetailModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-4 text-xs">
@@ -426,7 +396,6 @@
                 </div>
                 <button onclick="closeMemberModal()" class="text-slate-400 text-2xl leading-none">&times;</button>
             </div>
-
             <div class="space-y-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
                 <div class="flex justify-between py-1 border-b border-dashed border-slate-200">
                     <span class="text-slate-400">소속 / 직함</span>
@@ -448,7 +417,6 @@
                     <div id="mModalAddress" class="font-medium text-slate-800 bg-white p-2 rounded-xl border border-slate-200 leading-relaxed break-keep"></div>
                 </div>
             </div>
-
             <div class="grid grid-cols-2 gap-2 pt-1">
                 <button onclick="copyMemberAddress()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
                     <i class="fa-regular fa-copy"></i> 주소 복사
@@ -459,7 +427,6 @@
             </div>
         </div>
     </div>
-
     <!-- 모달 3: 이월금 수정 모달 -->
     <div id="carryoverModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 text-xs">
@@ -484,7 +451,6 @@
             </button>
         </div>
     </div>
-
     <!-- 모달 4: 환경설정 모달 (Firebase 클라우드 연동) -->
     <div id="configModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 text-xs">
@@ -497,7 +463,6 @@
                 <b>💡 전 원우 실시간 공유 안내</b><br>
                 Firebase Realtime Database URL을 한 번만 등록하시면 모든 원우들의 스마트폰에서 실시간으로 잔액과 입금 내역이 공유됩니다.
             </div>
-
             <div>
                 <label class="text-slate-700 block mb-1 font-bold">Firebase Realtime DB URL</label>
                 <input type="text" id="cfgFirebaseUrl" placeholder="https://프로젝트명-default-rtdb.firebaseio.com/" class="w-full border rounded-xl p-2.5 font-mono text-[11px]">
@@ -512,15 +477,12 @@
             </button>
         </div>
     </div>
-
     <!-- 핵심 로직 자바스크립트 -->
     <script>
         // ==========================================================================
         // ★ [Firebase DB URL을 넣어두시면 모든 원우 기기에서 자동 실시간 동기화됩니다!] ★
-        // 예시: const DEFAULT_FIREBASE_URL = "https://dhctop-d0c07-default-rtdb.firebaseio.com/";
         // ==========================================================================
         const DEFAULT_FIREBASE_URL = "https://dhctop-d0c07-default-rtdb.firebaseio.com/"; 
-
         // 콤마 유틸리티
         function formatCurrencyInput(input) {
             let val = input.value.replace(/[^0-9]/g, '');
@@ -534,8 +496,7 @@
             if (!val) return 0;
             return parseInt(String(val).replace(/,/g, ''), 10) || 0;
         }
-
-        // ================= ★ 3기 통합 원우 주소록 공식 데이터 (주민번호/연도 풀포맷) ★ =================
+        // ================= ★ 3기 통합 원우 주소록 공식 데이터 ★ =================
         const MEMBERS_MASTER_DATA = [
             { no: 0, name: "김영숙", company: "대구보건대학교 최고위과정", position: "원장", birth: "최고위과정 원장", phone: "010-4927-5954", zip: "", address: "대구 동구 국채보상로 861 현대하이페리온 1단지아파트 105동 1502호", isVip: true },
             { no: 1, name: "강두용", company: "수성아트피아", position: "공연기획팀장", birth: "1973.11.04", phone: "010-6546-0731", zip: "41064", address: "대구 동구 이노밸리로29길 34 (각산동, 대구혁신도시 서한이다음 2차 아파트) 101/601" },
@@ -583,8 +544,7 @@
             { no: 80, name: "황영용", company: "포시즌74", position: "대표", birth: "1974.11.23", phone: "010-4506-0252", zip: "42002", address: "대구 수성구 들안로73길 50-7 (수성동4가, 수성대림 e-편한세상) 101/1602" },
             { no: 81, name: "황정남", company: "사회복지법인 복음실버타운", position: "원장", birth: "1956.05.09", phone: "010-3517-7252", zip: "42681", address: "대구 수성구 달구벌대로 2599 만촌태왕디아너스 105동 2804호" }
         ];
-
-        // 2027 연간 사업계획
+        // 2027 연간 사업계획 (기본값)
         const DEFAULT_BUDGET_PLANS = [
             { id: 1, quarter: "Q1", month: "01월", tag: "신년교류", program: "[신년교류회] 신년하례 및 와인 살롱", budget: 600000, spent: 0, desc: "신년 덕담 및 비전 공유, 호텔 라운지/와인 바" },
             { id: 2, quarter: "Q1", month: "02월", tag: "단합스포츠", program: "[실내대항전] 팀 락볼링·스크린스포츠 & 치맥", budget: 1000000, spent: 0, desc: "추위 대비 실내 단합전, 조별 대항 게임" },
@@ -601,7 +561,6 @@
             { id: 13, quarter: "Q4", month: "연간", tag: "의무분담", program: "총동창회 기수분담금", budget: 2000000, spent: 0, desc: "연간 총동창회 의무 분담금 납부" },
             { id: 14, quarter: "Q4", month: "예비", tag: "예비비", program: "예 비 비", budget: 600000, spent: 0, desc: "경조사 지원 및 예비 집행금" }
         ];
-
         let budgetPlans = JSON.parse(localStorage.getItem("dhc_budget_plans_2027")) || DEFAULT_BUDGET_PLANS;
         let carryoverData = JSON.parse(localStorage.getItem("dhc_carryover_2027")) || {
             carry1: "이월금(전년도 결산 잔액)",
@@ -614,14 +573,11 @@
         let isAdminLoggedIn = sessionStorage.getItem("dhc_admin") === "true";
         let currentModalEditId = null;
         let currentSelectedMember = null;
-
         let firebaseUrl = localStorage.getItem("dhc_firebase_url") || DEFAULT_FIREBASE_URL;
         let geminiApiKey = localStorage.getItem("dhc_gemini_key") || "";
-
         function handleLogoFallback(imgElement) {
             imgElement.parentElement.innerHTML = `<span class="font-black text-emerald-400 text-xs">DHC</span>`;
         }
-
         window.onload = function() {
             document.getElementById("incomeDate").value = new Date().toISOString().substring(0, 10);
             renderBudgetCards();
@@ -631,30 +587,25 @@
             updateBudgetSummaryStats();
             updateAdminUI();
             updateSyncBadge();
-
             if (firebaseUrl) {
                 fetchFromFirebase();
             }
-
             // 5초 백그라운드 자동 갱신
             setInterval(() => {
                 if (firebaseUrl && !document.hidden) {
                     fetchFromFirebase(true);
                 }
             }, 5000);
-
             document.addEventListener("visibilitychange", () => {
                 if (!document.hidden && firebaseUrl) {
                     fetchFromFirebase(true);
                 }
             });
         };
-
         function updateSyncBadge() {
             const badge = document.getElementById("syncStatusBadge");
             const dot = document.getElementById("syncDot");
             const text = document.getElementById("syncText");
-
             if (firebaseUrl) {
                 dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
                 text.innerText = "실시간 동기화";
@@ -665,7 +616,6 @@
                 badge.className = "flex items-center gap-1.5 text-[11px] text-amber-200 bg-amber-900/40 px-2.5 py-1 rounded-full border border-amber-500/30 cursor-pointer hover:bg-amber-900/60 transition";
             }
         }
-
         function handleSyncBadgeClick() {
             if (!firebaseUrl) {
                 if (isAdminLoggedIn) {
@@ -677,7 +627,6 @@
                 fetchFromFirebase();
             }
         }
-
         // ★ 3단 탭 전환 함수 ([사업계획], [원우 주소록], [회비·재정]) ★
         function switchTab(tab) {
             const tabs = ['plan', 'members', 'income'];
@@ -697,14 +646,12 @@
                 }
             });
         }
-
         // ================= [원우 주소록 렌더링 및 검색] =================
         function renderMembers(dataList) {
             const container = document.getElementById("memberListContainer");
             const badge = document.getElementById("memberCountBadge");
             container.innerHTML = "";
             badge.innerText = `총 ${dataList.length}명`;
-
             if (dataList.length === 0) {
                 container.innerHTML = `
                     <div class="py-12 text-center text-slate-400 text-xs">
@@ -714,7 +661,6 @@
                 `;
                 return;
             }
-
             dataList.forEach(m => {
                 const card = document.createElement("div");
                 const isVip = m.isVip;
@@ -737,7 +683,6 @@
                             <div class="text-[10px] text-slate-400 truncate mt-0.2">${m.address ? m.address : '주소 미등록'}</div>
                         </div>
                     </div>
-
                     <!-- 원터치 빠른 전화 / 문자 버튼 -->
                     <div class="flex items-center gap-1.5 shrink-0">
                         <a href="tel:${m.phone}" class="w-8 h-8 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 flex items-center justify-center transition shadow-2xs" title="전화걸기">
@@ -751,7 +696,6 @@
                 container.appendChild(card);
             });
         }
-
         // 실시간 원우 검색
         function filterMembers() {
             const query = document.getElementById("memberSearchInput").value.trim().toLowerCase();
@@ -768,13 +712,11 @@
             );
             renderMembers(filtered);
         }
-
         // 원우 상세 정보 모달
         function openMemberModal(name) {
             const member = MEMBERS_MASTER_DATA.find(m => m.name === name);
             if (!member) return;
             currentSelectedMember = member;
-
             document.getElementById("mModalAvatar").innerText = member.name.charAt(0);
             document.getElementById("mModalName").innerText = member.name;
             document.getElementById("mModalRoleBadge").innerText = member.position;
@@ -788,14 +730,11 @@
             document.getElementById("mModalZip").innerText = member.zip ? `(우: ${member.zip})` : "";
             document.getElementById("mModalAddress").innerText = member.address || "등록된 주소 정보가 없습니다.";
             document.getElementById("mModalDirectCall").href = `tel:${member.phone}`;
-
             document.getElementById("memberDetailModal").classList.remove("hidden");
         }
-
         function closeMemberModal() {
             document.getElementById("memberDetailModal").classList.add("hidden");
         }
-
         function copyMemberAddress() {
             if (!currentSelectedMember || !currentSelectedMember.address) {
                 alert("복사할 주소 정보가 없습니다.");
@@ -805,7 +744,6 @@
                 alert(`[${currentSelectedMember.name} 원우] 주소가 클립보드에 복사되었습니다!\n${currentSelectedMember.address}`);
             });
         }
-
         // 분기 필터
         function setQuarterFilter(q) {
             currentQuarter = q;
@@ -819,7 +757,6 @@
             });
             renderBudgetCards();
         }
-
         // 사업계획 렌더링
         function renderBudgetCards() {
             const container = document.getElementById("planCardContainer");
@@ -827,7 +764,6 @@
             const filtered = currentQuarter === 'all' 
                 ? budgetPlans 
                 : budgetPlans.filter(item => item.quarter === currentQuarter);
-
             filtered.forEach(item => {
                 const isDec = item.month === "12월";
                 const isOff = item.month === "08월";
@@ -838,7 +774,6 @@
                     ? "border-amber-400 ring-2 ring-amber-300/40 bg-gradient-to-r from-amber-50/40 via-white to-amber-50/30" 
                     : "border-slate-200/80 bg-white hover:border-emerald-500";
                 let monthBg = isDec ? "bg-amber-500 text-white" : (isOff ? "bg-slate-200 text-slate-500" : "bg-emerald-950 text-emerald-300");
-
                 card.className = `p-3.5 rounded-2xl border ${borderClass} shadow-2xs cursor-pointer transition-all duration-200`;
                 card.innerHTML = `
                     <div class="flex items-start gap-3">
@@ -867,14 +802,12 @@
                 container.appendChild(card);
             });
         }
-
         // 회비 및 입금 리스트 렌더링
         function renderIncomeList() {
             const container = document.getElementById("incomeListContainer");
             const badge = document.getElementById("incomeCountBadge");
             container.innerHTML = "";
             badge.innerText = `총 ${incomeRecords.length}건`;
-
             if (incomeRecords.length === 0) {
                 container.innerHTML = `
                     <div class="py-8 text-center text-slate-400">
@@ -885,7 +818,6 @@
                 `;
                 return;
             }
-
             const sorted = [...incomeRecords].reverse();
             sorted.forEach(rec => {
                 const item = document.createElement("div");
@@ -894,7 +826,6 @@
                 let tagClass = "bg-emerald-100 text-emerald-800";
                 if (rec.category === "특별찬조금") tagClass = "bg-amber-100 text-amber-800";
                 if (rec.category === "전년도이월금") tagClass = "bg-purple-100 text-purple-800";
-
                 item.innerHTML = `
                     <div class="flex items-center gap-2.5">
                         <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0">
@@ -922,14 +853,26 @@
                 container.appendChild(item);
             });
         }
-
-        // 종합 재정 통계 계산
+        
+        // ================= ★ 종합 재정 통계 계산 (연간계획 금액과 목표금액 자동 연동!) ★ =================
         function updateBudgetSummaryStats() {
-            const targetBudget = 18000000;
+            // [수식 수정] 연간 사업계획에 배정된 모든 행사 예산(budget)의 합계를 목표 예산으로 자동 산출
+            const targetBudget = budgetPlans.reduce((sum, p) => sum + Number(p.budget || 0), 0);
+            
             const totalIncome = incomeRecords.reduce((sum, r) => sum + Number(r.amount || 0), 0);
             const totalSpent = budgetPlans.reduce((sum, p) => sum + Number(p.spent || 0), 0);
             const realBalance = totalIncome - totalSpent;
             const collectionRate = targetBudget > 0 ? Math.min(100, Math.round((totalIncome / targetBudget) * 100)) : 0;
+            
+            // 만원 단위 텍스트 포맷 (예: 1,800만 원)
+            const targetInManWon = Math.round(targetBudget / 10000).toLocaleString();
+            
+            // UI 요소 텍스트 자동 동기화
+            const targetLabelEl = document.getElementById("statTargetBudgetLabel");
+            if (targetLabelEl) targetLabelEl.innerText = `연간 목표 (${targetInManWon}만 원)`;
+
+            const targetBottomEl = document.getElementById("statTargetBudgetBottom");
+            if (targetBottomEl) targetBottomEl.innerText = `${targetInManWon}만`;
 
             document.getElementById("statRealBalanceLarge").innerText = realBalance.toLocaleString();
             document.getElementById("statTotalIncome").innerText = totalIncome.toLocaleString() + "원";
@@ -948,7 +891,6 @@
             if (el2) el2.innerText = carryoverData.carry2;
             if (el3) el3.innerText = carryoverData.carry3;
         }
-
         // ================= 관리자: 회비/입금 등록 및 삭제 =================
         async function addIncomeRecord() {
             if (!isAdminLoggedIn) return;
@@ -957,7 +899,6 @@
             const amount = parseCurrency(document.getElementById("incomeAmount").value);
             const date = document.getElementById("incomeDate").value || new Date().toISOString().substring(0, 10);
             const memo = document.getElementById("incomeMemo").value.trim();
-
             if (!sender) {
                 alert("입금자명을 입력해주세요.");
                 return;
@@ -966,7 +907,6 @@
                 alert("입금 금액을 올바르게 입력해주세요.");
                 return;
             }
-
             const newRecord = {
                 id: Date.now(),
                 sender: sender,
@@ -975,7 +915,6 @@
                 date: date,
                 memo: memo
             };
-
             incomeRecords.push(newRecord);
             localStorage.setItem("dhc_income_records_2027", JSON.stringify(incomeRecords));
             
@@ -984,12 +923,10 @@
             
             await saveDataToCloud();
             alert(`${sender} 원우님의 입금 ${amount.toLocaleString()}원이 성공적으로 등록 및 동기화되었습니다.`);
-
             document.getElementById("incomeSender").value = "";
             document.getElementById("incomeAmount").value = "";
             document.getElementById("incomeMemo").value = "";
         }
-
         async function deleteIncomeRecord(id) {
             if (!isAdminLoggedIn) return;
             if (!confirm("해당 입금 내역을 삭제하시겠습니까? 통장 잔고가 재계산됩니다.")) return;
@@ -999,29 +936,24 @@
             updateBudgetSummaryStats();
             await saveDataToCloud();
         }
-
         // ================= 행사 상세 모달 =================
         function openPlanModal(id) {
             currentModalEditId = id;
             const item = budgetPlans.find(p => p.id === id);
             if (!item) return;
-
             document.getElementById("modalPlanTitle").innerText = `[${item.month}] 상세 정보`;
             const pInput = document.getElementById("modalInputProgram");
             const bInput = document.getElementById("modalInputBudget");
             const sInput = document.getElementById("modalInputSpent");
             const dInput = document.getElementById("modalInputDesc");
-
             pInput.value = item.program;
             bInput.value = Number(item.budget || 0).toLocaleString();
             sInput.value = Number(item.spent || 0).toLocaleString();
             dInput.value = item.desc;
-
             pInput.readOnly = !isAdminLoggedIn;
             bInput.readOnly = !isAdminLoggedIn;
             sInput.readOnly = !isAdminLoggedIn;
             dInput.readOnly = !isAdminLoggedIn;
-
             const adminArea = document.getElementById("modalAdminBtnArea");
             if (isAdminLoggedIn) {
                 adminArea.classList.remove("hidden");
@@ -1030,31 +962,25 @@
                 adminArea.classList.add("hidden");
                 [pInput, bInput, sInput, dInput].forEach(el => el.classList.add("bg-slate-50"));
             }
-
             document.getElementById("planDetailModal").classList.remove("hidden");
         }
-
         function closePlanModal() {
             document.getElementById("planDetailModal").classList.add("hidden");
         }
-
         async function savePlanModalChanges() {
             if (!isAdminLoggedIn) return;
             const item = budgetPlans.find(p => p.id === currentModalEditId);
             if (!item) return;
-
             item.program = document.getElementById("modalInputProgram").value;
             item.budget = parseCurrency(document.getElementById("modalInputBudget").value);
             item.spent = parseCurrency(document.getElementById("modalInputSpent").value);
             item.desc = document.getElementById("modalInputDesc").value;
-
             localStorage.setItem("dhc_budget_plans_2027", JSON.stringify(budgetPlans));
             renderBudgetCards();
-            updateBudgetSummaryStats();
+            updateBudgetSummaryStats(); // 배정 예산 수정 시 목표 예산 및 수납률 자동 갱신
             closePlanModal();
             await saveDataToCloud();
         }
-
         // 이월금 모달
         function openCarryoverModal() {
             document.getElementById("modalCarry1").value = carryoverData.carry1;
@@ -1062,11 +988,9 @@
             document.getElementById("modalCarry3").value = carryoverData.carry3;
             document.getElementById("carryoverModal").classList.remove("hidden");
         }
-
         function closeCarryoverModal() {
             document.getElementById("carryoverModal").classList.add("hidden");
         }
-
         async function saveCarryoverModal() {
             carryoverData.carry1 = document.getElementById("modalCarry1").value;
             carryoverData.carry2 = document.getElementById("modalCarry2").value;
@@ -1076,7 +1000,6 @@
             closeCarryoverModal();
             await saveDataToCloud();
         }
-
         // ================= 관리자 로그인 =================
         function promptAdminLogin() {
             if (isAdminLoggedIn) {
@@ -1094,7 +1017,6 @@
                 alert("비밀번호가 올바르지 않습니다.");
             }
         }
-
         function logoutAdmin() {
             isAdminLoggedIn = false;
             sessionStorage.removeItem("dhc_admin");
@@ -1102,12 +1024,10 @@
             renderIncomeList();
             alert("관리자 모드가 해제되었습니다.");
         }
-
         function updateAdminUI() {
             const adminNoticeBar = document.getElementById("adminNoticeBar");
             const adminOnlySection = document.getElementById("adminOnlySection");
             const adminSavePlanBtn = document.getElementById("adminSavePlanBtn");
-
             if (isAdminLoggedIn) {
                 adminNoticeBar.classList.remove("hidden");
                 adminOnlySection.classList.remove("hidden");
@@ -1119,7 +1039,6 @@
                 adminSavePlanBtn.classList.add("hidden");
             }
         }
-
         // ================= 지출 등록 =================
         async function addExpenseRecord() {
             if (!isAdminLoggedIn) return;
@@ -1127,12 +1046,10 @@
             const item = document.getElementById("expenseItem").value.trim();
             const amount = parseCurrency(document.getElementById("expenseAmount").value);
             const attendees = parseInt(document.getElementById("expenseAttendees").value) || 1;
-
             if (!amount) {
                 alert("금액을 올바르게 입력해주세요.");
                 return;
             }
-
             const targetPlan = budgetPlans.find(p => p.id === monthVal);
             if (targetPlan) {
                 targetPlan.spent += amount;
@@ -1149,7 +1066,6 @@
                 document.getElementById("expenseAttendees").value = "";
             }
         }
-
         function updateSettlementOutputs(plan, item, amount, attendees) {
             const perPerson = Math.ceil(amount / attendees);
             const diff = plan.budget - plan.spent;
@@ -1161,7 +1077,6 @@
                 `■ 참석 인원: ${attendees}명\n` +
                 `■ 1인 부담 회비: ${perPerson.toLocaleString()}원\n\n` +
                 `원우님들의 적극적인 참여에 감사드립니다.\n- DHC 최고위 3기 재정위원회 -`;
-
             document.getElementById("kakaoShareText").value = kakaoMsg;
             document.getElementById("cardEventTitle").innerText = `${plan.month} 결산 보고`;
             document.getElementById("cardBudget").innerText = `${plan.budget.toLocaleString()}원`;
@@ -1170,12 +1085,10 @@
             document.getElementById("cardAttendees").innerText = `${attendees}명`;
             document.getElementById("cardPerPerson").innerText = `${perPerson.toLocaleString()}원`;
         }
-
         function generateDefaultKakao() {
             const firstPlan = budgetPlans[0];
             updateSettlementOutputs(firstPlan, "신년 만찬", firstPlan.spent, 15);
         }
-
         function copyKakaoText() {
             const text = document.getElementById("kakaoShareText");
             text.select();
@@ -1183,7 +1096,6 @@
                 alert("카카오톡 공지문이 복사되었습니다!");
             });
         }
-
         function downloadSettlementCard() {
             const cardElement = document.getElementById("captureCard");
             html2canvas(cardElement, { scale: 2 }).then(canvas => {
@@ -1193,21 +1105,17 @@
                 link.click();
             });
         }
-
         // ================= 무료 Gemini AI OCR =================
         async function handleReceiptUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
-
             if (!geminiApiKey) {
                 alert("Google Gemini 무료 API Key를 먼저 설정해주세요.");
                 openConfigModal();
                 return;
             }
-
             const statusText = document.getElementById("ocrStatusText");
             statusText.innerText = "Gemini AI가 영수증 분석 중...";
-
             try {
                 const base64Data = await fileToBase64(file);
                 const prompt = "이 영수증 사진에서 상호명(가맹점명)과 총 결제금액을 찾아 반드시 JSON 형태로만 출력해: {\"store\": \"가게이름\", \"total\": 12345}";
@@ -1225,7 +1133,6 @@
                         }]
                     })
                 });
-
                 const result = await response.json();
                 const rawText = result.candidates[0].content.parts[0].text;
                 const jsonMatch = rawText.match(/\{[\s\S]*\}/);
@@ -1245,7 +1152,6 @@
                 statusText.innerText = "영수증 사진 촬영 (가게명·금액 자동인식)";
             }
         }
-
         function fileToBase64(file) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
@@ -1254,14 +1160,12 @@
                 reader.onerror = error => reject(error);
             });
         }
-
         // ================= Firebase 실시간 클라우드 동기화 =================
         async function saveDataToCloud() {
             if (!firebaseUrl) {
                 console.log("Firebase DB URL 미설정: 로컬에만 저장됨");
                 return;
             }
-
             try {
                 const endpoint = firebaseUrl.replace(/\/$/, "") + "/dhc_data.json";
                 const res = await fetch(endpoint, {
@@ -1274,7 +1178,6 @@
                         updatedAt: new Date().toISOString()
                     })
                 });
-
                 if (res.ok) {
                     console.log("클라우드 저장 성공");
                 } else {
@@ -1284,10 +1187,8 @@
                 console.error("클라우드 동기화 통신 오류:", err);
             }
         }
-
         async function fetchFromFirebase(isSilent = false) {
             if (!firebaseUrl) return;
-
             try {
                 const endpoint = firebaseUrl.replace(/\/$/, "") + "/dhc_data.json";
                 const res = await fetch(endpoint);
@@ -1297,16 +1198,13 @@
                     if (data.budgetPlans) budgetPlans = data.budgetPlans;
                     if (data.carryoverData) carryoverData = data.carryoverData;
                     if (data.incomeRecords) incomeRecords = data.incomeRecords;
-
                     localStorage.setItem("dhc_budget_plans_2027", JSON.stringify(budgetPlans));
                     localStorage.setItem("dhc_carryover_2027", JSON.stringify(carryoverData));
                     localStorage.setItem("dhc_income_records_2027", JSON.stringify(incomeRecords));
-
                     renderBudgetCards();
                     renderIncomeList();
                     renderCarryoverView();
                     updateBudgetSummaryStats();
-
                     if (!isSilent) {
                         console.log("클라우드 데이터 갱신 완료");
                     }
@@ -1315,27 +1213,21 @@
                 console.error("Firebase 데이터 읽기 실패:", e);
             }
         }
-
         function openConfigModal() {
             document.getElementById("cfgFirebaseUrl").value = firebaseUrl;
             document.getElementById("cfgGeminiKey").value = geminiApiKey;
             document.getElementById("configModal").classList.remove("hidden");
         }
-
         function closeConfigModal() {
             document.getElementById("configModal").classList.add("hidden");
         }
-
         async function saveConfigSettings() {
             firebaseUrl = document.getElementById("cfgFirebaseUrl").value.trim();
             geminiApiKey = document.getElementById("cfgGeminiKey").value.trim();
-
             localStorage.setItem("dhc_firebase_url", firebaseUrl);
             localStorage.setItem("dhc_gemini_key", geminiApiKey);
-
             closeConfigModal();
             updateSyncBadge();
-
             if (firebaseUrl) {
                 alert("Firebase 클라우드 DB가 연결되었습니다! 실시간 동기화를 시작합니다.");
                 await saveDataToCloud();

@@ -649,11 +649,11 @@
                 return;
             }
             const filtered = MEMBERS_MASTER_DATA.filter(m => 
-                m.name.toLowerCase().includes(query) ||
-                m.company.toLowerCase().includes(query) ||
-                m.position.toLowerCase().includes(query) ||
-                m.address.toLowerCase().includes(query) ||
-                m.phone.includes(query)
+                String(m.name || '').toLowerCase().includes(query) ||
+                String(m.company || '').toLowerCase().includes(query) ||
+                String(m.position || '').toLowerCase().includes(query) ||
+                String(m.address || '').toLowerCase().includes(query) ||
+                String(m.phone || '').includes(query)
             );
             renderMembers(filtered);
         }
@@ -664,8 +664,8 @@
             currentSelectedMember = member;
             document.getElementById("mModalAvatar").innerText = member.name.charAt(0);
             document.getElementById("mModalName").innerText = member.name;
-            document.getElementById("mModalRoleBadge").innerText = member.position;
-            document.getElementById("mModalCompany").innerText = member.company;
+            document.getElementById("mModalRoleBadge").innerText = member.position || '';
+            document.getElementById("mModalCompany").innerText = member.company || '';
             const phoneLink = document.getElementById("mModalPhoneLink");
             phoneLink.innerText = member.phone;
             phoneLink.href = `tel:${member.phone}`;

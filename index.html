@@ -1744,6 +1744,8 @@
                 `■ 1인 부담 회비: ${perPerson.toLocaleString()}원\n\n` +
                 `원우님들의 적극적인 참여에 감사드립니다.\n- DHC 최고위 3기 재정위원회 -`;
             document.getElementById("kakaoShareText").value = kakaoMsg;
+            const cardDateEl = document.getElementById("cardEventDate");
+            if (cardDateEl) cardDateEl.innerText = planYearLabel(plan);
             document.getElementById("cardEventTitle").innerText = `${plan.month} 결산 보고`;
             document.getElementById("cardBudget").innerText = `${plan.budget.toLocaleString()}원`;
             document.getElementById("cardSpent").innerText = `${plan.spent.toLocaleString()}원`;
@@ -1753,7 +1755,9 @@
         }
 
         function generateDefaultKakao() {
-            const firstPlan = budgetPlans[0];
+            // 2026년 12월(id 0) 기록용 항목은 예산이 없으므로, 기본 정산 대상에서는 비켜 줍니다.
+            const firstPlan = budgetPlans.find(p => p.id !== 0) || budgetPlans[0];
+            if (!firstPlan) return;
             updateSettlementOutputs(firstPlan, "신년 만찬", firstPlan.spent, 15);
         }
 

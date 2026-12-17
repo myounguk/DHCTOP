@@ -1985,9 +1985,9 @@
             const rec = (expenseRecords || []).find(r => r.id === id);
             if (!rec) return;
             if (!confirm(`${rec.date || ''} ${rec.item || '지출'} ${Number(rec.amount || 0).toLocaleString()}원 내역을 삭제하시겠습니까?\n(해당 사업계획의 집행액에서도 차감됩니다.)`)) return;
+            // 5초 동기화가 삭제 전 목록을 되돌리지 않도록 잠깐 잠급니다.
+            isSavingToCloud = true;
             expenseRecords = expenseRecords.filter(r => r.id !== id);
-            // 함께 보관된 영수증 사진도 같이 정리합니다 (남은 사진이 다른 기록에 섞이지 않게).
-            if (hasReceiptOf(rec)) await deleteReceiptImage(rec.id);
             const plan = budgetPlans.find(p => p.id === rec.planId);
             if (plan) {
                 plan.spent = Math.max(0, Number(plan.spent || 0) - Number(rec.amount || 0));
@@ -2004,6 +2004,9 @@
             renderPlanExpenseList(rec.planId);
             generateDefaultKakao();
             const isSuccess = await saveDataToCloud();
+            isSavingToCloud = false; // 동기화 잠금 해제 (클라우드 연결이 없을 때도 풀립니다)
+            // 함께 보관된 영수증 사진도 정리합니다 (지출 기록이 클라우드에서 빠진 뒤에 삭제).
+            if (hasReceiptOf(rec)) await deleteReceiptImage(rec.id);
             if (isSuccess) alert("지출 내역이 삭제되었습니다.");
         }
 

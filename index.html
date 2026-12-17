@@ -236,12 +236,15 @@
                         <i class="fa-solid fa-download mr-0.5"></i> 엑셀(CSV) 저장
                     </button>
                 </div>
-                <div class="flex items-center gap-1.5 text-[13px] text-slate-600">
-                    <span class="font-bold text-slate-700 shrink-0">연회비 기준액</span>
-                    <input id="duesTargetInput" type="text" inputmode="numeric" oninput="formatCurrencyInput(this)"
-                           onchange="saveDuesTarget(this)" placeholder="미설정"
-                           class="w-[92px] border border-slate-200 rounded-lg px-2 py-1.5 text-[13px] font-bold text-emerald-800 text-right focus:outline-none focus:border-emerald-600">
-                    <span class="leading-tight">원 · 넣으면 완납/일부/미납으로 표시 (비우면 납부/미납)</span>
+                <div class="space-y-1">
+                    <div class="flex items-center gap-1.5 text-[13px] text-slate-600">
+                        <span class="font-bold text-slate-700 shrink-0">연회비 기준액</span>
+                        <input id="duesTargetInput" type="text" inputmode="numeric" oninput="formatCurrencyInput(this)"
+                               onchange="saveDuesTarget(this)" placeholder="미설정"
+                               class="w-[96px] border border-slate-200 rounded-lg px-2 py-1.5 text-[13px] font-bold text-emerald-800 text-right focus:outline-none focus:border-emerald-600">
+                        <span class="font-bold text-slate-600">원</span>
+                    </div>
+                    <p class="text-[12px] text-slate-500 leading-snug">넣으면 완납/일부/미납으로 표시합니다 (비우면 납부/미납).</p>
                 </div>
                 <div class="overflow-x-auto -mx-1 px-1">
                     <table class="w-full text-[13px] border-collapse min-w-[660px]">
@@ -1404,7 +1407,7 @@
                                 ${isLegacyDec ? '<span class="text-[11px] font-black text-sky-700 flex items-center gap-0.5"><i class="fa-solid fa-flag-checkered text-[10px]"></i> 2026년 마무리</span>' : ''}
                                 ${isDec ? '<span class="text-[11px] font-black text-amber-600 flex items-center gap-0.5"><i class="fa-solid fa-star text-[10px]"></i> 메인 행사</span>' : ''}
                             </div>
-                            <h4 class="font-bold text-[15px] text-slate-900 truncate tracking-tight leading-snug">${item.program}</h4>
+                            <h4 class="font-bold text-[15px] text-slate-900 tracking-tight leading-snug line-clamp-2">${item.program}</h4>
                             <p class="text-[13px] text-slate-600 truncate mt-0.5 leading-snug">${item.desc}</p>
                         </div>
                         ${rightBlock}

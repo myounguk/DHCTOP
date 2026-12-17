@@ -193,6 +193,12 @@
                     <button onclick="setKindFilter('out')" id="kindChip-out" class="px-3 py-1.5 rounded-xl text-[13px] font-bold border border-slate-300 bg-white text-slate-600 whitespace-nowrap">지출만</button>
                 </div>
                 <div id="monthlySummary" class="grid grid-cols-3 gap-1.5"></div>
+                <div id="monthlyReceiptExportWrap" class="hidden">
+                    <button onclick="openMonthlyReceiptReport()" class="w-full inline-flex items-center justify-center gap-1.5 bg-amber-700 hover:bg-amber-800 active:scale-[0.99] text-white font-bold py-2.5 rounded-xl text-[13px] shadow-xs transition">
+                        🖨️ 영수증 제출용 PDF/출력
+                    </button>
+                    <p id="monthlyReceiptExportHint" class="text-[12px] text-slate-500 mt-1 text-center leading-snug"></p>
+                </div>
                 <div id="monthlyListContainer" class="space-y-2 pt-1"></div>
                 <p class="text-[13px] text-slate-600 leading-relaxed border-t border-slate-100 pt-2.5">
                     ※ 2026년 12월(이·취임식·연말) 집행 내역은 전년도 이월금 계산에 이미 반영된 금액이라 연간 누적 지출 합계에서는 빠집니다.
@@ -645,6 +651,10 @@
                 <button onclick="closeReceiptModal()" class="text-white/80 hover:text-white text-2xl leading-none shrink-0">&times;</button>
             </div>
             <img id="receiptModalImg" alt="영수증 원본 사진" class="w-full max-h-[76vh] object-contain rounded-2xl bg-white shadow-2xl">
+            <button id="receiptDownloadBtn" onclick="downloadReceiptImage()" disabled
+                    class="mt-3 w-full inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] disabled:opacity-50 disabled:cursor-wait text-white font-bold py-2.5 rounded-xl text-sm shadow-lg transition">
+                📥 영수증 이미지 저장
+            </button>
             <p class="text-[10px] text-slate-400 text-center mt-2">화면을 누르면 닫힙니다.</p>
         </div>
     </div>
@@ -2273,6 +2283,89 @@
             return dataUrl;
         }
         // 영수증 원본 라이트박스
+        let currentReceiptId = null;
+        let currentReceiptDataUrl = "";
+        function setReceiptDownloadReady(ready) {
+            const btn = document.getElementById("receiptDownloadBtn");
+            if (btn) btn.disabled = !ready;
+        }
+        // 저장 파일명: 영수증_${date}_${item}_${amount}원.jpg (파일명에 쓸 수 없는 문자만 정리)
+        function receiptFileName(rec) {
+            const clean = v => String(v === null || v === undefined ? "" : v)
+                .replace(/[\\/:*?"<>|\r\n\t]+/g, " ")
+                .replace(/\s+/g, " ")
+                .trim();
+            const date = clean(rec && rec.date) || todayLocalISO();
+            let item = clean(rec && rec.item) || "지출";
+            if (item.length > 40) item = item.slice(0, 40).trim();
+            const amount = Number((rec && rec.amount) || 0);
+            return `영수증_${date}_${item}_${amount}원.jpg`;
+        }
+        function dataUrlToBlob(dataUrl) {
+            const parts = String(dataUrl).split(",");
+            const mimeMatch = (parts[0] || "").match(/data:([^;]+)/);
+            const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
+            const binary = atob(parts[1] || "");
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+            return new Blob([bytes], { type: mime });
+        }
+        // iOS Safari 폴백: 새 탭에 이미지를 띄워 길게 눌러 '사진 저장'하게 합니다.
+        function openReceiptImageInNewTab(dataUrl, fileName) {
+            const w = window.open("", "_blank");
+            if (!w) {
+                alert("새 탭이 차단되었습니다.\n팝업을 허용한 뒤 다시 시도해 주세요.");
+                return false;
+            }
+            try {
+                w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escReportHtml(fileName)}</title></head><body style="margin:0;background:#111;color:#fff;font-family:sans-serif;text-align:center;padding:12px"><p style="font-size:13px;margin:8px 0 12px">이미지를 길게 눌러 ‘사진 저장’을 선택하세요.</p><img src="${dataUrl}" alt="영수증 이미지" style="max-width:100%;background:#fff;border-radius:8px"></body></html>`);
+                w.document.close();
+                return true;
+            } catch (e) {
+                console.error("새 탭 영수증 표시 실패:", e);
+                return false;
+            }
+        }
+        // 라이트박스 모달의 '📥 영수증 이미지 저장' — dataURL을 파일로 내려받습니다.
+        async function downloadReceiptImage() {
+            const rec = (expenseRecords || []).find(r => Number(r.id) === Number(currentReceiptId));
+            if (!rec) {
+                alert("저장할 영수증 정보를 찾을 수 없습니다.");
+                return;
+            }
+            let dataUrl = currentReceiptDataUrl;
+            if (!dataUrl || String(dataUrl).indexOf("data:") !== 0) {
+                const img = document.getElementById("receiptModalImg");
+                if (img && img.src && img.src.indexOf("data:") === 0) dataUrl = img.src;
+            }
+            if (!dataUrl && hasReceiptOf(rec)) {
+                try { dataUrl = await loadReceiptData(rec.id); } catch (err) { console.error("영수증 불러오기 실패:", err); }
+            }
+            if (!dataUrl || String(dataUrl).indexOf("data:") !== 0) {
+                alert("영수증 이미지를 불러오지 못해 저장할 수 없습니다.");
+                return;
+            }
+            currentReceiptDataUrl = dataUrl;
+            const fileName = receiptFileName(rec);
+            try {
+                const blob = dataUrlToBlob(dataUrl);
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = fileName;
+                a.rel = "noopener";
+                a.style.display = "none";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 10000);
+                showToast(`영수증 이미지를 저장했습니다 (${fileName})`);
+                return;
+            } catch (err) {
+                console.warn("앵커 다운로드 실패, 새 탭으로 시도:", err);
+            }
+            openReceiptImageInNewTab(dataUrl, fileName);
+        }
         async function openReceiptModal(id) {
             const rec = (expenseRecords || []).find(r => Number(r.id) === Number(id));
             if (!rec || !hasReceiptOf(rec)) {
@@ -2281,6 +2374,9 @@
             }
             const modal = document.getElementById("receiptModal");
             const img = document.getElementById("receiptModalImg");
+            currentReceiptId = rec.id;
+            currentReceiptDataUrl = "";
+            setReceiptDownloadReady(false);
             document.getElementById("receiptModalTitle").innerText =
                 `${rec.date || ''} · ${rec.item || '지출'}`;
             document.getElementById("receiptModalMeta").innerText =
@@ -2290,8 +2386,12 @@
             modal.classList.remove("hidden");
             modal.style.display = "flex";
             try {
-                img.src = await loadReceiptData(rec.id);
+                const dataUrl = await loadReceiptData(rec.id);
+                if (Number(currentReceiptId) !== Number(rec.id)) return; // 그 사이 닫혔거나 다른 영수증을 열었으면 무시
+                img.src = dataUrl;
                 img.alt = "영수증 원본 사진";
+                currentReceiptDataUrl = dataUrl;
+                setReceiptDownloadReady(true);
             } catch (err) {
                 console.error("영수증 불러오기 실패:", err);
                 closeReceiptModal();
@@ -2304,6 +2404,190 @@
             modal.style.display = "none";
             const img = document.getElementById("receiptModalImg");
             if (img) img.removeAttribute("src");
+            currentReceiptId = null;
+            currentReceiptDataUrl = "";
+            setReceiptDownloadReady(false);
+        }
+
+        // ================= ★ 제출용 영수증 증빙 서류 (A4 인쇄 / PDF 저장) ★ =================
+        function escReportHtml(v) {
+            return String(v === null || v === undefined ? "" : v)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+        function buildReceiptReportHtml(items, periodKey, failedCount) {
+            const today = todayLocalISO();
+            const dates = items.map(it => String(it.date || "")).filter(Boolean).sort();
+            const periodText = periodKey === "all"
+                ? (dates.length ? `전체 (${dates[0]} ~ ${dates[dates.length - 1]})` : "전체")
+                : periodKey;
+            const totalAmount = items.reduce((sum, it) => sum + Number(it.amount || 0), 0);
+            const cards = items.map((it, idx) => {
+                const fileName = receiptFileName(it);
+                return `
+                <div class="card">
+                    <div class="card-head">
+                        <span class="no">No. ${idx + 1}</span>
+                        <span class="amount">${Number(it.amount || 0).toLocaleString()}원</span>
+                    </div>
+                    <table class="meta">
+                        <tr><th>날짜</th><td>${escReportHtml(it.date || "-")}</td><th>항목</th><td>${escReportHtml(it.item || "지출")}</td></tr>
+                        <tr><th>구분</th><td>${escReportHtml(it.planLabel || "-")}</td><th>메모</th><td>${escReportHtml(it.memo || "-")}</td></tr>
+                    </table>
+                    ${it.dataUrl
+                        ? `<div class="imgbox"><img src="${it.dataUrl}" data-fname="${escReportHtml(fileName)}" alt="영수증 ${idx + 1}"></div>`
+                        : `<div class="imgbox missing">영수증 이미지를 불러오지 못했습니다.</div>`}
+                </div>`;
+            }).join("");
+            return `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DHC TOP 영수증 지출 증빙 (${escReportHtml(periodKey === "all" ? "전체" : periodKey)})</title>
+<style>
+  @page { size: A4; margin: 12mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; color: #0f172a; background: #e2e8f0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .toolbar { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; padding: 10px 12px; background: #0f172a; color: #fff; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .toolbar .hint { width: 100%; text-align: center; font-size: 11px; color: #cbd5e1; }
+  .toolbar button { border: 0; border-radius: 10px; padding: 9px 16px; font-size: 13px; font-weight: 800; cursor: pointer; }
+  .toolbar .btn-print { background: #059669; color: #fff; }
+  .toolbar .btn-dl { background: #f59e0b; color: #1c1917; }
+  .toolbar .btn-close { background: #475569; color: #fff; }
+  .page { width: 210mm; max-width: 100%; margin: 14px auto 24px; background: #fff; padding: 14mm 12mm; box-shadow: 0 4px 18px rgba(15,23,42,.18); }
+  .doc-org { font-size: 12px; font-weight: 800; color: #047857; letter-spacing: .02em; }
+  .doc-head h1 { margin: 4px 0 2px; font-size: 22px; font-weight: 900; letter-spacing: -.01em; }
+  .doc-sub { font-size: 12px; color: #64748b; margin-bottom: 10px; }
+  table.summary { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 13px; }
+  table.summary th, table.summary td { border: 1px solid #94a3b8; padding: 7px 10px; text-align: left; }
+  table.summary th { background: #f1f5f9; width: 16%; font-weight: 800; color: #334155; white-space: nowrap; }
+  table.summary td { width: 34%; font-weight: 700; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5mm; }
+  .card { border: 1px solid #94a3b8; border-radius: 6px; padding: 8px 10px 10px; break-inside: avoid; page-break-inside: avoid; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #0f172a; padding-bottom: 5px; margin-bottom: 6px; }
+  .card-head .no { font-size: 13px; font-weight: 900; }
+  .card-head .amount { font-size: 15px; font-weight: 900; color: #b91c1c; }
+  table.meta { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-bottom: 8px; }
+  table.meta th { text-align: left; color: #64748b; font-weight: 700; white-space: nowrap; padding: 2px 6px 2px 0; width: 1%; }
+  table.meta td { padding: 2px 8px 2px 0; font-weight: 600; word-break: break-word; }
+  .imgbox { text-align: center; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 4px; padding: 6px; }
+  .imgbox img { display: block; width: 100%; max-height: 105mm; object-fit: contain; margin: 0 auto; }
+  .imgbox.missing { padding: 24px 8px; color: #b91c1c; font-size: 12px; font-weight: 700; }
+  .doc-foot { margin-top: 14px; font-size: 11px; color: #64748b; border-top: 1px solid #cbd5e1; padding-top: 8px; }
+  @media print {
+    body { background: #fff; }
+    .toolbar { display: none !important; }
+    .page { width: auto; margin: 0; padding: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button class="btn-print" onclick="window.print()">🖨️ 인쇄 / PDF로 저장</button>
+  <button class="btn-dl" onclick="downloadAllReceipts()">📥 영수증 이미지 일괄 저장</button>
+  <button class="btn-close" onclick="window.close()">닫기</button>
+  <div class="hint">인쇄 창에서 대상을 ‘PDF로 저장’으로 고르면 파일로 저장됩니다. (용지 A4·여백 기본)</div>
+</div>
+<div class="page">
+  <div class="doc-org">DHC TOP 최고위과정 3기 원우회</div>
+  <h1>영수증 지출 증빙 서류</h1>
+  <div class="doc-sub">첨부된 영수증 사진으로 작성된 제출용 증빙 자료입니다.</div>
+  <table class="summary">
+    <tr><th>기간</th><td>${escReportHtml(periodText)}</td><th>출력일</th><td>${escReportHtml(today)}</td></tr>
+    <tr><th>총 건수</th><td>${items.length}건${failedCount > 0 ? ` <span style="color:#b91c1c">(불러오기 실패 ${failedCount}건 별도)</span>` : ""}</td><th>총 금액</th><td>${totalAmount.toLocaleString()}원</td></tr>
+  </table>
+  <div class="grid">${cards || `<div class="imgbox missing">표시할 영수증이 없습니다.</div>`}</div>
+  <div class="doc-foot">※ 본 증빙 서류는 DHC TOP 최고위과정 3기 원우회 회비·재정 앱에 첨부 보관된 영수증 사진입니다.</div>
+</div>
+<script>
+function downloadAllReceipts() {
+  var imgs = Array.prototype.slice.call(document.querySelectorAll('.imgbox img'));
+  if (!imgs.length) { alert('저장할 영수증 이미지가 없습니다.'); return; }
+  imgs.forEach(function (img, i) {
+    setTimeout(function () {
+      var a = document.createElement('a');
+      a.href = img.src;
+      a.download = img.getAttribute('data-fname') || ('영수증_' + (i + 1) + '.jpg');
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }, i * 400);
+  });
+}
+<\/script>
+</body>
+</html>`;
+        }
+        let receiptReportBusy = false;
+        async function openMonthlyReceiptReport() {
+            if (receiptReportBusy) return;
+            const inMonth = rec => currentMonthFilter === "all" || String((rec && rec.date) || "").slice(0, 7) === currentMonthFilter;
+            const targets = (expenseRecords || [])
+                .filter(r => inMonth(r) && hasReceiptOf(r))
+                .sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")) || Number(a.id) - Number(b.id));
+            if (targets.length === 0) {
+                alert("선택한 기간에 첨부된 영수증이 없습니다.");
+                return;
+            }
+            receiptReportBusy = true;
+            const periodKey = currentMonthFilter;
+            // 팝업 차단을 피하려고 클릭 직후(동기적으로) 새 창을 먼저 엽니다.
+            const popup = window.open("", "_blank");
+            if (popup) {
+                try {
+                    popup.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>영수증 증빙 준비 중...</title></head><body style="font-family:sans-serif;padding:40px 16px;text-align:center;color:#334155"><p style="font-size:15px;font-weight:700">영수증 ${targets.length}건을 불러오는 중입니다...</p><p id="prog" style="font-size:13px;color:#64748b">0 / ${targets.length}</p></body></html>`);
+                    popup.document.close();
+                } catch (e) { console.warn("팝업 로딩 화면 표시 실패:", e); }
+            }
+            const items = [];
+            let failed = 0;
+            try {
+                for (let i = 0; i < targets.length; i++) {
+                    const rec = targets[i];
+                    if (popup && !popup.closed) {
+                        try {
+                            const p = popup.document.getElementById("prog");
+                            if (p) p.innerText = `${i + 1} / ${targets.length}`;
+                        } catch (e) {}
+                    }
+                    let dataUrl = "";
+                    try {
+                        dataUrl = await loadReceiptData(rec.id);
+                    } catch (err) {
+                        console.error("영수증 불러오기 실패:", rec.id, err);
+                    }
+                    if (dataUrl) {
+                        items.push({
+                            id: rec.id,
+                            date: rec.date || "",
+                            item: rec.item || "지출",
+                            amount: Number(rec.amount || 0),
+                            memo: rec.memo || "",
+                            planLabel: expensePlanLabel(rec),
+                            dataUrl: dataUrl
+                        });
+                    } else {
+                        failed++;
+                    }
+                }
+            } finally {
+                receiptReportBusy = false;
+            }
+            const html = buildReceiptReportHtml(items, periodKey, failed);
+            if (popup && !popup.closed) {
+                popup.document.open();
+                popup.document.write(html);
+                popup.document.close();
+                popup.focus();
+            } else {
+                alert("새 창이 차단되어 제출용 문서를 열지 못했습니다.\n브라우저의 팝업 차단을 허용한 뒤 다시 시도해 주세요.");
+            }
         }
 
         function fileToBase64(file) {
@@ -2387,6 +2671,22 @@
             const expenseSum = expenses.reduce((s, r) => s + Number(r.amount || 0), 0);
             const diff = incomeSum - expenseSum;
             const goodsCount = incomes.filter(r => Number(r.amount || 0) === 0).length;
+
+            // 제출용 영수증 PDF/출력 버튼: 고른 기간에 지출 내역이 있을 때만 보입니다.
+            const exportWrap = document.getElementById("monthlyReceiptExportWrap");
+            const exportHint = document.getElementById("monthlyReceiptExportHint");
+            if (exportWrap) {
+                if (expenses.length > 0) {
+                    exportWrap.classList.remove("hidden");
+                    const receiptCount = expenses.filter(hasReceiptOf).length;
+                    const periodLabel = currentMonthFilter === "all" ? "전체 기간" : currentMonthFilter;
+                    if (exportHint) exportHint.innerText = receiptCount > 0
+                        ? `${periodLabel} 첨부 영수증 ${receiptCount}건 · A4 증빙 서류로 인쇄하거나 PDF로 저장`
+                        : "이 기간에는 아직 첨부된 영수증이 없습니다.";
+                } else {
+                    exportWrap.classList.add("hidden");
+                }
+            }
 
             if (badge) {
                 badge.innerText = currentMonthFilter === "all"

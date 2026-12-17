@@ -76,16 +76,13 @@
             <span><i class="fa-solid fa-user-shield mr-1"></i> 총무(관리자) 모드 활성화됨</span>
             <button onclick="logoutAdmin()" class="bg-slate-900 px-2 py-0.5 rounded text-white text-[11px]">로그아웃</button>
         </div>
-        <!-- 2. 재정 요약 카드 (통장 실 잔고 & 회비 수납률) -->
+        <!-- 2. 재정 요약 카드 (통장 실 잔고 & 수입·지출) -->
         <section class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 rounded-3xl p-5 text-white shadow-xl border border-emerald-800/30">
             <div class="absolute -right-10 -bottom-10 w-36 h-36 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
             
             <div class="flex justify-between items-center mb-2.5">
                 <span class="text-xs font-semibold text-emerald-300 flex items-center gap-1.5">
                     <i class="fa-solid fa-vault text-emerald-400"></i> 원우회 통장 실 잔고
-                </span>
-                <span id="statCollectionBadge" class="text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
-                    회비 수납률 0%
                 </span>
             </div>
             <div class="my-1.5">
@@ -95,29 +92,15 @@
                     <span class="text-sm font-semibold text-slate-300">원</span>
                 </div>
             </div>
-            <!-- 회비 모금 게이지 바 -->
-            <div class="space-y-1 mt-3">
-                <div class="flex justify-between text-[10px] text-slate-400">
-                    <span id="statTargetBudgetLabel">연간 목표 (1,800만 원)</span>
-                    <span id="statCollectionText">0원 입금됨</span>
-                </div>
-                <div class="w-full bg-white/10 h-2 rounded-full overflow-hidden">
-                    <div id="statProgressBar" class="bg-gradient-to-r from-emerald-400 to-teal-300 h-full rounded-full transition-all duration-700" style="width: 0%"></div>
-                </div>
-            </div>
-            <!-- 하단 3단 스탯 -->
-            <div class="grid grid-cols-3 gap-2 pt-3 mt-3 border-t border-white/10 text-center text-xs">
+            <!-- 하단 2단 스탯: 총 입금 / 누적 지출 -->
+            <div class="grid grid-cols-2 gap-3 pt-4 mt-4 border-t border-white/10 text-center">
                 <div>
-                    <span class="text-[10px] text-slate-400 block">목표 예산</span>
-                    <span id="statTargetBudgetBottom" class="font-bold text-slate-200">1,800만</span>
+                    <span class="text-[11px] text-emerald-400 block mb-0.5">총 입금(수입)</span>
+                    <span id="statTotalIncome" class="text-lg font-bold text-emerald-300">0원</span>
                 </div>
-                <div>
-                    <span class="text-[10px] text-emerald-400 block">총 입금(수입)</span>
-                    <span id="statTotalIncome" class="font-bold text-emerald-300">0원</span>
-                </div>
-                <div>
-                    <span class="text-[10px] text-rose-400 block">누적 지출</span>
-                    <span id="statTotalSpent" class="font-bold text-rose-300">0원</span>
+                <div class="border-l border-white/10">
+                    <span class="text-[11px] text-rose-400 block mb-0.5">누적 지출</span>
+                    <span id="statTotalSpent" class="text-lg font-bold text-rose-300">0원</span>
                 </div>
             </div>
         </section>
@@ -1432,43 +1415,28 @@
             /* '월별 수입·지출 내역' 카드로 통합 (renderMonthlyView 참고) */
         }
 
-        // ================= ★ 통장 실 잔고 및 종합 예산 계산 (목표예산 완전연동!) ★ =================
+        // ================= ★ 통장 실 잔고 계산 ★ =================
         function updateBudgetSummaryStats() {
             // 1. 통장 실 이월금
             const carryoverBalance = parseCurrency(carryoverData.carry3);
             
-            // 2. 행사 배정 예산 합계
-            const eventBudgetTotal = budgetPlans.reduce((sum, p) => sum + Number(p.budget || 0), 0);
-            
-            // 3. ★ 총 목표 예산 = 전년도 통장 실 이월금 + 연간 행사 배정 예산
-            const targetBudget = carryoverBalance + eventBudgetTotal;
-            
-            // 4. 올해 입금 및 지출
+            // 2. 올해 입금 및 지출
             const totalIncome = incomeRecords.reduce((sum, r) => sum + Number(r.amount || 0), 0);
             // 2026년 12월(id 0) 집행은 통장 실 이월금 계산에서 이미 차감된 금액(전년도 12월 집행)이라
             // 연간 누적 지출에 다시 넣으면 이중 차감됩니다. 그래서 합계에서 제외합니다.
             const totalSpent = budgetPlans.reduce((sum, p) => sum + (p.id === 0 ? 0 : Number(p.spent || 0)), 0);
             
-            // 5. 통장 실 잔고 = 통장 실 이월금 + 올해 총 입금 - 누적 지출
+            // 3. 통장 실 잔고 = 통장 실 이월금 + 올해 총 입금 - 누적 지출
             const realBalance = carryoverBalance + totalIncome - totalSpent;
-            
-            // 6. 회비 수납률
-            const collectionRate = targetBudget > 0 ? Math.min(100, Math.round((totalIncome / targetBudget) * 100)) : 0;
-            const targetInManWon = Math.round(targetBudget / 10000).toLocaleString();
 
-            const targetLabelEl = document.getElementById("statTargetBudgetLabel");
-            if (targetLabelEl) targetLabelEl.innerText = `연간 목표 (${targetInManWon}만 원)`;
+            const balanceEl = document.getElementById("statRealBalanceLarge");
+            if (balanceEl) balanceEl.innerText = realBalance.toLocaleString();
 
-            const targetBottomEl = document.getElementById("statTargetBudgetBottom");
-            if (targetBottomEl) targetBottomEl.innerText = `${targetInManWon}만`;
+            const incomeEl = document.getElementById("statTotalIncome");
+            if (incomeEl) incomeEl.innerText = totalIncome.toLocaleString() + "원";
 
-            document.getElementById("statRealBalanceLarge").innerText = realBalance.toLocaleString();
-            document.getElementById("statTotalIncome").innerText = totalIncome.toLocaleString() + "원";
-            document.getElementById("statTotalSpent").innerText = totalSpent.toLocaleString() + "원";
-            
-            document.getElementById("statCollectionBadge").innerText = `회비 수납률 ${collectionRate}%`;
-            document.getElementById("statCollectionText").innerText = `${(totalIncome / 10000).toLocaleString()}만원 입금됨`;
-            document.getElementById("statProgressBar").style.width = `${collectionRate}%`;
+            const spentEl = document.getElementById("statTotalSpent");
+            if (spentEl) spentEl.innerText = totalSpent.toLocaleString() + "원";
         }
 
         // ================= 이월금 관리 =================
@@ -1552,7 +1520,7 @@
             // 클라우드 저장 실행
             const isSuccess = await saveDataToCloud();
             if (isSuccess) {
-                alert("전년도 이월금이 클라우드에 영구 저장되었으며, 통장 실 잔고 및 목표 예산에 즉시 반영되었습니다.");
+                alert("전년도 이월금이 클라우드에 영구 저장되었으며, 통장 실 잔고에 즉시 반영되었습니다.");
             }
         }
 

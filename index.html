@@ -61,8 +61,16 @@
             </button>
         </div>
     </header>
-    <!-- 메인 컨테이너 -->
-    <main class="max-w-md mx-auto px-4 pt-3.5 space-y-4">
+    <!-- 메인 컨테이너 (본인 확인 전에는 가림) -->
+    <main id="appMain" class="max-w-md mx-auto px-4 pt-3.5 space-y-4 hidden">
+        <!-- 확인된 원우 표시 바 -->
+        <div id="memberVerifyChip" class="hidden bg-white border border-emerald-200 rounded-2xl px-3.5 py-2 flex justify-between items-center shadow-2xs">
+            <span class="text-[11px] text-slate-600 flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                <b id="verifyChipName" class="text-slate-900"></b><span>원우로 확인됨</span>
+            </span>
+            <button onclick="resetMemberVerification()" class="text-[10px] text-slate-400 underline hover:text-slate-700">전환</button>
+        </div>
         <!-- 관리자 로그인 알림 바 -->
         <div id="adminNoticeBar" class="hidden bg-amber-500 text-slate-950 px-3.5 py-2 rounded-xl text-xs font-bold flex justify-between items-center shadow-md">
             <span><i class="fa-solid fa-user-shield mr-1"></i> 총무(관리자) 모드 활성화됨</span>
@@ -449,6 +457,42 @@
             </button>
         </div>
     </div>
+    <!-- ★ 앱 시작 시 원우 본인 확인 게이트 (성명 + 연락처) ★ -->
+    <div id="memberGate" class="fixed inset-0 z-[70] bg-slate-100 overflow-y-auto">
+        <div class="min-h-full max-w-md mx-auto flex flex-col justify-center px-5 py-10">
+            <div class="text-center mb-6">
+                <div class="h-16 w-16 mx-auto rounded-2xl bg-emerald-950 border border-emerald-800/40 p-2 flex items-center justify-center overflow-hidden shadow-lg">
+                    <img src="dhc.png" alt="DHC" class="h-full w-full object-contain" onerror="this.style.display='none'">
+                </div>
+                <h1 class="mt-3 text-lg font-black text-slate-900 tracking-tight">DHC TOP 최고위과정 3기</h1>
+                <p class="text-[11px] text-emerald-800 font-bold mt-0.5">감동 3기 원우회 앱 · 원우 본인 확인</p>
+            </div>
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3.5">
+                <p class="text-[11px] text-slate-500 leading-relaxed">
+                    원우 명부와 회비 정보는 <b class="text-slate-700">원우에게만</b> 공개됩니다.<br>
+                    성명과 연락처를 입력해 주세요.
+                </p>
+                <div>
+                    <label for="gateName" class="text-[11px] font-bold text-slate-700 block mb-1">성명</label>
+                    <input type="text" id="gateName" autocomplete="name" placeholder="예: 홍길동"
+                           onkeydown="if(event.key==='Enter'){event.preventDefault();verifyMember();}"
+                           class="w-full border border-slate-200 bg-slate-50 rounded-xl p-3 text-sm font-bold focus:outline-none focus:border-emerald-600 focus:bg-white">
+                </div>
+                <div>
+                    <label for="gatePhone" class="text-[11px] font-bold text-slate-700 block mb-1">연락처</label>
+                    <input type="tel" inputmode="tel" id="gatePhone" autocomplete="tel" placeholder="010-0000-0000 또는 뒤 4자리"
+                           onkeydown="if(event.key==='Enter'){event.preventDefault();verifyMember();}"
+                           class="w-full border border-slate-200 bg-slate-50 rounded-xl p-3 text-sm font-bold focus:outline-none focus:border-emerald-600 focus:bg-white">
+                </div>
+                <p id="gateMsg" class="hidden text-[11px] font-bold text-rose-600 leading-relaxed"></p>
+                <button id="gateSubmitBtn" onclick="verifyMember()"
+                        class="w-full bg-emerald-800 hover:bg-emerald-900 active:scale-[0.99] text-white font-black py-3 rounded-xl text-sm shadow-sm transition">
+                    확인
+                </button>
+                <p class="text-[10px] text-slate-400 text-center leading-relaxed">확인 정보는 이 기기에만 저장되며, 다음 접속부터는 바로 열립니다.</p>
+            </div>
+        </div>
+    </div>
     <!-- 모달 4: 환경설정 모달 -->
     <div id="configModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 text-xs">
@@ -574,6 +618,139 @@
         let firebaseUrl = localStorage.getItem("dhc_firebase_url") || DEFAULT_FIREBASE_URL;
         let geminiApiKey = localStorage.getItem("dhc_gemini_key") || "";
 
+        // ================= ★ 원우 본인 확인 (성명 + 연락처) ★ =================
+        // 명부는 Firebase(dhc_data/members)에서만 오므로, 게이트에는 원우 개인정보를 두지 않습니다.
+        const VERIFIED_KEY = "dhc_verified_member";
+        let verifiedMemberName = null;
+
+        function normalizeName(v) {
+            return String(v || "").replace(/\s+/g, "").trim();
+        }
+        function normalizePhone(v) {
+            return String(v || "").replace(/[^0-9]/g, "");
+        }
+        function getStoredVerification() {
+            try {
+                const raw = localStorage.getItem(VERIFIED_KEY);
+                if (!raw) return null;
+                const v = JSON.parse(raw);
+                return (v && v.name) ? v : null;
+            } catch (e) {
+                return null;
+            }
+        }
+        function setGateMessage(text, isError) {
+            const msg = document.getElementById("gateMsg");
+            if (!text) {
+                msg.classList.add("hidden");
+                msg.innerText = "";
+                return;
+            }
+            msg.innerText = text;
+            msg.className = isError
+                ? "text-[11px] font-bold text-rose-600 leading-relaxed"
+                : "text-[11px] font-bold text-emerald-700 leading-relaxed";
+        }
+        function setGateBusy(busy, label) {
+            const btn = document.getElementById("gateSubmitBtn");
+            btn.disabled = !!busy;
+            btn.innerText = busy ? (label || "확인 중...") : "확인";
+            btn.className = busy
+                ? "w-full bg-emerald-800/60 text-white font-black py-3 rounded-xl text-sm shadow-sm transition cursor-wait"
+                : "w-full bg-emerald-800 hover:bg-emerald-900 active:scale-[0.99] text-white font-black py-3 rounded-xl text-sm shadow-sm transition";
+        }
+        function waitForMembers(timeoutMs) {
+            return new Promise(resolve => {
+                const started = Date.now();
+                const tick = () => {
+                    if (Array.isArray(MEMBERS_MASTER_DATA) && MEMBERS_MASTER_DATA.length > 0) return resolve(true);
+                    if (Date.now() - started >= timeoutMs) return resolve(false);
+                    setTimeout(tick, 400);
+                };
+                tick();
+            });
+        }
+        function showMemberGate() {
+            const gate = document.getElementById("memberGate");
+            document.getElementById("appMain").classList.add("hidden");
+            document.getElementById("memberVerifyChip").classList.add("hidden");
+            gate.classList.remove("hidden");
+            setGateMessage("", false);
+            setGateBusy(false);
+            const nameInput = document.getElementById("gateName");
+            if (nameInput && window.innerWidth > 480) nameInput.focus();
+        }
+        function applyMemberVerification(name) {
+            verifiedMemberName = name;
+            document.getElementById("memberGate").classList.add("hidden");
+            document.getElementById("appMain").classList.remove("hidden");
+            const chip = document.getElementById("memberVerifyChip");
+            document.getElementById("verifyChipName").innerText = name;
+            chip.classList.remove("hidden");
+            setGateMessage("", false);
+        }
+        function resetMemberVerification() {
+            localStorage.removeItem(VERIFIED_KEY);
+            verifiedMemberName = null;
+            const nameInput = document.getElementById("gateName");
+            const phoneInput = document.getElementById("gatePhone");
+            if (nameInput) nameInput.value = "";
+            if (phoneInput) phoneInput.value = "";
+            showMemberGate();
+        }
+        function findMatchingMember(name, phone) {
+            const targetName = normalizeName(name);
+            const targetPhone = normalizePhone(phone);
+            if (!targetName || !targetPhone) return null;
+            const sameName = (MEMBERS_MASTER_DATA || []).filter(m => normalizeName(m.name) === targetName);
+            for (const m of sameName) {
+                const stored = normalizePhone(m.phone);
+                if (!stored) continue;
+                if (stored === targetPhone) return m;
+                if (targetPhone.length >= 4 && stored.endsWith(targetPhone)) return m;
+            }
+            return null;
+        }
+        async function verifyMember() {
+            const name = document.getElementById("gateName").value;
+            const phone = document.getElementById("gatePhone").value;
+            setGateMessage("", false);
+            if (!normalizeName(name)) {
+                setGateMessage("성명을 입력해 주세요.", true);
+                return;
+            }
+            if (normalizePhone(phone).length < 4) {
+                setGateMessage("연락처(전체 또는 뒤 4자리)를 입력해 주세요.", true);
+                return;
+            }
+            setGateBusy(true, "명부 확인 중...");
+            // Firebase에서 명부를 아직 못 불러온 상태일 수 있으므로 잠시 대기합니다.
+            if (!Array.isArray(MEMBERS_MASTER_DATA) || MEMBERS_MASTER_DATA.length === 0) {
+                if (firebaseUrl) await fetchFromFirebase(true);
+                if (!Array.isArray(MEMBERS_MASTER_DATA) || MEMBERS_MASTER_DATA.length === 0) {
+                    await waitForMembers(10000);
+                }
+            }
+            if (!Array.isArray(MEMBERS_MASTER_DATA) || MEMBERS_MASTER_DATA.length === 0) {
+                setGateBusy(false);
+                setGateMessage("원우 명부를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.", true);
+                return;
+            }
+            const member = findMatchingMember(name, phone);
+            if (!member) {
+                setGateBusy(false);
+                setGateMessage("성명과 연락처가 원우 명부와 일치하지 않습니다. 다시 확인해 주세요.", true);
+                return;
+            }
+            try {
+                localStorage.setItem(VERIFIED_KEY, JSON.stringify({ name: member.name, at: new Date().toISOString() }));
+            } catch (e) {
+                console.warn("본인 확인 정보 저장 실패:", e);
+            }
+            setGateBusy(false);
+            applyMemberVerification(member.name);
+        }
+
         function handleLogoFallback(imgElement) {
             imgElement.parentElement.innerHTML = `<span class="font-black text-emerald-400 text-xs">DHC</span>`;
         }
@@ -587,6 +764,14 @@
             updateBudgetSummaryStats();
             updateAdminUI();
             updateSyncBadge();
+
+            // 원우 본인 확인: 저장된 확인 정보가 있으면 바로 열고, 없으면 게이트 표시
+            const stored = getStoredVerification();
+            if (stored) {
+                applyMemberVerification(stored.name);
+            } else {
+                showMemberGate();
+            }
 
             if (firebaseUrl) {
                 fetchFromFirebase();
@@ -1215,8 +1400,9 @@
             }
             try {
                 const endpoint = withAuthParam(firebaseUrl.replace(/\/$/, "") + "/dhc_data.json", await getIdToken());
+                // PATCH(부분 업데이트)로 저장합니다. PUT으로 덮으면 dhc_data/members 명부가 지워집니다.
                 const res = await fetch(endpoint, {
-                    method: "PUT",
+                    method: "PATCH",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         budgetPlans: budgetPlans,

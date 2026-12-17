@@ -225,6 +225,72 @@
                     ※ 2026년 12월(이·취임식·연말) 집행 내역은 전년도 이월금 계산에 이미 반영된 금액이라 연간 누적 지출 합계에서는 빠집니다.
                 </p>
             </div>
+            <!-- ★ 월별 수입·지출 통합 보기 (달별 필터 + 영수증) ★ -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-3">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-2.5 gap-2">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                            <i class="fa-regular fa-calendar-days text-sky-600"></i> 월별 수입·지출 내역
+                        </h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5">달을 고르면 그 달의 입금·지출과 영수증을 함께 봅니다.</p>
+                    </div>
+                    <span id="monthlyCountBadge" class="text-[11px] bg-sky-50 text-sky-700 font-bold px-2 py-0.5 rounded-full whitespace-nowrap">전체</span>
+                </div>
+                <div id="monthFilterChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+                <div id="monthlySummary" class="grid grid-cols-3 gap-1.5"></div>
+                <div id="monthlyListContainer" class="space-y-2 pt-1 text-xs"></div>
+            </div>
+            <!-- ★ 회비 내역 시트 (원우 45명 자동 집계 + CSV 저장) ★ -->
+            <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+                <div class="flex justify-between items-start border-b border-slate-100 pb-2.5 gap-2">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-table-list text-emerald-600"></i> 회비 내역 시트
+                        </h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5">원우 명부 전체 기준 자동 집계 · 입금자명 자동 매칭</p>
+                    </div>
+                    <span id="duesPaidBadge" class="text-[11px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full whitespace-nowrap">납부 0/0</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button onclick="setDuesFilter('all')" id="duesChip-all" class="filter-chip-active px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-slate-300 whitespace-nowrap">전체</button>
+                    <button onclick="setDuesFilter('paid')" id="duesChip-paid" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-slate-300 bg-white text-slate-600 whitespace-nowrap">납부</button>
+                    <button onclick="setDuesFilter('unpaid')" id="duesChip-unpaid" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-slate-300 bg-white text-slate-600 whitespace-nowrap">미납</button>
+                    <input id="duesSearchInput" type="text" oninput="renderDuesSheet()" placeholder="성명·회사 검색"
+                           class="flex-1 min-w-[84px] border border-slate-200 bg-slate-50 rounded-xl px-2.5 py-1.5 text-[11px] font-medium focus:outline-none focus:border-emerald-600">
+                    <button onclick="downloadDuesCsv()" class="bg-emerald-800 hover:bg-emerald-900 text-white font-bold px-2.5 py-1.5 rounded-xl text-[11px] whitespace-nowrap shadow-xs">
+                        <i class="fa-solid fa-download mr-0.5"></i> 엑셀(CSV) 저장
+                    </button>
+                </div>
+                <div class="flex items-center gap-1.5 text-[10px] text-slate-500">
+                    <span class="font-bold text-slate-600 shrink-0">연회비 기준액</span>
+                    <input id="duesTargetInput" type="text" inputmode="numeric" oninput="formatCurrencyInput(this)"
+                           onchange="saveDuesTarget(this)" placeholder="미설정"
+                           class="w-[76px] border border-slate-200 rounded-lg px-2 py-1 text-[10px] font-bold text-emerald-800 text-right focus:outline-none focus:border-emerald-600">
+                    <span class="leading-tight">원 · 넣으면 완납/일부/미납으로 표시 (비우면 납부/미납)</span>
+                </div>
+                <div class="overflow-x-auto -mx-1 px-1">
+                    <table class="w-full text-[10px] border-collapse min-w-[540px]">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600">
+                                <th class="px-1.5 py-2 font-bold text-center rounded-l-lg">번호</th>
+                                <th class="px-1.5 py-2 font-bold text-left">성명</th>
+                                <th class="px-1.5 py-2 font-bold text-left">직책/회사</th>
+                                <th class="px-1.5 py-2 font-bold text-right">정기회비</th>
+                                <th class="px-1.5 py-2 font-bold text-right">찬조/기타</th>
+                                <th class="px-1.5 py-2 font-bold text-right">합계</th>
+                                <th class="px-1.5 py-2 font-bold text-center">최근 입금일</th>
+                                <th class="px-1.5 py-2 font-bold text-center rounded-r-lg">상태</th>
+                            </tr>
+                        </thead>
+                        <tbody id="duesSheetBody"></tbody>
+                        <tfoot id="duesSheetFoot"></tfoot>
+                    </table>
+                </div>
+                <div id="duesExternalBox" class="hidden"></div>
+                <p class="text-[10px] text-slate-400 leading-relaxed border-t border-slate-100 pt-2">
+                    ※ 입금자명에 원우 성명이 들어 있으면 자동으로 그 원우에게 합산합니다. 명부에 없는 이름은 아래 ‘명부 외 입금·찬조’에 따로 모았습니다.
+                </p>
+            </div>
         </section>
         <!-- ================= [관리자 전용 패널] ================= -->
         <section id="adminOnlySection" class="hidden space-y-4 pt-2">
@@ -283,6 +349,16 @@
                     <span id="ocrStatusText">영수증 사진 촬영 (가게명·금액 자동인식)</span>
                     <input type="file" id="receiptFileInput" accept="image/*" class="hidden" onchange="handleReceiptUpload(event)">
                 </label>
+                <!-- ★ 첨부한 영수증 미리보기 + 취소 ★ (AI 키 없이도 사진 첨부 가능) -->
+                <div id="receiptPreviewBox" style="display:none" class="mb-3 items-center gap-2 bg-white border border-amber-300 rounded-2xl p-2">
+                    <img id="receiptPreviewImg" alt="영수증 미리보기" class="h-14 w-14 object-cover rounded-xl border border-amber-200 bg-slate-50 shrink-0">
+                    <div class="min-w-0 flex-1">
+                        <div class="text-[10px] font-black text-amber-900">🧾 영수증 첨부됨</div>
+                        <div id="receiptPreviewMeta" class="text-[9px] text-slate-500 truncate"></div>
+                        <div class="text-[9px] text-slate-400">지출 저장 시 이 사진이 함께 보관됩니다.</div>
+                    </div>
+                    <button type="button" onclick="clearReceiptAttachment()" class="shrink-0 text-[10px] font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2 py-1.5 rounded-lg">✕ 첨부 취소</button>
+                </div>
                 <div class="grid grid-cols-2 gap-2 text-xs">
                     <select id="expenseTargetMonth" class="border rounded-xl p-2.5 bg-slate-50 font-medium">
                         <option value="0">26년 12월 이·취임식·연말</option>
@@ -596,6 +672,21 @@
         </div>
     </div>
 
+    <!-- 모달 5: 영수증 원본 라이트박스 -->
+    <div id="receiptModal" class="hidden fixed inset-0 z-[80] bg-black/85 items-center justify-center p-3" onclick="closeReceiptModal()">
+        <div class="w-full max-w-md" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-start text-white mb-2 gap-3">
+                <div class="min-w-0">
+                    <div id="receiptModalTitle" class="text-xs font-bold truncate">영수증</div>
+                    <div id="receiptModalMeta" class="text-[10px] text-slate-300 truncate"></div>
+                </div>
+                <button onclick="closeReceiptModal()" class="text-white/80 hover:text-white text-2xl leading-none shrink-0">&times;</button>
+            </div>
+            <img id="receiptModalImg" alt="영수증 원본 사진" class="w-full max-h-[76vh] object-contain rounded-2xl bg-white shadow-2xl">
+            <p class="text-[10px] text-slate-400 text-center mt-2">화면을 누르면 닫힙니다.</p>
+        </div>
+    </div>
+
     <!-- 핵심 로직 자바스크립트 -->
     <!-- Firebase SDK (RTDB 보안 규칙 auth != null 통과용 익명 인증) -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -697,6 +788,16 @@
         let currentSelectedMember = null;
         let firebaseUrl = localStorage.getItem("dhc_firebase_url") || DEFAULT_FIREBASE_URL;
         let geminiApiKey = localStorage.getItem("dhc_gemini_key") || "";
+        // ★ 회비 내역 시트 기준액 (localStorage + 클라우드 dhc_data/duesTarget) ★
+        let duesTarget = Number(String(localStorage.getItem("dhc_dues_target_2027") || "0").replace(/[^0-9]/g, "")) || 0;
+        // ★ 영수증 첨부 사진(지출 저장 전 임시 보관) ★
+        let pendingReceiptImg = null;
+        let pendingReceiptMeta = "";
+        // 영수증은 가로 800px·JPEG 0.72로 줄여 저장합니다 (Firebase 용량 절약).
+        const RECEIPT_MAX_W = 800;
+        const RECEIPT_JPEG_Q = 0.72;
+        let currentMonthFilter = "all";
+        let currentDuesFilter = "all";
         // 클라우드 저장 중에 5초 주기 동기화가 끼어들어 지출 내역을 되돌리는 일을 막습니다.
         let isSavingToCloud = false;
 
@@ -902,6 +1003,8 @@
             renderMembers(MEMBERS_MASTER_DATA);
             renderIncomeList();
             renderExpenseList();
+            renderMonthlyView();
+            renderDuesSheet();
             renderCarryoverView();
             updateBudgetSummaryStats();
             updateAdminUI();
@@ -1276,6 +1379,37 @@
                 const planIncome = incomeTotalOfPlan(item.id);
                 const planGoods = goodsIncomesOfPlan(item.id).length;
                 const planNet = Number(item.spent || 0) - planIncome;
+                const budgetNum = Number(item.budget || 0);
+                const spentNum = Number(item.spent || 0);
+                const balanceNum = budgetNum - spentNum;
+                const budgetManLabel = `${(budgetNum / 10000).toLocaleString()}만원`;
+                // ★ 오른쪽 핵심 숫자는 '잔액'입니다. (예산이 있는 달)
+                //   예산 미배정 달(26년 12월 등)은 집행액을 큰 숫자로 보여 줍니다.
+                let rightBlock;
+                if (budgetNum > 0) {
+                    const isOver = balanceNum < 0;
+                    rightBlock = `
+                        <div class="w-[104px] text-right shrink-0">
+                            <div class="text-[9px] font-bold ${isOver ? 'text-rose-500' : 'text-slate-400'} leading-none tracking-tight">${isOver ? '예산 초과' : '예산 잔액'}</div>
+                            <div class="mt-1 text-[15px] font-black tracking-tight leading-none ${isOver ? 'text-rose-600' : 'text-emerald-800'}">
+                                ${isOver ? `-${Math.abs(balanceNum).toLocaleString()}` : balanceNum.toLocaleString()}
+                                <span class="text-[10px] font-bold ${isOver ? 'text-rose-500' : 'text-emerald-700'}">원</span>
+                            </div>
+                            <div class="mt-1.5 text-[9px] leading-tight text-slate-400">예산 <b class="font-bold text-slate-500">${budgetManLabel}</b></div>
+                            <div class="text-[9px] leading-tight text-slate-400">집행 <b class="font-bold text-slate-500">${spentNum.toLocaleString()}원</b></div>
+                            ${expCount > 0 ? `<div class="text-[9px] text-sky-600 font-bold leading-tight">사용내역 ${expCount}건</div>` : ''}
+                        </div>`;
+                } else {
+                    rightBlock = `
+                        <div class="w-[104px] text-right shrink-0">
+                            <div class="text-[9px] font-bold text-slate-400 leading-none tracking-tight">집행</div>
+                            <div class="mt-1 text-[15px] font-black tracking-tight leading-none ${spentNum > 0 ? 'text-rose-600' : 'text-slate-300'}">
+                                ${spentNum.toLocaleString()}<span class="text-[10px] font-bold">원</span>
+                            </div>
+                            <div class="mt-1.5 text-[9px] leading-tight text-slate-400">예산 <b class="font-bold text-slate-500">미배정</b></div>
+                            ${expCount > 0 ? `<div class="text-[9px] text-sky-600 font-bold leading-tight">사용내역 ${expCount}건</div>` : ''}
+                        </div>`;
+                }
                 const incomeChip = planIncome > 0
                     ? `<span class="font-black text-emerald-700">찬조/입금 +${planIncome.toLocaleString()}원${planGoods > 0 ? ` <span class="text-amber-700">(물품 ${planGoods}건)</span>` : ''}</span>`
                     : `<span class="font-black text-amber-700">물품 찬조 ${planGoods}건</span>`;
@@ -1296,13 +1430,7 @@
                             <h4 class="font-bold text-xs text-slate-900 truncate tracking-tight">${item.program}</h4>
                             <p class="text-[11px] text-slate-400 truncate mt-0.5">${item.desc}</p>
                         </div>
-                        <div class="text-right shrink-0">
-                            <div class="text-xs font-black text-slate-900">${Number(item.budget || 0) > 0 ? `${(Number(item.budget) / 10000).toLocaleString()}만원` : '미배정'}</div>
-                            <div class="text-[10px] ${item.spent > 0 ? 'text-amber-600 font-bold' : 'text-slate-300'}">
-                                ${item.spent > 0 ? `집행 ${Number(item.spent).toLocaleString()}원` : '미집행'}
-                            </div>
-                            ${expCount > 0 ? `<div class="text-[9px] text-sky-600 font-bold">사용내역 ${expCount}건</div>` : ''}
-                        </div>
+                        ${rightBlock}
                     </div>
                     ${(planIncome > 0 || planGoods > 0) ? `
                     <div class="mt-2 pt-2 border-t border-dashed border-slate-200 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[9px]">
@@ -1530,6 +1658,8 @@
             renderIncomeList();
             renderBudgetCards();
             updateBudgetSummaryStats();
+            renderMonthlyView();
+            renderDuesSheet();
             generateDefaultKakao();
             if (currentModalEditId !== null && !document.getElementById("planDetailModal").classList.contains("hidden")) {
                 renderPlanExpenseList(currentModalEditId);
@@ -1557,6 +1687,8 @@
             renderIncomeList();
             renderBudgetCards();
             updateBudgetSummaryStats();
+            renderMonthlyView();
+            renderDuesSheet();
             generateDefaultKakao();
             if (currentModalEditId !== null && !document.getElementById("planDetailModal").classList.contains("hidden")) {
                 renderPlanExpenseList(currentModalEditId);
@@ -1754,6 +1886,7 @@
                             <div class="text-[10px] text-slate-400 mt-0.5">
                                 ${rec.date || ''}${rec.attendees ? ` · ${rec.attendees}명` : ''}${rec.memo ? ` · ${rec.memo}` : ''}
                             </div>
+                            ${hasReceiptOf(rec) ? `<button onclick="openReceiptModal(${rec.id})" class="mt-1 inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-1.5 py-0.5 rounded-lg">🧾 영수증</button>` : ''}
                         </div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
@@ -1840,6 +1973,7 @@
                     </div>
                     <div class="text-right shrink-0">
                         <div class="font-black text-rose-600">-${Number(rec.amount || 0).toLocaleString()}원</div>
+                        ${hasReceiptOf(rec) ? `<button onclick="openReceiptModal(${rec.id})" class="mt-0.5 inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-1.5 py-0.5 rounded-md">🧾 영수증</button>` : ''}
                         ${isAdminLoggedIn ? `<button onclick="deleteExpenseRecord(${rec.id})" class="text-[10px] text-rose-400 hover:text-rose-600 underline">삭제</button>` : ''}
                     </div>
                 </div>`;
@@ -1852,6 +1986,8 @@
             if (!rec) return;
             if (!confirm(`${rec.date || ''} ${rec.item || '지출'} ${Number(rec.amount || 0).toLocaleString()}원 내역을 삭제하시겠습니까?\n(해당 사업계획의 집행액에서도 차감됩니다.)`)) return;
             expenseRecords = expenseRecords.filter(r => r.id !== id);
+            // 함께 보관된 영수증 사진도 같이 정리합니다 (남은 사진이 다른 기록에 섞이지 않게).
+            if (hasReceiptOf(rec)) await deleteReceiptImage(rec.id);
             const plan = budgetPlans.find(p => p.id === rec.planId);
             if (plan) {
                 plan.spent = Math.max(0, Number(plan.spent || 0) - Number(rec.amount || 0));
@@ -1860,6 +1996,7 @@
             localStorage.setItem("dhc_expense_records_2027", JSON.stringify(expenseRecords));
             renderBudgetCards();
             renderExpenseList();
+            renderMonthlyView();
             // 26년 12월 지출이 줄었으니 이월금(12월 집행·통장 실 이월금)도 함께 맞춥니다.
             syncDec2026Carryover();
             renderCarryoverView();
@@ -1892,7 +2029,9 @@
             }
             targetPlan.spent = Number(targetPlan.spent || 0) + amount;
             // 건별 사용내역(영수증) 기록 — 원우/총무가 목록으로 확인할 수 있습니다.
-            expenseRecords.push({
+            const receiptData = pendingReceiptImg;
+            const receiptMetaText = pendingReceiptMeta || "";
+            const newExpense = {
                 id: Date.now(),
                 planId: targetPlan.id,
                 planLabel: `${planYearLabel(targetPlan)} ${targetPlan.month}`,
@@ -1904,12 +2043,24 @@
                 memo: memo,
                 by: verifiedMemberName || "총무",
                 at: new Date().toISOString()
-            });
+            };
+            // ★ 영수증 사진은 dhc_receipts/<지출ID> 에 먼저 올리고,
+            //   지출 기록에는 '영수증 있음' 표시(hasReceipt)만 남깁니다. ★
+            let receiptSaved = false;
+            if (receiptData) {
+                receiptSaved = await saveReceiptImage(newExpense.id, receiptData, receiptMetaText);
+                if (receiptSaved) {
+                    newExpense.hasReceipt = true;
+                    newExpense.receiptMeta = receiptMetaText;
+                }
+            }
+            expenseRecords.push(newExpense);
             localStorage.setItem("dhc_budget_plans_2027", JSON.stringify(budgetPlans));
             localStorage.setItem("dhc_expense_records_2027", JSON.stringify(expenseRecords));
             renderBudgetCards();
             renderExpenseList();
             renderPlanExpenseList(targetPlan.id);
+            renderMonthlyView();
             // 26년 12월 항목이면 이월금(12월 집행·통장 실 이월금)에도 바로 반영합니다.
             syncDec2026Carryover();
             renderCarryoverView();
@@ -1917,17 +2068,18 @@
             await saveDataToCloud();
 
             updateSettlementOutputs(targetPlan, item || "지출", amount, attendees);
-            alert(`${planYearLabel(targetPlan)} ${targetPlan.month} 예산에 ${amount.toLocaleString()}원이 성공적으로 반영되었습니다.`);
+            if (receiptData && !receiptSaved) {
+                alert(`${planYearLabel(targetPlan)} ${targetPlan.month} 예산에 ${amount.toLocaleString()}원이 반영되었습니다.\n\n⚠️ 영수증 사진만 업로드하지 못했습니다(금액은 정상 저장). 잠시 후 다시 촬영해 주세요.`);
+            } else {
+                alert(`${planYearLabel(targetPlan)} ${targetPlan.month} 예산에 ${amount.toLocaleString()}원이 성공적으로 반영되었습니다.${receiptSaved ? '\n(영수증 사진도 함께 저장됨)' : ''}`);
+            }
 
             document.getElementById("expenseItem").value = "";
             document.getElementById("expenseAmount").value = "";
             document.getElementById("expenseAttendees").value = "";
             if (memoEl) memoEl.value = "";
-            // 영수증 촬영 상태도 처음 상태로 돌려 다음 입력이 헷갈리지 않게 합니다.
-            const receiptInput = document.getElementById("receiptFileInput");
-            if (receiptInput) receiptInput.value = "";
-            const ocrStatus = document.getElementById("ocrStatusText");
-            if (ocrStatus) ocrStatus.innerText = "영수증 사진 촬영 (가게명·금액 자동인식)";
+            // 영수증 촬영 상태와 첨부 사진·미리보기도 처음 상태로 되돌립니다.
+            clearReceiptAttachment();
         }
 
         // ================= ★ 단톡방 결산 공지 생성기 ★ =================
@@ -2084,19 +2236,101 @@
             });
         }
 
-        // ================= 무료 Gemini AI OCR =================
-        async function handleReceiptUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            if (!geminiApiKey) {
-                alert("Google Gemini 무료 API Key를 먼저 설정해주세요.");
-                openConfigModal();
+        // ================= ★ 영수증 사진 첨부 + 무료 Gemini AI OCR ★ =================
+        // [변경] 예전에는 Gemini 키가 없으면 사진을 아예 받지 않고 버렸습니다.
+        //  이제는 키가 없어도 사진을 첨부·저장하고, 금액만 직접 입력하게 안내합니다.
+        //  키가 있으면 같은 사진으로 가게명·금액을 자동 인식합니다.
+        function formatFileSize(bytes) {
+            if (!bytes) return "0KB";
+            if (bytes < 1024) return `${bytes}B`;
+            if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)}KB`;
+            return `${(bytes / 1024 / 1024).toFixed(1)}MB`;
+        }
+        function dataUrlBytes(dataUrl) {
+            const base64 = String(dataUrl || "").split(",")[1] || "";
+            return Math.round(base64.length * 0.75);
+        }
+        // 첨부 사진을 가로 800px·JPEG 0.72 dataURL로 줄입니다.
+        async function compressReceiptImage(file) {
+            const dataUrl = await fileToBase64(file);
+            const img = await new Promise((resolve, reject) => {
+                const el = new Image();
+                el.onload = () => resolve(el);
+                el.onerror = () => reject(new Error("이미지를 열 수 없습니다."));
+                el.src = dataUrl;
+            });
+            const srcW = img.naturalWidth || img.width;
+            const srcH = img.naturalHeight || img.height;
+            if (!srcW || !srcH) throw new Error("이미지 크기를 확인할 수 없습니다.");
+            const scale = Math.min(1, RECEIPT_MAX_W / srcW);
+            const outW = Math.max(1, Math.round(srcW * scale));
+            const outH = Math.max(1, Math.round(srcH * scale));
+            const canvas = document.createElement("canvas");
+            canvas.width = outW;
+            canvas.height = outH;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, outW, outH);
+            ctx.drawImage(img, 0, 0, outW, outH);
+            return { dataUrl: canvas.toDataURL("image/jpeg", RECEIPT_JPEG_Q), width: outW, height: outH };
+        }
+        function showReceiptPreview() {
+            const box = document.getElementById("receiptPreviewBox");
+            const img = document.getElementById("receiptPreviewImg");
+            const meta = document.getElementById("receiptPreviewMeta");
+            if (!box) return;
+            if (!pendingReceiptImg) {
+                box.style.display = "none";
+                if (img) img.removeAttribute("src");
+                if (meta) meta.innerText = "";
                 return;
             }
+            if (img) img.src = pendingReceiptImg;
+            if (meta) meta.innerText = pendingReceiptMeta || "";
+            box.style.display = "flex";
+        }
+        function clearReceiptAttachment() {
+            pendingReceiptImg = null;
+            pendingReceiptMeta = "";
+            const input = document.getElementById("receiptFileInput");
+            if (input) input.value = "";
+            showReceiptPreview();
             const statusText = document.getElementById("ocrStatusText");
-            statusText.innerText = "Gemini AI가 영수증 분석 중...";
+            if (statusText) statusText.innerText = "영수증 사진 촬영 (가게명·금액 자동인식)";
+        }
+        async function handleReceiptUpload(event) {
+            const input = event && event.target;
+            const file = input && input.files ? input.files[0] : null;
+            if (!file) return;
+            const statusText = document.getElementById("ocrStatusText");
+            if (String(file.type || "").indexOf("image/") !== 0) {
+                alert("영수증은 사진(이미지) 파일만 첨부할 수 있습니다.");
+                if (input) input.value = "";
+                return;
+            }
+            if (statusText) statusText.innerText = "영수증 사진 준비 중...";
             try {
-                const base64Data = await fileToBase64(file);
+                const compressed = await compressReceiptImage(file);
+                pendingReceiptImg = compressed.dataUrl;
+                pendingReceiptMeta = `${compressed.width}×${compressed.height} · ${formatFileSize(dataUrlBytes(compressed.dataUrl))}`;
+                showReceiptPreview();
+            } catch (err) {
+                console.error("영수증 첨부 실패:", err);
+                alert("영수증 사진을 첨부하지 못했습니다. 다른 사진으로 다시 시도해 주세요.");
+                clearReceiptAttachment();
+                return;
+            }
+            if (!geminiApiKey) {
+                // 키가 없어도 사진 첨부·저장은 그대로 가능합니다.
+                if (statusText) statusText.innerText = "키 미설정: 사진만 첨부됨, 금액은 직접 입력";
+                return;
+            }
+            if (statusText) statusText.innerText = "Gemini AI가 영수증 분석 중...";
+            await runReceiptOcr(pendingReceiptImg, statusText);
+        }
+        // OCR은 '덤'입니다. 실패해도 첨부한 사진은 지우지 않습니다.
+        async function runReceiptOcr(dataUrl, statusText) {
+            try {
                 const prompt = "이 영수증 사진에서 상호명(가맹점명)과 총 결제금액을 찾아 반드시 JSON 형태로만 출력해: {\"store\": \"가게이름\", \"total\": 12345}";
                 const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${geminiApiKey}`;
                 const response = await fetch(url, {
@@ -2106,7 +2340,7 @@
                         contents: [{
                             parts: [
                                 { text: prompt },
-                                { inlineData: { mimeType: file.type, data: base64Data.split(",")[1] } }
+                                { inlineData: { mimeType: "image/jpeg", data: String(dataUrl).split(",")[1] } }
                             ]
                         }]
                     })
@@ -2114,21 +2348,100 @@
                 const result = await response.json();
                 const rawText = result.candidates[0].content.parts[0].text;
                 const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-                
-                if (jsonMatch) {
-                    const parsed = JSON.parse(jsonMatch[0]);
-                    const parsedTotal = parseInt(parsed.total, 10) || 0;
-                    document.getElementById("expenseItem").value = parsed.store || "식음료비";
-                    document.getElementById("expenseAmount").value = parsedTotal.toLocaleString();
-                    statusText.innerText = `인식 완료: ${parsed.store} (${parsedTotal.toLocaleString()}원)`;
-                } else {
-                    throw new Error("JSON 파싱 실패");
-                }
+                if (!jsonMatch) throw new Error("JSON 파싱 실패");
+                const parsed = JSON.parse(jsonMatch[0]);
+                const parsedTotal = parseInt(parsed.total, 10) || 0;
+                document.getElementById("expenseItem").value = parsed.store || "식음료비";
+                document.getElementById("expenseAmount").value = parsedTotal.toLocaleString();
+                if (statusText) statusText.innerText = `인식 완료: ${parsed.store} (${parsedTotal.toLocaleString()}원)`;
             } catch (err) {
-                console.error(err);
-                alert("영수증 인식에 실패했습니다. 금액을 직접 입력해주세요.");
-                statusText.innerText = "영수증 사진 촬영 (가게명·금액 자동인식)";
+                console.error("영수증 OCR 실패:", err);
+                if (statusText) statusText.innerText = "사진 첨부됨 · 자동인식 실패(금액 직접 입력)";
             }
+        }
+        // ================= ★ 영수증 사진 보관·불러오기 ★ =================
+        // 영수증 원본은 dhc_receipts/<지출ID> 에 따로 저장합니다.
+        //  (dhc_data 안에 넣으면 5초마다 동기화되는 데이터가 수MB로 불어나고,
+        //   휴대폰 localStorage 한도도 넘칩니다. 지출 기록에는 hasReceipt 표시만 남깁니다.)
+        const receiptCache = {};
+        function hasReceiptOf(rec) {
+            return !!(rec && (rec.hasReceipt === true || rec.receiptImg));
+        }
+        function receiptNodeUrl(id) {
+            return firebaseUrl.replace(/\/$/, "") + `/dhc_receipts/${encodeURIComponent(id)}.json`;
+        }
+        async function saveReceiptImage(id, dataUrl, meta) {
+            if (!firebaseUrl) return false;
+            try {
+                const endpoint = withAuthParam(receiptNodeUrl(id), await getIdToken());
+                const res = await fetch(endpoint, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ dataUrl: dataUrl, meta: meta || "", at: new Date().toISOString() })
+                });
+                if (!res.ok) throw new Error(`오류 코드 ${res.status}`);
+                receiptCache[id] = dataUrl;
+                return true;
+            } catch (e) {
+                console.error("영수증 사진 업로드 실패:", e);
+                return false;
+            }
+        }
+        async function deleteReceiptImage(id) {
+            delete receiptCache[id];
+            if (!firebaseUrl) return;
+            try {
+                const endpoint = withAuthParam(receiptNodeUrl(id), await getIdToken());
+                await fetch(endpoint, { method: "DELETE" });
+            } catch (e) {
+                console.warn("영수증 사진 삭제 실패:", e);
+            }
+        }
+        async function loadReceiptData(id) {
+            const rec = (expenseRecords || []).find(r => Number(r.id) === Number(id));
+            if (rec && rec.receiptImg) return rec.receiptImg; // 옛 기록(기록에 직접 저장된 경우)
+            if (receiptCache[id]) return receiptCache[id];
+            if (!firebaseUrl) throw new Error("클라우드 연결이 없습니다.");
+            const res = await fetch(withAuthParam(receiptNodeUrl(id), await getIdToken()));
+            if (!res.ok) throw new Error(`오류 코드 ${res.status}`);
+            const data = await res.json();
+            const dataUrl = (data && data.dataUrl) || (typeof data === "string" ? data : "");
+            if (!dataUrl) throw new Error("저장된 영수증 사진이 없습니다.");
+            receiptCache[id] = dataUrl;
+            return dataUrl;
+        }
+        // 영수증 원본 라이트박스
+        async function openReceiptModal(id) {
+            const rec = (expenseRecords || []).find(r => Number(r.id) === Number(id));
+            if (!rec || !hasReceiptOf(rec)) {
+                alert("첨부된 영수증 사진이 없습니다.");
+                return;
+            }
+            const modal = document.getElementById("receiptModal");
+            const img = document.getElementById("receiptModalImg");
+            document.getElementById("receiptModalTitle").innerText =
+                `${rec.date || ''} · ${rec.item || '지출'}`;
+            document.getElementById("receiptModalMeta").innerText =
+                `-${Number(rec.amount || 0).toLocaleString()}원 · ${expensePlanLabel(rec)}${rec.memo ? ` · ${rec.memo}` : ''}`;
+            img.removeAttribute("src");
+            img.alt = "영수증 불러오는 중...";
+            modal.classList.remove("hidden");
+            modal.style.display = "flex";
+            try {
+                img.src = await loadReceiptData(rec.id);
+                img.alt = "영수증 원본 사진";
+            } catch (err) {
+                console.error("영수증 불러오기 실패:", err);
+                closeReceiptModal();
+                alert("영수증 사진을 불러오지 못했습니다.\n잠시 후 다시 시도해 주세요.");
+            }
+        }
+        function closeReceiptModal() {
+            const modal = document.getElementById("receiptModal");
+            modal.classList.add("hidden");
+            modal.style.display = "none";
+            const img = document.getElementById("receiptModalImg");
+            if (img) img.removeAttribute("src");
         }
 
         function fileToBase64(file) {
@@ -2138,6 +2451,335 @@
                 reader.onload = () => resolve(reader.result);
                 reader.onerror = error => reject(error);
             });
+        }
+
+        // ================= ★ 월별 수입·지출 보기 ★ =================
+        // 달별 필터: 실제 내역이 있는 달 + 예산이 잡힌 달을 칩으로 만듭니다.
+        function currentDataMonths() {
+            const keys = new Set();
+            const addDate = rec => {
+                const m = String((rec && rec.date) || "").slice(0, 7);
+                if (/^\d{4}-\d{2}$/.test(m)) keys.add(m);
+            };
+            (incomeRecords || []).forEach(addDate);
+            (expenseRecords || []).forEach(addDate);
+            const withData = new Set(keys);
+            (budgetPlans || []).forEach(p => {
+                const y = String(planYearLabel(p) || "");
+                const mm = String(p.month || "").replace(/[^0-9]/g, "");
+                if (!/^\d{4}$/.test(y) || mm.length !== 2) return; // '연간'·'예비' 제외
+                const key = `${y}-${mm}`;
+                if (withData.has(key) || Number(p.budget || 0) > 0) keys.add(key);
+            });
+            return [...keys].sort();
+        }
+        function setMonthFilter(key) {
+            currentMonthFilter = key;
+            renderMonthlyView();
+        }
+        function renderMonthlyView() {
+            const chips = document.getElementById("monthFilterChips");
+            const summary = document.getElementById("monthlySummary");
+            const list = document.getElementById("monthlyListContainer");
+            const badge = document.getElementById("monthlyCountBadge");
+            if (!chips || !summary || !list) return;
+
+            const months = currentDataMonths();
+            if (currentMonthFilter !== "all" && months.indexOf(currentMonthFilter) < 0) currentMonthFilter = "all";
+            chips.innerHTML = ["all", ...months].map(key => {
+                const active = key === currentMonthFilter;
+                const label = key === "all" ? "전체" : key;
+                const cls = active
+                    ? "filter-chip-active px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap border border-slate-300 shadow-2xs transition"
+                    : "px-3 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap border border-slate-300 bg-white text-slate-600 shadow-2xs transition";
+                return `<button onclick="setMonthFilter('${key}')" class="${cls}">${label}</button>`;
+            }).join("");
+
+            const inMonth = rec => currentMonthFilter === "all" || String((rec && rec.date) || "").slice(0, 7) === currentMonthFilter;
+            const incomes = (incomeRecords || []).filter(inMonth);
+            const expenses = (expenseRecords || []).filter(inMonth);
+            const incomeSum = incomes.reduce((s, r) => s + Number(r.amount || 0), 0);
+            const expenseSum = expenses.reduce((s, r) => s + Number(r.amount || 0), 0);
+            const diff = incomeSum - expenseSum;
+            const goodsCount = incomes.filter(r => Number(r.amount || 0) === 0).length;
+
+            if (badge) {
+                badge.innerText = currentMonthFilter === "all"
+                    ? `전체 · 입금 ${incomes.length} / 지출 ${expenses.length}건`
+                    : `${currentMonthFilter} · 입금 ${incomes.length} / 지출 ${expenses.length}건`;
+            }
+            summary.innerHTML = `
+                <div class="bg-emerald-50 rounded-xl px-2 py-2 text-center">
+                    <div class="text-[9px] text-emerald-700 font-bold">수입 합계</div>
+                    <div class="text-[12px] font-black text-emerald-800 leading-tight mt-0.5">+${incomeSum.toLocaleString()}</div>
+                    ${goodsCount > 0 ? `<div class="text-[9px] text-amber-700 font-bold leading-tight">물품 ${goodsCount}건 별도</div>` : ''}
+                </div>
+                <div class="bg-rose-50 rounded-xl px-2 py-2 text-center">
+                    <div class="text-[9px] text-rose-700 font-bold">지출 합계</div>
+                    <div class="text-[12px] font-black text-rose-700 leading-tight mt-0.5">-${expenseSum.toLocaleString()}</div>
+                </div>
+                <div class="${diff < 0 ? 'bg-amber-50' : 'bg-sky-50'} rounded-xl px-2 py-2 text-center">
+                    <div class="text-[9px] ${diff < 0 ? 'text-amber-700' : 'text-sky-700'} font-bold">차액 (수입-지출)</div>
+                    <div class="text-[12px] font-black leading-tight mt-0.5 ${diff < 0 ? 'text-amber-700' : 'text-sky-800'}">${diff.toLocaleString()}</div>
+                </div>
+            `;
+
+            const flow = [
+                ...incomes.map(r => ({ kind: "in", date: String(r.date || ""), id: Number(r.id || 0), rec: r })),
+                ...expenses.map(r => ({ kind: "out", date: String(r.date || ""), id: Number(r.id || 0), rec: r }))
+            ].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+
+            if (flow.length === 0) {
+                list.innerHTML = `
+                    <div class="py-6 text-center text-slate-400">
+                        <i class="fa-regular fa-folder-open text-xl mb-1 opacity-40"></i>
+                        <p class="text-[11px]">${currentMonthFilter === "all" ? "등록된 입·출금 내역이 없습니다." : "이 달에는 등록된 입·출금 내역이 없습니다."}</p>
+                    </div>`;
+                return;
+            }
+            list.innerHTML = flow.map(entry => {
+                const rec = entry.rec;
+                if (entry.kind === "in") {
+                    const isGoods = Number(rec.amount || 0) === 0;
+                    return `
+                    <div class="p-2.5 rounded-2xl bg-emerald-50/50 border border-emerald-100 flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-900 truncate">${rec.sender || '입금'} <span class="text-[9px] text-emerald-700 font-bold">${rec.category || '입금'}</span></div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">${rec.date || ''}${rec.memo ? ` · ${rec.memo}` : ''}</div>
+                        </div>
+                        <div class="text-right shrink-0 font-black ${isGoods ? 'text-amber-700' : 'text-emerald-700'}">${isGoods ? '물품 찬조' : `+${Number(rec.amount || 0).toLocaleString()}원`}</div>
+                    </div>`;
+                }
+                return `
+                    <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-900 truncate">${rec.item || '지출'} <span class="text-[9px] text-slate-500 font-bold">${expensePlanLabel(rec)}</span></div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">${rec.date || ''}${rec.attendees ? ` · ${rec.attendees}명` : ''}${rec.memo ? ` · ${rec.memo}` : ''}</div>
+                            ${hasReceiptOf(rec) ? `<button onclick="openReceiptModal(${rec.id})" class="mt-1 inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-1.5 py-0.5 rounded-lg">🧾 영수증</button>` : ''}
+                        </div>
+                        <div class="text-right shrink-0 font-black text-rose-600">-${Number(rec.amount || 0).toLocaleString()}원</div>
+                    </div>`;
+            }).join("");
+        }
+
+        // ================= ★ 회비 내역 시트 (원우 명부 기준 자동 집계) ★ =================
+        function duesTargetAmount() {
+            return Number(duesTarget || 0) > 0 ? Number(duesTarget) : 0;
+        }
+        function saveDuesTarget(input) {
+            const val = parseCurrency(input ? input.value : "");
+            duesTarget = val > 0 ? val : 0;
+            try { localStorage.setItem("dhc_dues_target_2027", String(duesTarget)); } catch (e) {}
+            if (input) input.value = duesTarget > 0 ? duesTarget.toLocaleString() : "";
+            renderDuesSheet();
+            // 다른 기기에서도 같은 기준액을 쓰도록 클라우드에 함께 저장합니다.
+            if (firebaseUrl) saveDataToCloud();
+        }
+        // 입금자명으로 원우를 찾습니다: 정확히 일치 → 이름이 포함된 경우(가장 긴 이름)
+        function memberMatchIndex(sender) {
+            const norm = normalizeName(sender);
+            const members = Array.isArray(MEMBERS_MASTER_DATA) ? MEMBERS_MASTER_DATA : [];
+            if (!norm || members.length === 0) return -1;
+            let exact = -1;
+            members.forEach((m, i) => { if (normalizeName(m.name) === norm) exact = i; });
+            if (exact >= 0) return exact;
+            let best = -1, bestLen = 0, tie = false;
+            members.forEach((m, i) => {
+                const nm = normalizeName(m.name);
+                if (nm.length < 2 || norm.indexOf(nm) < 0) return;
+                if (nm.length > bestLen) { best = i; bestLen = nm.length; tie = false; }
+                else if (nm.length === bestLen) { tie = true; }
+            });
+            return (best >= 0 && !tie) ? best : -1;
+        }
+        function buildDuesSheet() {
+            const members = Array.isArray(MEMBERS_MASTER_DATA) ? MEMBERS_MASTER_DATA : [];
+            const target = duesTargetAmount();
+            const rows = members.map(m => ({
+                no: toMemberNo(m.no),
+                name: m.name || "",
+                position: m.position || "",
+                company: m.company || "",
+                dues: 0, other: 0, total: 0, lastDate: "", count: 0,
+                lastIncomes: []
+            }));
+            const externalMap = {};
+            (incomeRecords || []).forEach(r => {
+                const category = String(r.category || "");
+                if (category === "전년도이월금") return; // 이월금은 회비 납부가 아닙니다.
+                const amount = Number(r.amount || 0);
+                const idx = memberMatchIndex(r.sender);
+                const isDues = category === "정기회비";
+                const date = String(r.date || "");
+                if (idx >= 0) {
+                    const row = rows[idx];
+                    if (isDues) row.dues += amount; else row.other += amount;
+                    row.total += amount;
+                    row.count += 1;
+                    row.lastIncomes.push({ date, amount, category });
+                    if (date > row.lastDate) row.lastDate = date;
+                } else {
+                    const key = normalizeName(r.sender) || "(이름없음)";
+                    if (!externalMap[key]) {
+                        externalMap[key] = { sender: r.sender || "(이름없음)", dues: 0, other: 0, total: 0, lastDate: "", count: 0, goods: 0 };
+                    }
+                    const ex = externalMap[key];
+                    if (isDues) ex.dues += amount; else ex.other += amount;
+                    ex.total += amount;
+                    if (amount === 0) ex.goods += 1;
+                    ex.count += 1;
+                    if (date > ex.lastDate) ex.lastDate = date;
+                }
+            });
+            rows.forEach(row => {
+                row.lastIncomes.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+                if (target > 0) {
+                    row.status = row.dues >= target ? "완납" : (row.dues > 0 ? "일부" : "미납");
+                } else {
+                    row.status = row.dues > 0 ? "납부" : "미납";
+                }
+            });
+            const totals = rows.reduce((acc, r) => {
+                acc.dues += r.dues; acc.other += r.other; acc.total += r.total; return acc;
+            }, { dues: 0, other: 0, total: 0 });
+            return {
+                rows,
+                external: Object.values(externalMap),
+                totals,
+                target,
+                paidCount: rows.filter(r => r.dues > 0).length
+            };
+        }
+        function setDuesFilter(f) {
+            currentDuesFilter = f;
+            ["all", "paid", "unpaid"].forEach(key => {
+                const btn = document.getElementById(`duesChip-${key}`);
+                if (!btn) return;
+                btn.className = (key === f)
+                    ? "filter-chip-active px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-slate-300 whitespace-nowrap"
+                    : "px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-slate-300 bg-white text-slate-600 whitespace-nowrap";
+            });
+            renderDuesSheet();
+        }
+        function duesStatusChip(status) {
+            const map = {
+                "완납": "bg-emerald-100 text-emerald-800",
+                "납부": "bg-emerald-50 text-emerald-700",
+                "일부": "bg-amber-100 text-amber-800",
+                "미납": "bg-slate-100 text-slate-500"
+            };
+            const cls = map[status] || "bg-slate-100 text-slate-500";
+            return `<span class="inline-block px-1.5 py-0.5 rounded-md text-[9px] font-black ${cls}">${status}</span>`;
+        }
+        function renderDuesSheet() {
+            const body = document.getElementById("duesSheetBody");
+            const foot = document.getElementById("duesSheetFoot");
+            const badge = document.getElementById("duesPaidBadge");
+            const externalBox = document.getElementById("duesExternalBox");
+            if (!body) return;
+            const sheet = buildDuesSheet();
+            const targetInput = document.getElementById("duesTargetInput");
+            if (targetInput && document.activeElement !== targetInput) {
+                targetInput.value = sheet.target > 0 ? sheet.target.toLocaleString() : "";
+            }
+            if (badge) {
+                badge.innerText = sheet.rows.length > 0
+                    ? `납부 ${sheet.paidCount}/${sheet.rows.length}`
+                    : "명부 불러오기 전";
+            }
+            const searchEl = document.getElementById("duesSearchInput");
+            const q = normalizeName(searchEl ? searchEl.value : "");
+            const visible = sheet.rows.filter(r => {
+                if (currentDuesFilter === "paid" && !(r.dues > 0)) return false;
+                if (currentDuesFilter === "unpaid" && r.dues > 0) return false;
+                if (q && normalizeName(r.name).indexOf(q) < 0 && normalizeName(r.company).indexOf(q) < 0) return false;
+                return true;
+            });
+
+            if (sheet.rows.length === 0) {
+                body.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">원우 명부를 불러오는 중입니다.<br>명부가 비어 있으면 Firebase dhc_data/members 를 확인해 주세요.</td></tr>`;
+            } else if (visible.length === 0) {
+                body.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">조건에 맞는 원우가 없습니다.</td></tr>`;
+            } else {
+                body.innerHTML = visible.map(row => `
+                    <tr class="border-b border-slate-100">
+                        <td class="px-1.5 py-1.5 text-center text-slate-400">${row.no === null ? '' : row.no}</td>
+                        <td class="px-1.5 py-1.5 font-bold text-slate-900 whitespace-nowrap">${row.name}</td>
+                        <td class="px-1.5 py-1.5 text-slate-500"><div class="truncate max-w-[116px]">${row.position}${row.company ? ' · ' + row.company : ''}</div></td>
+                        <td class="px-1.5 py-1.5 text-right font-bold text-emerald-800 whitespace-nowrap">${row.dues ? row.dues.toLocaleString() : '-'}</td>
+                        <td class="px-1.5 py-1.5 text-right font-bold text-amber-700 whitespace-nowrap">${row.other ? row.other.toLocaleString() : '-'}</td>
+                        <td class="px-1.5 py-1.5 text-right font-black text-slate-900 whitespace-nowrap">${row.total ? row.total.toLocaleString() : '-'}</td>
+                        <td class="px-1.5 py-1.5 text-center text-slate-500 whitespace-nowrap">${row.lastDate || '-'}</td>
+                        <td class="px-1.5 py-1.5 text-center whitespace-nowrap">${duesStatusChip(row.status)}</td>
+                    </tr>`).join("");
+            }
+            if (foot) {
+                foot.innerHTML = sheet.rows.length === 0 ? "" : `
+                    <tr class="bg-slate-50 border-t-2 border-slate-200">
+                        <td colspan="3" class="px-1.5 py-2 font-black text-slate-700">합계 (원우 ${sheet.rows.length}명)</td>
+                        <td class="px-1.5 py-2 text-right font-black text-emerald-800 whitespace-nowrap">${sheet.totals.dues.toLocaleString()}</td>
+                        <td class="px-1.5 py-2 text-right font-black text-amber-700 whitespace-nowrap">${sheet.totals.other.toLocaleString()}</td>
+                        <td class="px-1.5 py-2 text-right font-black text-slate-900 whitespace-nowrap">${sheet.totals.total.toLocaleString()}</td>
+                        <td colspan="2" class="px-1.5 py-2 text-center text-[9px] text-slate-500">상태: ${sheet.target > 0 ? `완납 기준 ${sheet.target.toLocaleString()}원` : '기준액 미설정'}</td>
+                    </tr>`;
+            }
+            if (externalBox) {
+                if (sheet.external.length === 0) {
+                    externalBox.classList.add("hidden");
+                    externalBox.innerHTML = "";
+                } else {
+                    externalBox.classList.remove("hidden");
+                    externalBox.innerHTML = `
+                        <div class="pt-2 border-t border-dashed border-slate-200 space-y-1">
+                            <div class="text-[10px] font-black text-slate-600">명부 외 입금·찬조 (원우 명부에 없는 이름) · ${sheet.external.length}명</div>
+                            ${sheet.external.map(ex => `
+                                <div class="flex items-start justify-between gap-2 p-2 rounded-xl bg-amber-50/60 border border-amber-100">
+                                    <div class="min-w-0">
+                                        <div class="text-[10px] font-bold text-slate-800 truncate">${ex.sender}</div>
+                                        <div class="text-[9px] text-slate-400">${ex.lastDate || '-'}${ex.goods > 0 ? ` · 물품 찬조 ${ex.goods}건` : ''}</div>
+                                    </div>
+                                    <div class="text-[10px] font-black text-amber-800 shrink-0 whitespace-nowrap">${ex.total > 0 ? ex.total.toLocaleString() + '원' : '물품만'}</div>
+                                </div>`).join("")}
+                        </div>`;
+                }
+            }
+        }
+        function csvEscape(value) {
+            const s = String(value === null || value === undefined ? "" : value);
+            return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        }
+        function downloadDuesCsv() {
+            const sheet = buildDuesSheet();
+            if (sheet.rows.length === 0) {
+                alert("원우 명부를 불러온 뒤에 저장할 수 있습니다.");
+                return;
+            }
+            const lines = [["번호", "성명", "직책", "회사", "정기회비", "찬조/기타", "합계", "최근입금일", "상태"]];
+            sheet.rows.forEach(r => lines.push([
+                r.no === null ? "" : r.no, r.name, r.position, r.company,
+                r.dues, r.other, r.total, r.lastDate, r.status
+            ]));
+            lines.push(["", "합계", "", "", sheet.totals.dues, sheet.totals.other, sheet.totals.total, "", ""]);
+            if (sheet.external.length > 0) {
+                lines.push([]);
+                lines.push(["명부 외 입금·찬조", "입금자명", "", "", "정기회비", "찬조/기타", "합계", "최근입금일", "비고"]);
+                sheet.external.forEach(ex => lines.push([
+                    "", ex.sender, "", "", ex.dues, ex.other, ex.total, ex.lastDate,
+                    ex.goods > 0 ? `물품 찬조 ${ex.goods}건` : ""
+                ]));
+            }
+            // UTF-8 BOM 을 붙여 엑셀에서 한글이 깨지지 않게 합니다.
+            const csv = "\uFEFF" + lines.map(cols => cols.map(csvEscape).join(",")).join("\r\n");
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `DHC_TOP_회비내역_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            showToast("회비 내역 시트를 CSV로 저장했습니다");
         }
 
         // ================= ★ Firebase 실시간 클라우드 통신 (에러 방어 로직 탑재) ★ =================
@@ -2158,6 +2800,7 @@
                         carryoverData: carryoverData,
                         incomeRecords: incomeRecords,
                         expenseRecords: expenseRecords,
+                        duesTarget: Number(duesTarget || 0),
                         updatedAt: new Date().toISOString()
                     })
                 });
@@ -2190,6 +2833,11 @@
                 if (data && typeof data === 'object') {
                     if (data.budgetPlans && Array.isArray(data.budgetPlans)) budgetPlans = data.budgetPlans;
                     if (data.carryoverData && typeof data.carryoverData === 'object') carryoverData = data.carryoverData;
+                    // 회비 시트 기준액(연회비)도 다른 기기와 맞춥니다.
+                    if (data.duesTarget !== undefined && data.duesTarget !== null && !isNaN(Number(data.duesTarget))) {
+                        duesTarget = Number(data.duesTarget) || 0;
+                        try { localStorage.setItem("dhc_dues_target_2027", String(duesTarget)); } catch (e) {}
+                    }
                     if (data.incomeRecords && Array.isArray(data.incomeRecords)) incomeRecords = data.incomeRecords;
                     // 지출 내역은 저장 시 항상 같이 올라가므로, 클라우드에 없으면 '없음'입니다.
                     // (빈 배열은 RTDB에서 키가 사라지므로 이렇게 처리하지 않으면 기기에 옛 목록이 남습니다.)
@@ -2219,6 +2867,8 @@
                     renderBudgetCards();
                     renderIncomeList();
                     renderExpenseList();
+                    renderMonthlyView();
+                    renderDuesSheet();
                     renderCarryoverView();
                     updateBudgetSummaryStats();
                     generateDefaultKakao();

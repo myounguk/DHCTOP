@@ -1996,6 +1996,7 @@
             return fallback ? Number(fallback.id) : null;
         }
         function renderSettlementForPlan(planId) {
+            if (planId === null || planId === undefined || planId === "") return;
             const sel = document.getElementById("settlePlanSelect");
             const plan = (budgetPlans || []).find(p => Number(p.id) === Number(planId));
             if (!plan) return;
@@ -2058,9 +2059,10 @@
         }
         function generateDefaultKakao() {
             refreshSettlementPlanOptions();
-            const exists = (budgetPlans || []).some(p => Number(p.id) === Number(settlementPlanId));
+            const exists = settlementPlanId !== null && settlementPlanId !== undefined &&
+                (budgetPlans || []).some(p => Number(p.id) === Number(settlementPlanId));
             const targetId = exists ? settlementPlanId : defaultSettlementPlanId();
-            if (targetId === null) return;
+            if (targetId === null || targetId === undefined) return;
             renderSettlementForPlan(targetId);
         }
 

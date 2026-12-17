@@ -2030,6 +2030,9 @@
                 alert("지출을 반영할 사업계획 항목을 선택해주세요.");
                 return;
             }
+            // ★ 5초 주기 동기화가 입력 중 데이터를 되돌리지 않도록 잠급니다.
+            //   (영수증 업로드처럼 기다리는 작업 뒤에 budgetPlans 가 통째로 교체되는 것을 막습니다.)
+            isSavingToCloud = true;
             targetPlan.spent = Number(targetPlan.spent || 0) + amount;
             // 건별 사용내역(영수증) 기록 — 원우/총무가 목록으로 확인할 수 있습니다.
             const receiptData = pendingReceiptImg;
@@ -2069,6 +2072,7 @@
             renderCarryoverView();
             updateBudgetSummaryStats();
             await saveDataToCloud();
+            isSavingToCloud = false; // 동기화 잠금 해제 (클라우드 연결이 없을 때도 풀림)
 
             updateSettlementOutputs(targetPlan, item || "지출", amount, attendees);
             if (receiptData && !receiptSaved) {

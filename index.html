@@ -1543,6 +1543,8 @@
                 document.getElementById("incomeSender").value = "";
                 document.getElementById("incomeAmount").value = "";
                 document.getElementById("incomeMemo").value = "";
+                document.getElementById("incomeCategory").value = "정기회비";
+                document.getElementById("incomeDate").value = new Date().toISOString().substring(0, 10);
                 if (planSel) planSel.value = "";
             }
         }
@@ -1921,6 +1923,11 @@
             document.getElementById("expenseAmount").value = "";
             document.getElementById("expenseAttendees").value = "";
             if (memoEl) memoEl.value = "";
+            // 영수증 촬영 상태도 처음 상태로 돌려 다음 입력이 헷갈리지 않게 합니다.
+            const receiptInput = document.getElementById("receiptFileInput");
+            if (receiptInput) receiptInput.value = "";
+            const ocrStatus = document.getElementById("ocrStatusText");
+            if (ocrStatus) ocrStatus.innerText = "영수증 사진 촬영 (가게명·금액 자동인식)";
         }
 
         // ================= ★ 단톡방 결산 공지 생성기 ★ =================

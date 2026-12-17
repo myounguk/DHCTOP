@@ -1391,7 +1391,7 @@
                     rightBlock = `
                         <div class="w-[104px] text-right shrink-0">
                             <div class="text-[9px] font-bold ${isOver ? 'text-rose-500' : 'text-slate-400'} leading-none tracking-tight">${isOver ? '예산 초과' : '예산 잔액'}</div>
-                            <div class="mt-1 text-[15px] font-black tracking-tight leading-none ${isOver ? 'text-rose-600' : 'text-emerald-800'}">
+                            <div class="mt-1 text-[17px] font-black tracking-tight leading-none ${isOver ? 'text-rose-600' : 'text-emerald-800'}">
                                 ${isOver ? `-${Math.abs(balanceNum).toLocaleString()}` : balanceNum.toLocaleString()}
                                 <span class="text-[10px] font-bold ${isOver ? 'text-rose-500' : 'text-emerald-700'}">원</span>
                             </div>
@@ -1403,7 +1403,7 @@
                     rightBlock = `
                         <div class="w-[104px] text-right shrink-0">
                             <div class="text-[9px] font-bold text-slate-400 leading-none tracking-tight">집행</div>
-                            <div class="mt-1 text-[15px] font-black tracking-tight leading-none ${spentNum > 0 ? 'text-rose-600' : 'text-slate-300'}">
+                            <div class="mt-1 text-[17px] font-black tracking-tight leading-none ${spentNum > 0 ? 'text-rose-600' : 'text-slate-300'}">
                                 ${spentNum.toLocaleString()}<span class="text-[10px] font-bold">원</span>
                             </div>
                             <div class="mt-1.5 text-[9px] leading-tight text-slate-400">예산 <b class="font-bold text-slate-500">미배정</b></div>
@@ -2486,14 +2486,20 @@
 
             const months = currentDataMonths();
             if (currentMonthFilter !== "all" && months.indexOf(currentMonthFilter) < 0) currentMonthFilter = "all";
-            chips.innerHTML = ["all", ...months].map(key => {
-                const active = key === currentMonthFilter;
-                const label = key === "all" ? "전체" : key;
-                const cls = active
-                    ? "filter-chip-active px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap border border-slate-300 shadow-2xs transition"
-                    : "px-3 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap border border-slate-300 bg-white text-slate-600 shadow-2xs transition";
-                return `<button onclick="setMonthFilter('${key}')" class="${cls}">${label}</button>`;
-            }).join("");
+            // 5초마다 도는 동기화에 칩이 다시 그려지지 않도록, 바뀔 때만 새로 그립니다.
+            const chipKeys = ["all", ...months];
+            const chipSignature = chipKeys.join("|") + "::" + currentMonthFilter;
+            if (chips.dataset.signature !== chipSignature) {
+                chips.innerHTML = chipKeys.map(key => {
+                    const active = key === currentMonthFilter;
+                    const label = key === "all" ? "전체" : key;
+                    const cls = active
+                        ? "filter-chip-active px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap border border-slate-300 shadow-2xs transition"
+                        : "px-3 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap border border-slate-300 bg-white text-slate-600 shadow-2xs transition";
+                    return `<button onclick="setMonthFilter('${key}')" class="${cls}">${label}</button>`;
+                }).join("");
+                chips.dataset.signature = chipSignature;
+            }
 
             const inMonth = rec => currentMonthFilter === "all" || String((rec && rec.date) || "").slice(0, 7) === currentMonthFilter;
             const incomes = (incomeRecords || []).filter(inMonth);
@@ -2748,6 +2754,12 @@
             const s = String(value === null || value === undefined ? "" : value);
             return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
         }
+        // 기기 시간대(한국) 기준 오늘 날짜 (UTC로 하면 하루 전으로 찍힙니다)
+        function todayLocalISO() {
+            const d = new Date();
+            const pad = n => String(n).padStart(2, "0");
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        }
         function downloadDuesCsv() {
             const sheet = buildDuesSheet();
             if (sheet.rows.length === 0) {
@@ -2774,7 +2786,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = `DHC_TOP_회비내역_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.download = `DHC_TOP_회비내역_${todayLocalISO()}.csv`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);

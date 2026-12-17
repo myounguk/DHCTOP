@@ -250,10 +250,13 @@
                         </select>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
-                        <input type="text" inputmode="numeric" id="incomeAmount" placeholder="입금 금액 (원)" 
+                        <input type="text" inputmode="numeric" id="incomeAmount" placeholder="입금 금액 (원) · 물품은 비움" 
                                class="border rounded-xl p-2.5 font-bold text-emerald-800" oninput="formatCurrencyInput(this)">
                         <input type="date" id="incomeDate" class="border rounded-xl p-2.5 bg-slate-50 font-medium">
                     </div>
+                    <p class="text-[10px] text-slate-400 leading-relaxed">
+                        ※ 화환·꽃바구니·선물 같은 <b class="text-amber-700">물품 찬조</b>는 금액을 비우고 <b class="text-slate-600">연결 행사</b>나 <b class="text-slate-600">비고</b>를 적으면 그대로 저장됩니다. (현금 합계에는 잡히지 않습니다)
+                    </p>
                     <div>
                         <label class="text-[10px] text-slate-400 font-bold block mb-1">연결 행사 (선택) — 찬조·행사 입금이면 골라주세요</label>
                         <select id="incomePlanId" class="w-full border rounded-xl p-2.5 bg-slate-50 font-medium">
@@ -338,7 +341,12 @@
                     </h3>
                     <span class="text-[10px] text-slate-400">관리자 전용</span>
                 </div>
-                <textarea id="kakaoShareText" rows="5" class="w-full text-xs p-3 border rounded-2xl bg-slate-50 font-mono text-slate-700 leading-relaxed" readonly></textarea>
+                <div class="flex items-center gap-2">
+                    <label for="settlePlanSelect" class="text-[10px] text-slate-400 font-bold shrink-0">대상 행사</label>
+                    <select id="settlePlanSelect" onchange="renderSettlementForPlan(this.value)"
+                            class="flex-1 min-w-0 text-xs border rounded-xl p-2 bg-slate-50 font-medium text-slate-700"></select>
+                </div>
+                <textarea id="kakaoShareText" rows="6" class="w-full text-xs p-3 border rounded-2xl bg-slate-50 font-mono text-slate-700 leading-relaxed" readonly></textarea>
                 <div class="grid grid-cols-2 gap-2">
                     <button onclick="copyKakaoText()" class="w-full bg-[#FEE500] hover:bg-[#FDD800] text-slate-900 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-xs">
                         <i class="fa-solid fa-copy"></i> 카톡 문구 복사
@@ -359,10 +367,15 @@
                         <span class="text-xs text-slate-400" id="cardEventDate">2027</span>
                     </div>
                     <div class="space-y-2.5 text-xs mb-4">
-                        <div class="flex justify-between py-1 border-b border-dashed"><span class="text-slate-500">배정 예산</span><b id="cardBudget">-</b></div>
-                        <div class="flex justify-between py-1 border-b border-dashed"><span class="text-slate-500">실제 지출</span><b id="cardSpent" class="text-rose-600">-</b></div>
-                        <div class="flex justify-between py-1 border-b border-dashed"><span class="text-slate-500">예산 잔액</span><b id="cardDiff">-</b></div>
-                        <div class="flex justify-between py-1 border-b border-dashed"><span class="text-slate-500">참석 인원</span><b id="cardAttendees">-</b></div>
+                        <div class="flex justify-between py-1 border-b border-dashed gap-2"><span class="text-slate-500 shrink-0">배정 예산</span><b id="cardBudget">-</b></div>
+                        <div class="flex justify-between py-1 border-b border-dashed gap-2"><span class="text-slate-500 shrink-0">지출 내용</span><b id="cardExpenseSummary" class="text-right leading-snug">-</b></div>
+                        <div class="flex justify-between py-1 border-b border-dashed gap-2"><span class="text-slate-500 shrink-0">실제 지출</span><b id="cardSpent" class="text-rose-600">-</b></div>
+                        <div class="flex justify-between py-1 border-b border-dashed gap-2"><span class="text-slate-500 shrink-0">예산 잔액</span><b id="cardDiff">-</b></div>
+                        <div class="flex justify-between py-1 border-b border-dashed gap-2"><span class="text-slate-500 shrink-0">참석 인원</span><b id="cardAttendees">-</b></div>
+                        <div id="cardIncomeBlock" class="hidden">
+                            <div class="flex justify-between py-1 border-b border-dashed gap-2"><span class="text-slate-500 shrink-0">찬조·입금</span><b id="cardIncome" class="text-emerald-700">-</b></div>
+                            <div class="flex justify-between py-1 border-b border-dashed gap-2"><span class="text-slate-500 shrink-0">순집행</span><b id="cardNet">-</b></div>
+                        </div>
                     </div>
                     <div class="text-[10px] text-center text-slate-400">DHC 최고위과정 3기 원우회</div>
                 </div>
@@ -1261,7 +1274,11 @@
                 card.className = `p-3.5 rounded-2xl border ${borderClass} shadow-2xs cursor-pointer transition-all duration-200`;
                 const expCount = (expenseRecords || []).filter(r => r.planId === item.id).length;
                 const planIncome = incomeTotalOfPlan(item.id);
+                const planGoods = goodsIncomesOfPlan(item.id).length;
                 const planNet = Number(item.spent || 0) - planIncome;
+                const incomeChip = planIncome > 0
+                    ? `<span class="font-black text-emerald-700">찬조/입금 +${planIncome.toLocaleString()}원${planGoods > 0 ? ` <span class="text-amber-700">(물품 ${planGoods}건)</span>` : ''}</span>`
+                    : `<span class="font-black text-amber-700">물품 찬조 ${planGoods}건</span>`;
                 card.innerHTML = `
                     <div class="flex items-start gap-3">
                         <div class="w-12 h-12 rounded-xl ${monthBg} flex flex-col items-center justify-center shrink-0 shadow-2xs">
@@ -1287,9 +1304,9 @@
                             ${expCount > 0 ? `<div class="text-[9px] text-sky-600 font-bold">사용내역 ${expCount}건</div>` : ''}
                         </div>
                     </div>
-                    ${planIncome > 0 ? `
+                    ${(planIncome > 0 || planGoods > 0) ? `
                     <div class="mt-2 pt-2 border-t border-dashed border-slate-200 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[9px]">
-                        <span class="font-black text-emerald-700">찬조/입금 +${planIncome.toLocaleString()}원</span>
+                        ${incomeChip}
                         <span class="text-slate-300">·</span>
                         <span class="font-black text-rose-600">지출 -${Number(item.spent || 0).toLocaleString()}원</span>
                         <span class="text-slate-300">·</span>
@@ -1319,13 +1336,14 @@
                 const item = document.createElement("div");
                 item.className = "p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between";
                 const linkedPlan = (budgetPlans || []).find(p => Number(p.id) === incomePlanIdOf(rec));
+                const isGoods = Number(rec.amount || 0) === 0;
                 let tagClass = "bg-emerald-100 text-emerald-800";
                 if (rec.category === "특별찬조금") tagClass = "bg-amber-100 text-amber-800";
                 if (rec.category === "전년도이월금") tagClass = "bg-purple-100 text-purple-800";
                 item.innerHTML = `
                     <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0">
-                            <i class="fa-solid fa-arrow-down"></i>
+                        <div class="w-8 h-8 rounded-full ${isGoods ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'} flex items-center justify-center font-bold text-xs shrink-0">
+                            <i class="fa-solid ${isGoods ? 'fa-gift' : 'fa-arrow-down'}"></i>
                         </div>
                         <div>
                             <div class="flex items-center gap-1.5">
@@ -1339,7 +1357,7 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
-                        <span class="font-black text-emerald-700 text-xs">+${Number(rec.amount).toLocaleString()}원</span>
+                        <span class="font-black ${isGoods ? 'text-amber-700' : 'text-emerald-700'} text-xs">${isGoods ? '물품 찬조' : `+${Number(rec.amount || 0).toLocaleString()}원`}</span>
                         ${isAdminLoggedIn ? `
                             <button onclick="deleteIncomeRecord(${rec.id})" class="text-rose-400 hover:text-rose-600 p-1 text-xs">
                                 <i class="fa-regular fa-trash-can"></i>
@@ -1489,15 +1507,19 @@
                 alert("입금자명을 입력해주세요.");
                 return;
             }
-            if (!amount || amount <= 0) {
-                alert("입금 금액을 올바르게 입력해주세요.");
+            // ★ 금액 없는 물품 찬조(화환·선물 등) ★
+            //   입금자 + (연결 행사 또는 비고)가 있으면 금액을 비워도 amount:0 으로 저장합니다.
+            //   현금 합계에는 0원으로 잡히므로 실잔고·순집행 계산에는 영향을 주지 않습니다.
+            const isGoodsDonation = !amount || amount <= 0;
+            if (isGoodsDonation && planIdRaw === "" && !memo) {
+                alert("입금 금액을 입력해주세요.\n(금액 없는 물품 찬조는 연결 행사나 비고/메모를 함께 적어주세요.)");
                 return;
             }
             const newRecord = {
                 id: Date.now(),
                 sender: sender,
                 category: category,
-                amount: amount,
+                amount: isGoodsDonation ? 0 : amount,
                 date: date,
                 memo: memo,
                 planId: planIdRaw === "" ? null : Number(planIdRaw)
@@ -1508,6 +1530,7 @@
             renderIncomeList();
             renderBudgetCards();
             updateBudgetSummaryStats();
+            generateDefaultKakao();
             if (currentModalEditId !== null && !document.getElementById("planDetailModal").classList.contains("hidden")) {
                 renderPlanExpenseList(currentModalEditId);
             }
@@ -1515,7 +1538,8 @@
             const isSuccess = await saveDataToCloud();
             if (isSuccess) {
                 const linkedPlan = (budgetPlans || []).find(p => String(p.id) === planIdRaw);
-                alert(`${sender} 원우님의 입금 ${amount.toLocaleString()}원이 성공적으로 등록되었습니다.${linkedPlan ? `\n(연결 행사: ${planYearLabel(linkedPlan)} ${linkedPlan.month} ${linkedPlan.program})` : ''}`);
+                const kindText = isGoodsDonation ? "물품 찬조(금액 없음)" : `입금 ${amount.toLocaleString()}원`;
+                alert(`${sender} 님의 ${kindText} 내역을 등록했습니다.${linkedPlan ? `\n(연결 행사: ${planYearLabel(linkedPlan)} ${linkedPlan.month} ${linkedPlan.program})` : ''}`);
                 document.getElementById("incomeSender").value = "";
                 document.getElementById("incomeAmount").value = "";
                 document.getElementById("incomeMemo").value = "";
@@ -1531,6 +1555,7 @@
             renderIncomeList();
             renderBudgetCards();
             updateBudgetSummaryStats();
+            generateDefaultKakao();
             if (currentModalEditId !== null && !document.getElementById("planDetailModal").classList.contains("hidden")) {
                 renderPlanExpenseList(currentModalEditId);
             }
@@ -1669,6 +1694,10 @@
         function incomeTotalOfPlan(planId) {
             return incomesOfPlan(planId).reduce((sum, r) => sum + Number(r.amount || 0), 0);
         }
+        // 금액 없이 등록한 물품 찬조(화환·선물 등) 건수
+        function goodsIncomesOfPlan(planId) {
+            return incomesOfPlan(planId).filter(r => Number(r.amount || 0) === 0);
+        }
         function planLinkLabel(plan) {
             if (!plan) return '기타';
             return `${planYearLabel(plan)} ${plan.month} ${plan.program}`;
@@ -1746,6 +1775,7 @@
             const incomes = incomesOfPlan(planId);
             const expenses = (expenseRecords || []).filter(r => Number(r.planId) === Number(planId));
             const incomeSum = incomes.reduce((sum, r) => sum + Number(r.amount || 0), 0);
+            const goodsCount = incomes.filter(r => Number(r.amount || 0) === 0).length;
             const expenseSum = expenses.reduce((sum, r) => sum + Number(r.amount || 0), 0);
             const net = expenseSum - incomeSum;
 
@@ -1756,6 +1786,7 @@
                     <div class="bg-emerald-50 rounded-xl px-2 py-1.5 text-center">
                         <div class="text-[9px] text-emerald-700 font-bold">입금(찬조) 합계</div>
                         <div class="text-[11px] font-black text-emerald-800">+${incomeSum.toLocaleString()}원</div>
+                        ${goodsCount > 0 ? `<div class="text-[9px] font-bold text-amber-700">물품 찬조 ${goodsCount}건</div>` : ''}
                     </div>
                     <div class="bg-rose-50 rounded-xl px-2 py-1.5 text-center">
                         <div class="text-[9px] text-rose-700 font-bold">지출 합계</div>
@@ -1780,17 +1811,18 @@
             container.innerHTML = flow.map(entry => {
                 const rec = entry.rec;
                 if (entry.kind === "in") {
+                    const isGoods = Number(rec.amount || 0) === 0;
                     return `
                 <div class="flex items-start justify-between gap-2 py-1.5 border-b border-dashed border-slate-200 last:border-0">
                     <div class="flex items-start gap-2 min-w-0">
-                        <span class="mt-0.5 w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[8px] shrink-0"><i class="fa-solid fa-arrow-down"></i></span>
+                        <span class="mt-0.5 w-4 h-4 rounded-full ${isGoods ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'} flex items-center justify-center text-[8px] shrink-0"><i class="fa-solid ${isGoods ? 'fa-gift' : 'fa-arrow-down'}"></i></span>
                         <div class="min-w-0">
-                            <div class="font-bold text-slate-800 truncate">${rec.sender || '입금'} <span class="text-[9px] text-emerald-700 font-bold">${rec.category || '입금'}</span></div>
+                            <div class="font-bold text-slate-800 truncate">${rec.sender || '입금'} <span class="text-[9px] ${isGoods ? 'text-amber-700' : 'text-emerald-700'} font-bold">${rec.category || '입금'}</span></div>
                             <div class="text-[10px] text-slate-400">${rec.date || ''}${rec.memo ? ` · ${rec.memo}` : ''}</div>
                         </div>
                     </div>
                     <div class="text-right shrink-0">
-                        <div class="font-black text-emerald-700">+${Number(rec.amount || 0).toLocaleString()}원</div>
+                        <div class="font-black ${isGoods ? 'text-amber-700' : 'text-emerald-700'}">${isGoods ? '물품 찬조' : `+${Number(rec.amount || 0).toLocaleString()}원`}</div>
                         ${isAdminLoggedIn ? `<button onclick="deleteIncomeRecord(${rec.id})" class="text-[10px] text-rose-400 hover:text-rose-600 underline">삭제</button>` : ''}
                     </div>
                 </div>`;
@@ -1831,6 +1863,7 @@
             renderCarryoverView();
             updateBudgetSummaryStats();
             renderPlanExpenseList(rec.planId);
+            generateDefaultKakao();
             const isSuccess = await saveDataToCloud();
             if (isSuccess) alert("지출 내역이 삭제되었습니다.");
         }
@@ -1890,30 +1923,138 @@
             if (memoEl) memoEl.value = "";
         }
 
-        function updateSettlementOutputs(plan, item, amount, attendees) {
-            const diff = plan.budget - plan.spent;
-            const kakaoMsg = `[DHC TOP 최고위 3기 ${plan.month} 정산 안내]\n\n` +
-                `■ 행사명: ${plan.program}\n` +
-                `■ 배정 예산: ${plan.budget.toLocaleString()}원\n` +
-                `■ 지출 내용: ${item} (${amount.toLocaleString()}원)\n` +
-                `■ 총 집행액: ${plan.spent.toLocaleString()}원 (잔액: ${diff.toLocaleString()}원)\n` +
-                `■ 참석 인원: ${attendees}명\n\n` +
-                `원우님들의 적극적인 참여에 감사드립니다.\n- DHC 최고위 3기 임원진 -`;
-            document.getElementById("kakaoShareText").value = kakaoMsg;
-            const cardDateEl = document.getElementById("cardEventDate");
-            if (cardDateEl) cardDateEl.innerText = planYearLabel(plan);
-            document.getElementById("cardEventTitle").innerText = `${plan.month} 결산 보고`;
-            document.getElementById("cardBudget").innerText = `${plan.budget.toLocaleString()}원`;
-            document.getElementById("cardSpent").innerText = `${plan.spent.toLocaleString()}원`;
-            document.getElementById("cardDiff").innerText = `${diff.toLocaleString()}원`;
-            document.getElementById("cardAttendees").innerText = `${attendees}명`;
-        }
+        // ================= ★ 단톡방 결산 공지 생성기 ★ =================
+        // 행사를 하나 골라 그 행사의 '모든' 지출 내역을 한 줄로 요약합니다.
+        // (기존에는 마지막에 등록한 1건만 공지에 적혔습니다.)
+        let settlementPlanId = null;
 
+        function expensesOfPlan(planId) {
+            return (Array.isArray(expenseRecords) ? expenseRecords : [])
+                .filter(r => Number(r.planId) === Number(planId));
+        }
+        // 행사 지출 총액: 사업계획에 기록된 집행액과 영수증(지출 내역) 합계 중 큰 값
+        function planSpentTotal(plan) {
+            const receiptSum = expensesOfPlan(plan.id).reduce((sum, r) => sum + Number(r.amount || 0), 0);
+            return Math.max(Number(plan.spent || 0), receiptSum);
+        }
+        // 지출 내역 요약: 금액 큰 항목 2개 + '외 N건 (총 X원)'
+        function summarizeExpenseItems(list) {
+            const items = Array.isArray(list) ? list.filter(Boolean) : [];
+            if (items.length === 0) return { summary: "등록된 지출 내역 없음", total: 0, count: 0 };
+            const total = items.reduce((sum, r) => sum + Number(r.amount || 0), 0);
+            const byAmount = [...items].sort((a, b) =>
+                Number(b.amount || 0) - Number(a.amount || 0) || Number(a.id || 0) - Number(b.id || 0));
+            const nameOf = r => String(r.item || "지출").trim() || "지출";
+            let summary;
+            if (byAmount.length === 1) {
+                summary = `${nameOf(byAmount[0])} (${total.toLocaleString()}원)`;
+            } else if (byAmount.length === 2) {
+                summary = `${nameOf(byAmount[0])}·${nameOf(byAmount[1])} (총 ${total.toLocaleString()}원)`;
+            } else {
+                summary = `${nameOf(byAmount[0])}·${nameOf(byAmount[1])} 외 ${byAmount.length - 2}건 (총 ${total.toLocaleString()}원)`;
+            }
+            return { summary, total, count: byAmount.length };
+        }
+        function settlementPlanLabel(p) {
+            const yearShort = String(planYearLabel(p)).slice(-2);
+            const n = expensesOfPlan(p.id).length;
+            return `${yearShort}년 ${p.month} · ${p.tag}${n > 0 ? ` (지출 ${n}건)` : ""}`;
+        }
+        // 대상 행사 선택창 채우기 (선택값 유지)
+        function refreshSettlementPlanOptions() {
+            const sel = document.getElementById("settlePlanSelect");
+            if (!sel) return;
+            const signature = (budgetPlans || []).map(p =>
+                `${p.id}:${planYearLabel(p)}:${p.month}:${p.tag}:${expensesOfPlan(p.id).length}`).join("|");
+            if (sel.dataset.signature === signature && sel.options.length > 0) return;
+            const keep = sel.value;
+            sel.innerHTML = (budgetPlans || []).map(p =>
+                `<option value="${p.id}">${settlementPlanLabel(p)}</option>`).join("");
+            sel.dataset.signature = signature;
+            if (keep !== "" && (budgetPlans || []).some(p => String(p.id) === keep)) sel.value = keep;
+        }
+        // 기본 대상: 방금 지출을 등록한 행사 → 지출이 있는 최신 행사(26년 12월 포함) → 집행액이 있는 행사
+        function defaultSettlementPlanId() {
+            const list = Array.isArray(expenseRecords) ? expenseRecords : [];
+            if (list.length > 0) {
+                const latest = [...list].sort((a, b) =>
+                    String(b.date || "").localeCompare(String(a.date || "")) || Number(b.id || 0) - Number(a.id || 0))[0];
+                if (latest && (budgetPlans || []).some(p => Number(p.id) === Number(latest.planId))) {
+                    return Number(latest.planId);
+                }
+            }
+            const spentPlan = (budgetPlans || []).find(p => Number(p.spent || 0) > 0);
+            if (spentPlan) return Number(spentPlan.id);
+            const fallback = (budgetPlans || []).find(p => p.id !== 0) || (budgetPlans || [])[0];
+            return fallback ? Number(fallback.id) : null;
+        }
+        function renderSettlementForPlan(planId) {
+            const sel = document.getElementById("settlePlanSelect");
+            const plan = (budgetPlans || []).find(p => Number(p.id) === Number(planId));
+            if (!plan) return;
+            refreshSettlementPlanOptions();
+            settlementPlanId = Number(plan.id);
+            if (sel && sel.value !== String(plan.id)) sel.value = String(plan.id);
+
+            const list = expensesOfPlan(plan.id);
+            const { summary } = summarizeExpenseItems(list);
+            const spent = planSpentTotal(plan);
+            const budget = Number(plan.budget || 0);
+            const diff = budget - spent;
+            const incomes = incomesOfPlan(plan.id);
+            const cashIncome = incomes.reduce((sum, r) => sum + Number(r.amount || 0), 0);
+            const goodsCount = incomes.filter(r => Number(r.amount || 0) === 0).length;
+            const net = spent - cashIncome;
+            const attendees = list.reduce((max, r) => Math.max(max, Number(r.attendees || 0)), 0);
+
+            let msg = `[DHC TOP 최고위 3기 ${planYearLabel(plan)}년 ${plan.month} 정산 안내]\n\n`;
+            msg += `■ 행사명: ${plan.program}\n`;
+            msg += `■ 배정 예산: ${budget > 0 ? `${budget.toLocaleString()}원` : "미배정 (0원)"}\n`;
+            msg += `■ 지출 내용: ${summary}\n`;
+            msg += `■ 총 집행액: ${spent.toLocaleString()}원 (잔액: ${diff.toLocaleString()}원)\n`;
+            if (attendees > 0) msg += `■ 참석 인원: ${attendees}명\n`;
+            if (cashIncome > 0 || goodsCount > 0) {
+                const parts = [];
+                if (cashIncome > 0) parts.push(`+${cashIncome.toLocaleString()}원`);
+                if (goodsCount > 0) parts.push(`물품 찬조 ${goodsCount}건`);
+                msg += cashIncome > 0
+                    ? `■ 찬조·입금: ${parts.join(" ")} → 순집행 ${net.toLocaleString()}원\n`
+                    : `■ 찬조 참고: ${parts.join(" ")} (현금 찬조 없음)\n`;
+            }
+            msg += `\n원우님들의 적극적인 참여에 감사드립니다.\n- DHC 최고위 3기 임원진 -`;
+
+            const kakaoEl = document.getElementById("kakaoShareText");
+            if (kakaoEl) kakaoEl.value = msg;
+            const setText = (id, text) => { const el = document.getElementById(id); if (el) el.innerText = text; };
+            setText("cardEventDate", `${planYearLabel(plan)}년`);
+            setText("cardEventTitle", `${plan.month} 결산 보고`);
+            setText("cardBudget", budget > 0 ? `${budget.toLocaleString()}원` : "미배정");
+            setText("cardExpenseSummary", summary);
+            setText("cardSpent", `${spent.toLocaleString()}원`);
+            setText("cardDiff", `${diff.toLocaleString()}원`);
+            setText("cardAttendees", attendees > 0 ? `${attendees}명` : "-");
+            const incomeBlock = document.getElementById("cardIncomeBlock");
+            const hasIncome = cashIncome > 0 || goodsCount > 0;
+            if (incomeBlock) incomeBlock.classList.toggle("hidden", !hasIncome);
+            if (hasIncome) {
+                setText("cardIncome", [
+                    cashIncome > 0 ? `+${cashIncome.toLocaleString()}원` : "",
+                    goodsCount > 0 ? `물품 ${goodsCount}건` : ""
+                ].filter(Boolean).join(" "));
+                setText("cardNet", `${net.toLocaleString()}원`);
+            }
+        }
+        // 하위 호환: 지출을 등록한 직후 그 행사를 골라 전체 내역으로 다시 그립니다.
+        function updateSettlementOutputs(plan) {
+            if (!plan) { generateDefaultKakao(); return; }
+            renderSettlementForPlan(plan.id);
+        }
         function generateDefaultKakao() {
-            // 2026년 12월(id 0) 기록용 항목은 예산이 없으므로, 기본 정산 대상에서는 비켜 줍니다.
-            const firstPlan = budgetPlans.find(p => p.id !== 0) || budgetPlans[0];
-            if (!firstPlan) return;
-            updateSettlementOutputs(firstPlan, "신년 만찬", firstPlan.spent, 15);
+            refreshSettlementPlanOptions();
+            const exists = (budgetPlans || []).some(p => Number(p.id) === Number(settlementPlanId));
+            const targetId = exists ? settlementPlanId : defaultSettlementPlanId();
+            if (targetId === null) return;
+            renderSettlementForPlan(targetId);
         }
 
         function copyKakaoText() {
@@ -2071,6 +2212,7 @@
                     renderExpenseList();
                     renderCarryoverView();
                     updateBudgetSummaryStats();
+                    generateDefaultKakao();
                 }
             } catch (e) {
                 console.error("Firebase 읽기 실패:", e);

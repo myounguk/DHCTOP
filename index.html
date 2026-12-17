@@ -677,6 +677,8 @@
         let currentSelectedMember = null;
         let firebaseUrl = localStorage.getItem("dhc_firebase_url") || DEFAULT_FIREBASE_URL;
         let geminiApiKey = localStorage.getItem("dhc_gemini_key") || "";
+        // 클라우드 저장 중에 5초 주기 동기화가 끼어들어 지출 내역을 되돌리는 일을 막습니다.
+        let isSavingToCloud = false;
 
         // ================= ★ 원우 본인 확인 (성명 + 연락처) ★ =================
         // 명부는 Firebase(dhc_data/members)에서만 오므로, 게이트에는 원우 개인정보를 두지 않습니다.
@@ -1841,6 +1843,7 @@
                 alert("⚠️ Firebase DB URL이 설정되어 있지 않습니다.");
                 return false;
             }
+            isSavingToCloud = true;
             try {
                 const endpoint = withAuthParam(firebaseUrl.replace(/\/$/, "") + "/dhc_data.json", await getIdToken());
                 // PATCH(부분 업데이트)로 저장합니다. PUT으로 덮으면 dhc_data/members 명부가 지워집니다.
@@ -1866,6 +1869,8 @@
             } catch (err) {
                 alert("⚠️ 클라우드 통신 에러:\n" + err.message);
                 return false;
+            } finally {
+                isSavingToCloud = false;
             }
         }
 
@@ -1876,13 +1881,16 @@
                 const res = await fetch(endpoint);
                 if (!res.ok) return;
                 const data = await res.json();
+                if (isSavingToCloud) return; // 저장 중 끼어든 응답은 무시(되돌림 방지)
                 
                 // 데이터가 있을 때만 덮어씌움 (빈 데이터로 인한 0원 리셋 방지)
                 if (data && typeof data === 'object') {
                     if (data.budgetPlans && Array.isArray(data.budgetPlans)) budgetPlans = data.budgetPlans;
                     if (data.carryoverData && typeof data.carryoverData === 'object') carryoverData = data.carryoverData;
                     if (data.incomeRecords && Array.isArray(data.incomeRecords)) incomeRecords = data.incomeRecords;
-                    if (data.expenseRecords && Array.isArray(data.expenseRecords)) expenseRecords = data.expenseRecords;
+                    // 지출 내역은 저장 시 항상 같이 올라가므로, 클라우드에 없으면 '없음'입니다.
+                    // (빈 배열은 RTDB에서 키가 사라지므로 이렇게 처리하지 않으면 기기에 옛 목록이 남습니다.)
+                    expenseRecords = Array.isArray(data.expenseRecords) ? data.expenseRecords : [];
                     if (Array.isArray(data.members) && data.members.length) {
                         MEMBERS_MASTER_DATA = data.members;
                         syncStoredVerification();

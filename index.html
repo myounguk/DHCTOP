@@ -508,6 +508,7 @@
                 <label class="text-slate-500 block mb-1">통장 실 이월금 (자동 계산)</label>
                 <input type="text" id="modalCarry3" class="w-full border rounded-xl p-2.5 font-bold text-emerald-800 bg-slate-50" readonly>
             </div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">26년 12월 지출 등록/삭제 시 자동 반영됩니다.</p>
             <button onclick="saveCarryoverModal()" class="w-full bg-slate-900 hover:bg-black text-white font-bold py-2.5 rounded-xl mt-2 shadow-sm">
                 저장 및 통장 실 잔고/목표예산 반영
             </button>
@@ -1385,7 +1386,29 @@
             if (el3) el3.innerText = `${c3.toLocaleString()}원`;
         }
 
+        // ================= ★ 26년 12월(id 0) 지출 ↔ 이월금 자동 연동 ★ =================
+        // 사업계획 id 0(26년 12월)의 spent 를 기준으로 carry2(2026년 12월 집행)와
+        // carry3(통장 실 이월금 = 이월금 - 12월 집행)를 자동 계산해 기기에 저장합니다.
+        // 지출 등록·삭제 직후와 클라우드 수신 직후에 호출해 화면 금액이 어긋나지 않게 합니다.
+        const DEC_2026_PLAN_ID = 0;
+        function getDec2026Spent() {
+            const plan = (budgetPlans || []).find(p => Number(p.id) === DEC_2026_PLAN_ID);
+            return plan ? Number(plan.spent || 0) : 0;
+        }
+        function syncDec2026Carryover() {
+            if (!carryoverData || typeof carryoverData !== "object") carryoverData = { carry1: 0, carry2: 0, carry3: 0 };
+            const dec2026Spent = getDec2026Spent();
+            const carry1 = parseCurrency(carryoverData.carry1);
+            carryoverData.carry1 = carry1;
+            carryoverData.carry2 = dec2026Spent;
+            carryoverData.carry3 = carry1 - dec2026Spent;
+            localStorage.setItem("dhc_carryover_2027", JSON.stringify(carryoverData));
+            return carryoverData;
+        }
+
         function openCarryoverModal() {
+            // 열 때 26년 12월 지출 합계를 먼저 반영해 최신 값으로 채웁니다.
+            syncDec2026Carryover();
             const c1 = parseCurrency(carryoverData.carry1);
             const c2 = parseCurrency(carryoverData.carry2);
             const c3 = parseCurrency(carryoverData.carry3);
@@ -1676,6 +1699,9 @@
             localStorage.setItem("dhc_expense_records_2027", JSON.stringify(expenseRecords));
             renderBudgetCards();
             renderExpenseList();
+            // 26년 12월 지출이 줄었으니 이월금(12월 집행·통장 실 이월금)도 함께 맞춥니다.
+            syncDec2026Carryover();
+            renderCarryoverView();
             updateBudgetSummaryStats();
             renderPlanExpenseList(rec.planId);
             const isSuccess = await saveDataToCloud();
@@ -1722,6 +1748,9 @@
             renderBudgetCards();
             renderExpenseList();
             renderPlanExpenseList(targetPlan.id);
+            // 26년 12월 항목이면 이월금(12월 집행·통장 실 이월금)에도 바로 반영합니다.
+            syncDec2026Carryover();
+            renderCarryoverView();
             updateBudgetSummaryStats();
             await saveDataToCloud();
 
@@ -1891,6 +1920,8 @@
                     // 지출 내역은 저장 시 항상 같이 올라가므로, 클라우드에 없으면 '없음'입니다.
                     // (빈 배열은 RTDB에서 키가 사라지므로 이렇게 처리하지 않으면 기기에 옛 목록이 남습니다.)
                     expenseRecords = Array.isArray(data.expenseRecords) ? data.expenseRecords : [];
+                    // 받아온 26년 12월 지출 합계로 이월금(12월 집행·통장 실 이월금)을 다시 계산합니다.
+                    syncDec2026Carryover();
                     if (Array.isArray(data.members) && data.members.length) {
                         MEMBERS_MASTER_DATA = data.members;
                         syncStoredVerification();

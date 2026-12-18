@@ -161,6 +161,51 @@
             <div id="planCardContainer" class="space-y-2.5">
                 <!-- JS 렌더링 -->
             </div>
+            <!-- ★ 2027년 연회비 기준 안내 (메인 '사업계획' 탭 전용 · 계좌 카드 바로 위) ★ -->
+            <section id="duesGuideCard" class="bg-white rounded-3xl p-5 shadow-sm border border-emerald-200 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-sm font-black text-slate-900 flex items-center gap-1.5 tracking-tight">
+                        <span>📌</span><span>2027년 연회비 기준 안내</span>
+                    </h3>
+                    <span class="text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full whitespace-nowrap">연회비</span>
+                </div>
+                <ul class="space-y-1.5 text-[13px]">
+                    <li class="flex items-center justify-between gap-2 rounded-xl bg-amber-50/80 border border-amber-100 px-3 py-2">
+                        <span class="font-bold text-slate-800">동기회장</span>
+                        <span class="font-black text-amber-900 whitespace-nowrap">2,000,000원</span>
+                    </li>
+                    <li class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-100 px-3 py-2">
+                        <span class="font-bold text-slate-700">수석부회장 <span class="text-[11px] font-medium text-slate-400">(추후 선임)</span></span>
+                        <span class="font-black text-slate-800 whitespace-nowrap">500,000원</span>
+                    </li>
+                    <li class="flex items-center justify-between gap-2 rounded-xl bg-emerald-50/70 border border-emerald-100 px-3 py-2">
+                        <span class="font-bold text-slate-800">골프회장</span>
+                        <span class="font-black text-emerald-900 whitespace-nowrap">500,000원</span>
+                    </li>
+                    <li class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-100 px-3 py-2">
+                        <span class="font-bold text-slate-700">동기(원우)</span>
+                        <span class="font-black text-slate-800 whitespace-nowrap">400,000원</span>
+                    </li>
+                </ul>
+                <p class="text-[12px] text-slate-500 leading-snug">※ 2027년 연회비는 위 기준 금액을 아래 입금 계좌로 납부해 주시면 됩니다.</p>
+            </section>
+            <!-- ★ 원우회 회비 입금 계좌 카드 (메인 '사업계획' 탭 전용 · 연회비 기준 안내 바로 아래) ★ -->
+            <!-- 계좌 정보는 공개 코드에 두지 않고 Firebase(dhc_data/bankAccount)에서 불러와 표시합니다. -->
+            <section id="bankAccountCard" class="hidden bg-white rounded-3xl p-5 shadow-sm border border-emerald-200 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-sm font-black text-slate-900 flex items-center gap-1.5 tracking-tight">
+                        <span>💳</span><span>원우회 회비 입금 계좌</span>
+                    </h3>
+                    <span class="text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full whitespace-nowrap">회비 납부용</span>
+                </div>
+                <div class="rounded-2xl bg-emerald-50/70 border border-emerald-100 px-4 py-3">
+                    <div id="bankAccountMeta" class="text-[12px] font-bold text-slate-600 break-keep"></div>
+                    <div id="bankAccountNumber" class="mt-1 text-[22px] leading-tight font-black tracking-tight text-emerald-950 break-all select-all"></div>
+                </div>
+                <button type="button" onclick="copyBankAccountNumber()" id="bankAccountCopyBtn" class="w-full inline-flex items-center justify-center gap-1.5 bg-emerald-800 hover:bg-emerald-900 active:scale-[0.99] text-white font-bold py-3 rounded-xl text-[13px] shadow-xs transition">
+                    📋 복사
+                </button>
+            </section>
         </section>
         <!-- ================= [TAB 2] ★ 원우 주소록 ★ ================= -->
         <section id="tabContentMembers" class="hidden space-y-3">
@@ -250,13 +295,13 @@
                 <!-- 연회비 기준액 설정은 관리자(총무) 모드 전용 -->
                 <div id="duesTargetAdminWrap" class="hidden space-y-1">
                     <div class="flex items-center gap-1.5 text-[13px] text-slate-600">
-                        <span class="font-bold text-slate-700 shrink-0">연회비 기준액</span>
+                        <span class="font-bold text-slate-700 shrink-0">일반 원우 기준액</span>
                         <input id="duesTargetInput" type="text" inputmode="numeric" oninput="formatCurrencyInput(this)"
-                               onchange="saveDuesTarget(this)" placeholder="미설정"
+                               onchange="saveDuesTarget(this)" placeholder="400,000"
                                class="w-[96px] border border-slate-200 rounded-lg px-2 py-1.5 text-[13px] font-bold text-emerald-800 text-right focus:outline-none focus:border-emerald-600">
                         <span class="font-bold text-slate-600">원</span>
                     </div>
-                    <p class="text-[12px] text-slate-500 leading-snug">넣으면 완납/일부/미납으로 표시합니다 (비우면 납부/미납).</p>
+                    <p class="text-[12px] text-slate-500 leading-snug">일반 동기회비 기본값입니다(비우거나 0이면 400,000원). 동기회장 200만·골프회장 50만은 직책별로 자동 적용됩니다.</p>
                 </div>
                 <div class="-mx-2">
                     <table class="w-full table-fixed text-[11px] border-collapse">
@@ -282,7 +327,8 @@
                 </div>
                 <div id="duesExternalBox" class="hidden"></div>
                 <p class="text-[12px] text-slate-500 leading-relaxed border-t border-slate-100 pt-2.5">
-                    ※ 성명 아래 작은 날짜는 최근 입금일입니다.<br>
+                    ※ 성명 아래 배지는 직책, 작은 날짜는 최근 입금일입니다.<br>
+                    ※ 정기회비 아래 <b class="text-slate-600">기준 ○만</b>은 그 원우가 내야 할 2027년 연회비 기준액입니다(동기회장 200만 · 골프회장 50만 · 일반 원우 40만).<br>
                     ※ 입금자명에 원우 성명이 들어 있으면 자동으로 그 원우에게 합산합니다. 명부에 없는 이름은 위 ‘명부 외 입금·찬조’에 따로 모았습니다.
                 </p>
                 </div>
@@ -435,7 +481,7 @@
                         <span class="bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full text-[10px] font-black">총무 전용</span>
                         <span>💳 회비 입금 계좌 설정</span>
                     </h2>
-                    <span class="text-[10px] text-slate-400 whitespace-nowrap">화면 하단 카드에 표시</span>
+                    <span class="text-[10px] text-slate-400 whitespace-nowrap">사업계획 탭 하단 카드</span>
                 </div>
                 <div class="space-y-2 text-xs">
                     <div class="grid grid-cols-2 gap-2">
@@ -444,7 +490,7 @@
                     </div>
                     <input type="text" id="bankAccountNumberInput" placeholder="계좌번호 (예: 1234-5678-9012-3)" oninput="markBankAccountFormDirty()" inputmode="numeric" class="w-full border rounded-xl p-2.5 font-bold tracking-wide">
                     <p class="text-[10px] text-slate-400 leading-relaxed">
-                        ※ 저장하면 모든 원우 화면 하단의 <b class="text-emerald-800">💳 원우회 회비 입금 계좌</b> 카드가 즉시 바뀝니다. 원우들은 <b class="text-slate-600">📋 복사</b> 버튼으로 계좌번호를 복사할 수 있습니다.
+                        ※ 저장하면 메인(<b class="text-emerald-800">사업계획</b>) 탭 하단의 <b class="text-emerald-800">💳 원우회 회비 입금 계좌</b> 카드가 즉시 바뀝니다. 원우들은 <b class="text-slate-600">📋 복사</b> 버튼으로 계좌번호를 복사할 수 있습니다.
                     </p>
                 </div>
                 <button type="button" onclick="saveBankAccount()" id="bankAccountSaveBtn" class="mt-3 w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-xs shadow-sm transition disabled:opacity-60">
@@ -475,23 +521,6 @@
                     <div class="text-[10px] text-center text-slate-400">DHC 최고위과정 3기 원우회</div>
                 </div>
             </div>
-        </section>
-        <!-- ================= ★ 원우회 회비 입금 계좌 카드 (푸터 바로 위) ★ ================= -->
-        <!-- 계좌 정보는 공개 코드에 두지 않고 Firebase(dhc_data/bankAccount)에서 불러와 표시합니다. -->
-        <section id="bankAccountCard" class="hidden bg-white rounded-3xl p-5 shadow-sm border border-emerald-200 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-                <h3 class="text-sm font-black text-slate-900 flex items-center gap-1.5 tracking-tight">
-                    <span>💳</span><span>원우회 회비 입금 계좌</span>
-                </h3>
-                <span class="text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full whitespace-nowrap">회비 납부용</span>
-            </div>
-            <div class="rounded-2xl bg-emerald-50/70 border border-emerald-100 px-4 py-3">
-                <div id="bankAccountMeta" class="text-[12px] font-bold text-slate-600 break-keep"></div>
-                <div id="bankAccountNumber" class="mt-1 text-[22px] leading-tight font-black tracking-tight text-emerald-950 break-all select-all"></div>
-            </div>
-            <button type="button" onclick="copyBankAccountNumber()" id="bankAccountCopyBtn" class="w-full inline-flex items-center justify-center gap-1.5 bg-emerald-800 hover:bg-emerald-900 active:scale-[0.99] text-white font-bold py-3 rounded-xl text-[13px] shadow-xs transition">
-                📋 복사
-            </button>
         </section>
     </main>
     <!-- 3. 최하단 푸터 -->
@@ -841,7 +870,34 @@
         let firebaseUrl = localStorage.getItem("dhc_firebase_url") || DEFAULT_FIREBASE_URL;
         let geminiApiKey = localStorage.getItem("dhc_gemini_key") || "";
         // ★ 회비 내역 시트 기준액 (localStorage + 클라우드 dhc_data/duesTarget) ★
+        //   duesTarget 은 '일반 동기(원우)' 기본 회비입니다. 0이거나 비어 있으면 DEFAULT_DUES_BASE(400,000원)를 씁니다.
         let duesTarget = Number(String(localStorage.getItem("dhc_dues_target_2027") || "0").replace(/[^0-9]/g, "")) || 0;
+        // ★ 2027년 연회비 기준: 일반 원우 40만, 직책별 개인 기준액(동기회장 200만 · 골프회장 50만) ★
+        //  - 원우 명부는 Firebase에서만 불러오므로, 직책·기준액은 성명으로 매칭합니다.
+        //  - 수석부회장처럼 나중에 선임되는 직책은 Firebase dhc_data/duesRoleOverrides 에
+        //    { "성명": { "role": "수석부회장", "badge": "수석부회장", "amount": 500000 } }
+        //    형태로 넣으면 코드를 고치지 않고 바로 반영됩니다.
+        const DEFAULT_DUES_BASE = 400000;
+        const DUES_ROLE_DEFAULTS = {
+            "이정영": { role: "동기회장", badge: "동기회장", amount: 2000000, badgeClass: "bg-amber-100 text-amber-900" },
+            "안명숙": { role: "골프회장", badge: "골프회장", amount: 500000, badgeClass: "bg-emerald-100 text-emerald-900" },
+            "이명욱": { role: "사무총장", badge: "사무총장", amount: DEFAULT_DUES_BASE, badgeClass: "bg-sky-100 text-sky-900" },
+            "서혜영": { role: "기획·홍보국장", badge: "기획·홍보", amount: DEFAULT_DUES_BASE, badgeClass: "bg-sky-100 text-sky-900" },
+            "윤명숙": { role: "재무국장", badge: "재무국장", amount: DEFAULT_DUES_BASE, badgeClass: "bg-sky-100 text-sky-900" },
+            "황영용": { role: "경기위원장", badge: "경기위원장", amount: DEFAULT_DUES_BASE, badgeClass: "bg-sky-100 text-sky-900" },
+            "오광심": { role: "골프총무", badge: "골프총무", amount: DEFAULT_DUES_BASE, badgeClass: "bg-emerald-100 text-emerald-900" },
+            "임기명": { role: "골프부총무", badge: "골프부총무", amount: DEFAULT_DUES_BASE, badgeClass: "bg-emerald-100 text-emerald-900" },
+            "이현주": { role: "총동 부회장", badge: "총동 부회장", amount: DEFAULT_DUES_BASE, badgeClass: "bg-indigo-100 text-indigo-900" },
+            "박혜영": { role: "이사", badge: "이사", amount: DEFAULT_DUES_BASE, badgeClass: "bg-indigo-100 text-indigo-900" },
+            "배선주": { role: "자문", badge: "자문", amount: DEFAULT_DUES_BASE, badgeClass: "bg-slate-100 text-slate-700" },
+            "최승훈": { role: "자문", badge: "자문", amount: DEFAULT_DUES_BASE, badgeClass: "bg-slate-100 text-slate-700" }
+        };
+        let duesRoleOverrides = (() => {
+            try {
+                const v = JSON.parse(localStorage.getItem("dhc_dues_role_overrides_2027") || "null");
+                return (v && typeof v === "object" && !Array.isArray(v)) ? v : null;
+            } catch (e) { return null; }
+        })();
         // ★ 영수증 첨부 사진(지출 저장 전 임시 보관) ★
         let pendingReceiptImg = null;
         let pendingReceiptMeta = "";
@@ -3103,14 +3159,38 @@ function downloadAllReceipts() {
         }
         // ================= ★ 회비 내역 시트 (원우 명부 기준 자동 집계) ★ =================
         function duesTargetAmount() {
-            return Number(duesTarget || 0) > 0 ? Number(duesTarget) : 0;
+            // 관리자 입력칸(duesTarget)이 0이거나 비어 있으면 일반 동기회비 기본값 400,000원을 씁니다.
+            return Number(duesTarget || 0) > 0 ? Number(duesTarget) : DEFAULT_DUES_BASE;
+        }
+        // 성명으로 직책·개인 기준액을 찾습니다. (기본값 표 위에 Firebase 오버라이드가 있으면 덮어씀)
+        function duesRoleInfo(name) {
+            const key = normalizeName(name);
+            if (!key) return null;
+            let info = null;
+            [DUES_ROLE_DEFAULTS, duesRoleOverrides].forEach(map => {
+                if (!map || typeof map !== "object") return;
+                Object.keys(map).forEach(k => {
+                    if (normalizeName(k) !== key) return;
+                    const v = map[k];
+                    if (!v || typeof v !== "object") return;
+                    info = Object.assign({}, info || {}, v);
+                });
+            });
+            return info;
+        }
+        // 2000000 → "200만", 500000 → "50만", 400000 → "40만" (만 단위가 안 맞으면 금액 그대로)
+        function formatDuesBaseShort(amount) {
+            const n = Number(amount || 0);
+            if (n >= 10000 && n % 10000 === 0) return (n / 10000).toLocaleString() + "만";
+            return n.toLocaleString() + "원";
         }
         function saveDuesTarget(input) {
             if (!isAdminLoggedIn) return;
             const val = parseCurrency(input ? input.value : "");
             duesTarget = val > 0 ? val : 0;
             try { localStorage.setItem("dhc_dues_target_2027", String(duesTarget)); } catch (e) {}
-            if (input) input.value = duesTarget > 0 ? duesTarget.toLocaleString() : "";
+            // 비우거나 0을 넣으면 기본 400,000원으로 돌아오므로 그 값을 보여줍니다.
+            if (input) input.value = duesTargetAmount().toLocaleString();
             renderDuesSheet();
             // 다른 기기에서도 같은 기준액을 쓰도록 클라우드에 함께 저장합니다.
             if (firebaseUrl) saveDataToCloud();
@@ -3138,15 +3218,24 @@ function downloadAllReceipts() {
             // 회비 납부 대상은 원우만: 김영숙 원장님(고유번호 0 또는 성명 '김영숙')은 제외합니다.
             // (원우 주소록 MEMBERS_MASTER_DATA 자체는 그대로 유지)
             const duesMembers = members.filter(m => !(toMemberNo(m.no) === 0 || String(m.name || "").trim() === "김영숙"));
+            // 기본 회비(일반 원우). 직책별 기준액이 있는 원우는 각자 금액을 따로 씁니다.
             const target = duesTargetAmount();
-            const rows = duesMembers.map(m => ({
-                no: toMemberNo(m.no),
-                name: m.name || "",
-                position: m.position || "",
-                company: m.company || "",
-                dues: 0, other: 0, total: 0, lastDate: "", count: 0,
-                lastIncomes: []
-            }));
+            const rows = duesMembers.map(m => {
+                const roleInfo = duesRoleInfo(m.name);
+                const baseAmount = (roleInfo && Number(roleInfo.amount) > 0) ? Number(roleInfo.amount) : target;
+                return {
+                    no: toMemberNo(m.no),
+                    name: m.name || "",
+                    position: m.position || "",
+                    company: m.company || "",
+                    role: roleInfo ? (roleInfo.role || roleInfo.badge || "") : "",
+                    roleBadge: roleInfo ? (roleInfo.badge || roleInfo.role || "") : "",
+                    roleBadgeClass: (roleInfo && roleInfo.badgeClass) ? roleInfo.badgeClass : "bg-slate-100 text-slate-600",
+                    baseAmount,
+                    dues: 0, other: 0, total: 0, lastDate: "", count: 0,
+                    lastIncomes: []
+                };
+            });
             const externalMap = {};
             (incomeRecords || []).forEach(r => {
                 const category = String(r.category || "");
@@ -3177,21 +3266,25 @@ function downloadAllReceipts() {
             });
             rows.forEach(row => {
                 row.lastIncomes.sort((a, b) => String(b.date).localeCompare(String(a.date)));
-                if (target > 0) {
-                    row.status = row.dues >= target ? "완납" : (row.dues > 0 ? "일부" : "미납");
+                // 각자의 개인 기준액(baseAmount) 이상 정기회비를 내면 완납, 일부만 냈으면 일부(%), 0원이면 미납
+                if (row.baseAmount > 0) {
+                    row.status = row.dues >= row.baseAmount ? "완납" : (row.dues > 0 ? "일부" : "미납");
+                    row.progressPct = Math.min(100, Math.floor((row.dues / row.baseAmount) * 100));
                 } else {
                     row.status = row.dues > 0 ? "납부" : "미납";
+                    row.progressPct = row.dues > 0 ? 100 : 0;
                 }
             });
             const totals = rows.reduce((acc, r) => {
-                acc.dues += r.dues; acc.other += r.other; acc.total += r.total; return acc;
-            }, { dues: 0, other: 0, total: 0 });
+                acc.base += r.baseAmount; acc.dues += r.dues; acc.other += r.other; acc.total += r.total; return acc;
+            }, { base: 0, dues: 0, other: 0, total: 0 });
             return {
                 rows,
                 external: Object.values(externalMap),
                 totals,
                 target,
-                paidCount: rows.filter(r => r.dues > 0).length
+                paidCount: rows.filter(r => r.dues > 0).length,
+                fullPaidCount: rows.filter(r => r.status === "완납").length
             };
         }
         // ★ 회비 내역 시트 접기/펼치기 (기본 접힘 · 자동 동기화에도 사용자가 고른 상태 유지) ★
@@ -3220,7 +3313,7 @@ function downloadAllReceipts() {
             });
             renderDuesSheet();
         }
-        function duesStatusChip(status) {
+        function duesStatusChip(status, pct) {
             const map = {
                 "완납": "bg-emerald-100 text-emerald-800",
                 "납부": "bg-emerald-50 text-emerald-700",
@@ -3228,7 +3321,25 @@ function downloadAllReceipts() {
                 "미납": "bg-slate-100 text-slate-500"
             };
             const cls = map[status] || "bg-slate-100 text-slate-500";
-            return `<span class="inline-block px-1.5 py-0.5 rounded-md text-[11px] font-black ${cls}">${status}</span>`;
+            // 일부 납부는 기준액 대비 진행률을 함께 보여줍니다 (예: 일부 50%)
+            const label = (status === "일부" && pct > 0) ? `일부 ${pct}%` : status;
+            return `<span class="inline-block px-1 py-0.5 rounded-md text-[11px] font-black ${cls}">${label}</span>`;
+        }
+        // 합계 아래 한 줄: 기준액이 다른 직책과 일반 원우 기준을 요약합니다.
+        function duesBaseSummaryText(sheet) {
+            const specials = [];
+            const seen = {};
+            sheet.rows.forEach(r => {
+                if (r.baseAmount === sheet.target) return;
+                const key = r.baseAmount + "|" + (r.roleBadge || r.name);
+                if (seen[key]) return;
+                seen[key] = true;
+                specials.push({ label: `${r.roleBadge || r.name} ${formatDuesBaseShort(r.baseAmount)}`, amount: r.baseAmount });
+            });
+            specials.sort((a, b) => b.amount - a.amount);
+            const parts = specials.map(s => s.label);
+            parts.push(`일반 원우 ${formatDuesBaseShort(sheet.target)}`);
+            return `완납 기준 · ${parts.join(" · ")}`;
         }
         function renderDuesSheet() {
             const body = document.getElementById("duesSheetTbody");
@@ -3264,11 +3375,13 @@ function downloadAllReceipts() {
             } else {
                 body.innerHTML = visible.map(row => `
                     <tr class="border-b border-slate-100">
-                        <td class="px-1 py-2 font-bold text-[12px] text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis leading-tight">${row.name}${row.lastDate ? `<span class="block text-[10px] font-medium text-slate-400 leading-tight">${String(row.lastDate).slice(5)}</span>` : ''}</td>
-                        <td class="px-1 py-2 text-right font-bold text-emerald-800 whitespace-nowrap overflow-hidden text-ellipsis">${row.dues ? row.dues.toLocaleString() : '-'}</td>
+                        <td class="px-1 py-2 font-bold text-[12px] text-slate-900 overflow-hidden leading-tight">
+                            <span class="block truncate">${row.name}</span>${row.roleBadge ? `<span class="inline-block mt-0.5 px-1 py-px rounded text-[9px] font-black leading-tight whitespace-nowrap ${row.roleBadgeClass}">${row.roleBadge}</span>` : ''}${row.lastDate ? `<span class="block text-[10px] font-medium text-slate-400 leading-tight">${String(row.lastDate).slice(5)}</span>` : ''}
+                        </td>
+                        <td class="px-1 py-2 text-right font-bold text-emerald-800 whitespace-nowrap overflow-hidden text-ellipsis leading-tight">${row.dues ? row.dues.toLocaleString() : '-'}<span class="block text-[10px] font-medium text-slate-400 leading-tight">기준 ${formatDuesBaseShort(row.baseAmount)}</span></td>
                         <td class="px-1 py-2 text-right font-bold text-amber-700 whitespace-nowrap overflow-hidden text-ellipsis">${row.other ? row.other.toLocaleString() : '-'}</td>
                         <td class="px-1 py-2 text-right font-black text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis">${row.total ? row.total.toLocaleString() : '-'}</td>
-                        <td class="px-0.5 py-2 text-center whitespace-nowrap">${duesStatusChip(row.status)}</td>
+                        <td class="px-0.5 py-2 text-center whitespace-nowrap">${duesStatusChip(row.status, row.progressPct)}</td>
                     </tr>`).join("");
             }
             if (foot) {
@@ -3278,10 +3391,10 @@ function downloadAllReceipts() {
                         <td class="px-1 py-2 text-right font-black text-emerald-800 whitespace-nowrap">${sheet.totals.dues.toLocaleString()}</td>
                         <td class="px-1 py-2 text-right font-black text-amber-700 whitespace-nowrap">${sheet.totals.other.toLocaleString()}</td>
                         <td class="px-1 py-2 text-right font-black text-slate-900 whitespace-nowrap">${sheet.totals.total.toLocaleString()}</td>
-                        <td class="px-0.5 py-2 text-center text-[10px] text-slate-500 leading-tight">${sheet.target > 0 ? '완납' : '-'}</td>
+                        <td class="px-0.5 py-2 text-center text-[10px] text-slate-500 leading-tight whitespace-nowrap">완납 ${sheet.fullPaidCount}명</td>
                     </tr>
                     <tr class="bg-slate-50">
-                        <td colspan="5" class="px-1.5 pb-2 text-center text-[11px] text-slate-600">${sheet.target > 0 ? `완납 기준 ${sheet.target.toLocaleString()}원` : '완납 기준액 미설정'}</td>
+                        <td colspan="5" class="px-1.5 pb-2 text-center text-[11px] text-slate-600 leading-snug">${duesBaseSummaryText(sheet)}</td>
                     </tr>`;
             }
             if (externalBox) {
@@ -3323,11 +3436,12 @@ function downloadAllReceipts() {
                 alert("원우 명부를 불러온 뒤에 저장할 수 있습니다.");
                 return;
             }
-            const lines = [["성명", "정기회비", "찬조/기타", "합계", "최근 입금일", "상태"]];
+            const lines = [["성명", "직책", "기준회비", "정기회비", "찬조/기타", "합계", "최근 입금일", "상태"]];
             sheet.rows.forEach(r => lines.push([
-                r.name, r.dues, r.other, r.total, r.lastDate, r.status
+                r.name, r.role || "", r.baseAmount, r.dues, r.other, r.total, r.lastDate,
+                r.status === "일부" ? `일부(${r.progressPct}%)` : r.status
             ]));
-            lines.push(["합계", sheet.totals.dues, sheet.totals.other, sheet.totals.total, "", ""]);
+            lines.push(["합계", "", sheet.totals.base, sheet.totals.dues, sheet.totals.other, sheet.totals.total, "", ""]);
             if (sheet.external.length > 0) {
                 lines.push([]);
                 lines.push(["명부 외 입금·찬조"]);
@@ -3406,6 +3520,11 @@ function downloadAllReceipts() {
                     if (data.duesTarget !== undefined && data.duesTarget !== null && !isNaN(Number(data.duesTarget))) {
                         duesTarget = Number(data.duesTarget) || 0;
                         try { localStorage.setItem("dhc_dues_target_2027", String(duesTarget)); } catch (e) {}
+                    }
+                    // 직책별 회비 기준액 오버라이드(수석부회장 등 추후 선임 직책)가 있으면 반영합니다.
+                    if (data.duesRoleOverrides !== undefined) {
+                        duesRoleOverrides = (data.duesRoleOverrides && typeof data.duesRoleOverrides === "object" && !Array.isArray(data.duesRoleOverrides)) ? data.duesRoleOverrides : null;
+                        try { localStorage.setItem("dhc_dues_role_overrides_2027", JSON.stringify(duesRoleOverrides)); } catch (e) {}
                     }
                     if (data.incomeRecords && Array.isArray(data.incomeRecords)) incomeRecords = data.incomeRecords;
                     // 지출 내역은 저장 시 항상 같이 올라가므로, 클라우드에 없으면 '없음'입니다.

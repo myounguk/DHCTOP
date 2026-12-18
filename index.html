@@ -1720,8 +1720,10 @@
             setMonthFilter(key);
             const card = document.getElementById("monthlyViewCard");
             if (card) {
-                // 상단 헤더(sticky)에 가리지 않도록 조금 띄워 스크롤합니다.
-                const top = card.getBoundingClientRect().top + window.scrollY - 76;
+                // 상단 헤더(sticky)에 가리지 않도록 헤더 높이만큼 띄워 스크롤합니다.
+                const header = document.querySelector('header');
+                const offset = (header ? header.getBoundingClientRect().height : 60) + 12;
+                const top = card.getBoundingClientRect().top + window.scrollY - offset;
                 window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
             }
         }

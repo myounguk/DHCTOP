@@ -2099,6 +2099,7 @@
 
         function logoutAdmin() {
             isAdminLoggedIn = false;
+            cloudGeminiApiKey = ""; // 관리자 모드가 끝나면 클라우드 키도 메모리에서 지웁니다.
             sessionStorage.removeItem("dhc_admin");
             updateAdminUI();
             renderIncomeList();
@@ -3666,8 +3667,8 @@ function downloadAllReceipts() {
                 
                 // 데이터가 있을 때만 덮어씌움 (빈 데이터로 인한 0원 리셋 방지)
                 if (data && typeof data === 'object') {
-                    // 클라우드 기본 Gemini 키(관리자 영수증 AI 자동 연동) — 메모리에만 보관합니다.
-                    cloudGeminiApiKey = (typeof data.geminiApiKey === "string") ? data.geminiApiKey.trim() : "";
+                    // 클라우드 기본 Gemini 키(관리자 영수증 AI 자동 연동) — 관리자 로그인 상태일 때만 메모리에 보관합니다.
+                    cloudGeminiApiKey = (isAdminLoggedIn && typeof data.geminiApiKey === "string") ? data.geminiApiKey.trim() : "";
                     if (data.budgetPlans && Array.isArray(data.budgetPlans)) budgetPlans = data.budgetPlans;
                     if (data.carryoverData && typeof data.carryoverData === 'object') carryoverData = data.carryoverData;
                     // 회비 시트 기준액(연회비)도 다른 기기와 맞춥니다.

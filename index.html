@@ -428,6 +428,29 @@
                     </button>
                 </div>
             </div>
+            <!-- 관리자 도구 5: 회비 입금 계좌 설정 -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border-2 border-emerald-500">
+                <div class="flex justify-between items-center mb-3 gap-2">
+                    <h2 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                        <span class="bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full text-[10px] font-black">총무 전용</span>
+                        <span>💳 회비 입금 계좌 설정</span>
+                    </h2>
+                    <span class="text-[10px] text-slate-400 whitespace-nowrap">화면 하단 카드에 표시</span>
+                </div>
+                <div class="space-y-2 text-xs">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="bankAccountBankInput" placeholder="은행명" oninput="markBankAccountFormDirty()" class="border rounded-xl p-2.5 font-bold min-w-0">
+                        <input type="text" id="bankAccountHolderInput" placeholder="예금주" oninput="markBankAccountFormDirty()" class="border rounded-xl p-2.5 font-bold min-w-0">
+                    </div>
+                    <input type="text" id="bankAccountNumberInput" placeholder="계좌번호 (예: 1234-5678-9012-3)" oninput="markBankAccountFormDirty()" inputmode="numeric" class="w-full border rounded-xl p-2.5 font-bold tracking-wide">
+                    <p class="text-[10px] text-slate-400 leading-relaxed">
+                        ※ 저장하면 모든 원우 화면 하단의 <b class="text-emerald-800">💳 원우회 회비 입금 계좌</b> 카드가 즉시 바뀝니다. 원우들은 <b class="text-slate-600">📋 복사</b> 버튼으로 계좌번호를 복사할 수 있습니다.
+                    </p>
+                </div>
+                <button type="button" onclick="saveBankAccount()" id="bankAccountSaveBtn" class="mt-3 w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-xs shadow-sm transition disabled:opacity-60">
+                    💾 계좌 저장
+                </button>
+            </div>
             <!-- 정산 카드 캡처용 영역 -->
             <div id="captureAreaContainer" style="position: absolute; left: -9999px;">
                 <div id="captureCard" class="w-[380px] p-6 bg-white text-slate-800 rounded-3xl border border-slate-200">
@@ -452,6 +475,23 @@
                     <div class="text-[10px] text-center text-slate-400">DHC 최고위과정 3기 원우회</div>
                 </div>
             </div>
+        </section>
+        <!-- ================= ★ 원우회 회비 입금 계좌 카드 (푸터 바로 위) ★ ================= -->
+        <!-- 계좌 정보는 공개 코드에 두지 않고 Firebase(dhc_data/bankAccount)에서 불러와 표시합니다. -->
+        <section id="bankAccountCard" class="hidden bg-white rounded-3xl p-5 shadow-sm border border-emerald-200 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-black text-slate-900 flex items-center gap-1.5 tracking-tight">
+                    <span>💳</span><span>원우회 회비 입금 계좌</span>
+                </h3>
+                <span class="text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full whitespace-nowrap">회비 납부용</span>
+            </div>
+            <div class="rounded-2xl bg-emerald-50/70 border border-emerald-100 px-4 py-3">
+                <div id="bankAccountMeta" class="text-[12px] font-bold text-slate-600 break-keep"></div>
+                <div id="bankAccountNumber" class="mt-1 text-[22px] leading-tight font-black tracking-tight text-emerald-950 break-all select-all"></div>
+            </div>
+            <button type="button" onclick="copyBankAccountNumber()" id="bankAccountCopyBtn" class="w-full inline-flex items-center justify-center gap-1.5 bg-emerald-800 hover:bg-emerald-900 active:scale-[0.99] text-white font-bold py-3 rounded-xl text-[13px] shadow-xs transition">
+                📋 복사
+            </button>
         </section>
     </main>
     <!-- 3. 최하단 푸터 -->
@@ -816,6 +856,10 @@
         let currentDuesFilter = "all";
         // 클라우드 저장 중에 5초 주기 동기화가 끼어들어 지출 내역을 되돌리는 일을 막습니다.
         let isSavingToCloud = false;
+        // ★ 원우회 회비 입금 계좌 (Firebase dhc_data/bankAccount 에서 불러옵니다) ★
+        //   공개 저장소 코드에 계좌 정보를 기본값으로 두지 않습니다.
+        let bankAccount = { bank: "", holder: "", number: "" };
+        let bankAccountFormDirty = false; // 관리자가 입력칸을 편집했는지(자동 동기화로 덮어쓰지 않기 위함)
 
         // ================= ★ 원우 본인 확인 (성명 + 연락처) ★ =================
         // 명부는 Firebase(dhc_data/members)에서만 오므로, 게이트에는 원우 개인정보를 두지 않습니다.
@@ -1322,6 +1366,138 @@
             el._hideTimer = setTimeout(() => { el.style.opacity = "0"; }, 2400);
         }
 
+        // ================= ★ 원우회 회비 입금 계좌 (표시 카드 + 관리자 수정) ★ =================
+        function normalizeBankAccount(v) {
+            if (!v || typeof v !== "object") return null;
+            const bank = String(v.bank || "").trim();
+            const holder = String(v.holder || "").trim();
+            const number = String(v.number || "").trim();
+            if (!bank && !holder && !number) return null;
+            return { bank, holder, number };
+        }
+        function syncBankAccountAdminInputs(force) {
+            const ids = ["bankAccountBankInput", "bankAccountHolderInput", "bankAccountNumberInput"];
+            const els = ids.map(id => document.getElementById(id));
+            if (els.some(el => !el)) return;
+            // 편집 중이거나 고친 내용이 있으면 5초 동기화가 입력칸을 덮어쓰지 않습니다.
+            if (!force) {
+                if (bankAccountFormDirty) return;
+                const active = document.activeElement;
+                if (active && ids.indexOf(active.id) >= 0) return;
+            }
+            const acc = normalizeBankAccount(bankAccount) || { bank: "", holder: "", number: "" };
+            els[0].value = acc.bank || "";
+            els[1].value = acc.holder || "";
+            els[2].value = acc.number || "";
+        }
+        function markBankAccountFormDirty() {
+            bankAccountFormDirty = true;
+        }
+        function renderBankAccountCard() {
+            const card = document.getElementById("bankAccountCard");
+            if (!card) return;
+            const acc = normalizeBankAccount(bankAccount);
+            const metaEl = document.getElementById("bankAccountMeta");
+            const numberEl = document.getElementById("bankAccountNumber");
+            const copyBtn = document.getElementById("bankAccountCopyBtn");
+            if (!acc || !acc.number) {
+                // 계좌 정보가 없으면(또는 계좌번호가 비어 있으면) 빈 카드를 숨깁니다.
+                card.classList.add("hidden");
+                syncBankAccountAdminInputs();
+                return;
+            }
+            const metaParts = [];
+            if (acc.bank) metaParts.push(acc.bank);
+            if (acc.holder) metaParts.push(`예금주 ${acc.holder}`);
+            metaEl.innerText = metaParts.join(" · ");
+            metaEl.classList.toggle("hidden", metaParts.length === 0);
+            numberEl.innerText = acc.number;
+            if (copyBtn) copyBtn.classList.remove("hidden");
+            card.classList.remove("hidden");
+            syncBankAccountAdminInputs();
+        }
+        function copyBankAccountNumber() {
+            const acc = normalizeBankAccount(bankAccount);
+            const number = acc ? acc.number : "";
+            if (!number) {
+                showToast("복사할 계좌번호가 없습니다");
+                return;
+            }
+            const markCopied = () => {
+                showToast("복사됨!");
+                const btn = document.getElementById("bankAccountCopyBtn");
+                if (!btn) return;
+                if (!btn.dataset.originalLabel) btn.dataset.originalLabel = btn.innerHTML;
+                btn.innerHTML = "✅ 복사됨!";
+                clearTimeout(btn._restoreTimer);
+                btn._restoreTimer = setTimeout(() => { btn.innerHTML = btn.dataset.originalLabel; }, 2000);
+            };
+            const fallbackCopy = () => {
+                try {
+                    const ta = document.createElement("textarea");
+                    ta.value = number;
+                    ta.setAttribute("readonly", "");
+                    ta.style.position = "fixed";
+                    ta.style.top = "-1000px";
+                    ta.style.opacity = "0";
+                    document.body.appendChild(ta);
+                    ta.select();
+                    ta.setSelectionRange(0, number.length);
+                    const ok = document.execCommand("copy");
+                    document.body.removeChild(ta);
+                    if (ok) markCopied();
+                    else showToast("복사에 실패했습니다. 계좌번호를 길게 눌러 복사해 주세요.");
+                } catch (e) {
+                    showToast("복사에 실패했습니다. 계좌번호를 길게 눌러 복사해 주세요.");
+                }
+            };
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(number).then(markCopied).catch(fallbackCopy);
+            } else {
+                fallbackCopy();
+            }
+        }
+        async function saveBankAccount() {
+            if (!isAdminLoggedIn) return;
+            if (!firebaseUrl) {
+                alert("⚠️ Firebase DB URL이 설정되어 있지 않습니다.");
+                return;
+            }
+            const bank = document.getElementById("bankAccountBankInput").value.trim();
+            const holder = document.getElementById("bankAccountHolderInput").value.trim();
+            const number = document.getElementById("bankAccountNumberInput").value.trim();
+            if (!bank || !holder || !number) {
+                alert("은행명, 예금주, 계좌번호를 모두 입력해 주세요.");
+                return;
+            }
+            const btn = document.getElementById("bankAccountSaveBtn");
+            if (btn) { btn.disabled = true; btn.textContent = "저장 중..."; }
+            // 저장 중 5초 동기화가 옛 계좌 정보로 되돌리지 않도록 잠급니다.
+            isSavingToCloud = true;
+            try {
+                const endpoint = withAuthParam(firebaseUrl.replace(/\/$/, "") + "/dhc_data/bankAccount.json", await getIdToken());
+                // bankAccount 노드만 PATCH(부분 업데이트) — 다른 dhc_data 노드는 건드리지 않습니다.
+                const res = await fetch(endpoint, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ bank, holder, number })
+                });
+                if (!res.ok) {
+                    alert(`⚠️ 계좌 저장 실패 (오류 코드: ${res.status})`);
+                    return;
+                }
+                bankAccount = { bank, holder, number };
+                bankAccountFormDirty = false;
+                renderBankAccountCard();
+                showToast("회비 입금 계좌가 저장되었습니다");
+            } catch (err) {
+                alert("⚠️ 클라우드 통신 에러:\n" + err.message);
+            } finally {
+                isSavingToCloud = false;
+                if (btn) { btn.disabled = false; btn.textContent = "💾 계좌 저장"; }
+            }
+        }
+
         function openMemberModal(name) {
             const member = MEMBERS_MASTER_DATA.find(m => m.name === name);
             if (!member) return;
@@ -1810,11 +1986,15 @@
                 adminNoticeBar.classList.remove("hidden");
                 adminOnlySection.classList.remove("hidden");
                 adminSavePlanBtn.classList.remove("hidden");
+                // 관리자로 전환하면 계좌 설정칸을 현재 계좌 정보로 채웁니다.
+                bankAccountFormDirty = false;
+                syncBankAccountAdminInputs(true);
                 generateDefaultKakao();
             } else {
                 adminNoticeBar.classList.add("hidden");
                 adminOnlySection.classList.add("hidden");
                 adminSavePlanBtn.classList.add("hidden");
+                bankAccountFormDirty = false;
             }
             const duesTargetAdminWrap = document.getElementById("duesTargetAdminWrap");
             if (duesTargetAdminWrap) duesTargetAdminWrap.classList.toggle("hidden", !isAdminLoggedIn);
@@ -3231,6 +3411,10 @@ function downloadAllReceipts() {
                     // 지출 내역은 저장 시 항상 같이 올라가므로, 클라우드에 없으면 '없음'입니다.
                     // (빈 배열은 RTDB에서 키가 사라지므로 이렇게 처리하지 않으면 기기에 옛 목록이 남습니다.)
                     expenseRecords = Array.isArray(data.expenseRecords) ? data.expenseRecords : [];
+                    // 회비 입금 계좌(관리자가 수정)도 클라우드에서 불러와 하단 카드에 반영합니다.
+                    // (관리자가 입력칸을 편집 중이면 그 입력칸은 덮어쓰지 않습니다)
+                    bankAccount = normalizeBankAccount(data.bankAccount) || { bank: "", holder: "", number: "" };
+                    renderBankAccountCard();
                     // 받아온 26년 12월 지출 합계로 이월금(12월 집행·통장 실 이월금)을 다시 계산합니다.
                     syncDec2026Carryover();
                     if (Array.isArray(data.members) && data.members.length) {

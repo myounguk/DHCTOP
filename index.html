@@ -209,7 +209,7 @@
                     ※ 2026년 12월(이·취임식·연말) 집행 내역은 전년도 이월금 계산에 이미 반영된 금액이라 연간 누적 지출 합계에서는 빠집니다.
                 </p>
             </div>
-            <!-- ★ 회비 내역 시트 (원우 45명 자동 집계 + CSV 저장) ★ -->
+            <!-- ★ 회비 내역 시트 (원우 납부 대상 자동 집계 + CSV 저장) ★ -->
             <div class="bg-white rounded-3xl p-3 sm:p-4 shadow-sm border border-slate-200/80 space-y-3">
                 <div onclick="toggleDuesSheet()" role="button" tabindex="0" aria-label="회비 내역 시트 접기·펼치기"
                      onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDuesSheet();}"
@@ -218,7 +218,7 @@
                         <h3 class="text-lg font-black text-slate-900 flex items-center gap-1.5 tracking-tight">
                             <i class="fa-solid fa-table-list text-emerald-600"></i> 회비 내역 시트
                         </h3>
-                        <p class="text-[13px] text-slate-600 mt-1 leading-snug">원우 명부 전체 기준 자동 집계 · 입금자명 자동 매칭</p>
+                        <p class="text-[13px] text-slate-600 mt-1 leading-snug">원우 납부 대상 기준 자동 집계 · 입금자명 자동 매칭</p>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0 mt-0.5">
                         <span id="duesPaidBadge" class="text-xs bg-emerald-50 text-emerald-800 font-bold px-2.5 py-1 rounded-full whitespace-nowrap">납부 0/0</span>
@@ -2919,9 +2919,10 @@ function downloadAllReceipts() {
             if (firebaseUrl) saveDataToCloud();
         }
         // 입금자명으로 원우를 찾습니다: 정확히 일치 → 이름이 포함된 경우(가장 긴 이름)
-        function memberMatchIndex(sender) {
+        // 회비 대상 목록(members)을 넘기면 그 목록 안에서만 찾습니다(제외된 원우가 명부 외 입금으로 잡히도록).
+        function memberMatchIndex(sender, memberList) {
             const norm = normalizeName(sender);
-            const members = Array.isArray(MEMBERS_MASTER_DATA) ? MEMBERS_MASTER_DATA : [];
+            const members = Array.isArray(memberList) ? memberList : (Array.isArray(MEMBERS_MASTER_DATA) ? MEMBERS_MASTER_DATA : []);
             if (!norm || members.length === 0) return -1;
             let exact = -1;
             members.forEach((m, i) => { if (normalizeName(m.name) === norm) exact = i; });
@@ -2937,8 +2938,11 @@ function downloadAllReceipts() {
         }
         function buildDuesSheet() {
             const members = Array.isArray(MEMBERS_MASTER_DATA) ? MEMBERS_MASTER_DATA : [];
+            // 회비 납부 대상은 원우만: 김영숙 원장님(고유번호 0 또는 성명 '김영숙')은 제외합니다.
+            // (원우 주소록 MEMBERS_MASTER_DATA 자체는 그대로 유지)
+            const duesMembers = members.filter(m => !(toMemberNo(m.no) === 0 || String(m.name || "").trim() === "김영숙"));
             const target = duesTargetAmount();
-            const rows = members.map(m => ({
+            const rows = duesMembers.map(m => ({
                 no: toMemberNo(m.no),
                 name: m.name || "",
                 position: m.position || "",
@@ -2951,7 +2955,7 @@ function downloadAllReceipts() {
                 const category = String(r.category || "");
                 if (category === "전년도이월금") return; // 이월금은 회비 납부가 아닙니다.
                 const amount = Number(r.amount || 0);
-                const idx = memberMatchIndex(r.sender);
+                const idx = memberMatchIndex(r.sender, duesMembers);
                 const isDues = category === "정기회비";
                 const date = String(r.date || "");
                 if (idx >= 0) {

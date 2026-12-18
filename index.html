@@ -306,11 +306,11 @@
                 <div class="-mx-2.5">
                     <table class="w-full table-fixed text-[14px] border-collapse">
                         <colgroup>
-                            <col class="w-[17%]">
+                            <col class="w-[18%]">
                             <col class="w-[22%]">
-                            <col class="w-[20%]">
                             <col class="w-[21%]">
-                            <col class="w-[20%]">
+                            <col class="w-[21%]">
+                            <col class="w-[18%]">
                         </colgroup>
                         <thead>
                             <tr class="bg-slate-100 text-slate-700">
@@ -3309,7 +3309,7 @@ function downloadAllReceipts() {
             const cls = map[status] || "bg-slate-100 text-slate-500";
             // 일부 납부는 기준액 대비 진행률을 함께 보여줍니다 (예: 일부 50%)
             const label = (status === "일부" && pct > 0) ? `일부 ${pct}%` : status;
-            return `<span class="inline-block px-1 py-0.5 rounded-md text-[12px] font-black leading-tight ${cls}">${label}</span>`;
+            return `<span class="inline-block px-0.5 py-0.5 rounded-md text-[12px] font-black leading-tight ${cls}">${label}</span>`;
         }
         // 합계 아래 한 줄: 기준액이 다른 직책과 일반 원우 기준을 요약합니다.
         function duesBaseSummaryText(sheet) {
@@ -3361,22 +3361,22 @@ function downloadAllReceipts() {
             } else {
                 body.innerHTML = visible.map(row => `
                     <tr class="border-b border-slate-100">
-                        <td class="px-1 py-2 font-bold text-[14px] text-slate-900 overflow-hidden leading-tight">
-                            <span class="block truncate">${row.name}</span>${row.roleBadge ? `<span class="inline-block mt-0.5 px-1 py-px rounded text-[11px] font-black leading-tight whitespace-nowrap ${row.roleBadgeClass}">${row.roleBadge}</span>` : ''}${row.lastDate ? `<span class="block text-[11px] font-medium text-slate-400 leading-tight whitespace-nowrap">${String(row.lastDate).slice(5)}</span>` : ''}
+                        <td class="px-0.5 py-2 font-bold text-[14px] text-slate-900 overflow-hidden leading-tight">
+                            <span class="block truncate">${row.name}</span>${row.roleBadge ? `<span class="inline-block mt-0.5 px-0.5 py-px rounded text-[11px] font-black leading-tight whitespace-nowrap ${row.roleBadgeClass}">${row.roleBadge}</span>` : ''}${row.lastDate ? `<span class="block text-[11px] font-medium text-slate-400 leading-tight whitespace-nowrap">${String(row.lastDate).slice(5)}</span>` : ''}
                         </td>
-                        <td class="px-1 py-2 text-right font-bold text-emerald-800 whitespace-nowrap overflow-hidden text-ellipsis text-[14px] leading-tight">${row.dues ? row.dues.toLocaleString() : '-'}<span class="block text-[12px] font-medium text-slate-500 leading-tight">기준 ${formatDuesBaseShort(row.baseAmount)}</span></td>
-                        <td class="px-1 py-2 text-right font-bold text-amber-700 whitespace-nowrap overflow-hidden text-ellipsis text-[14px] leading-tight">${row.other ? row.other.toLocaleString() : '-'}</td>
-                        <td class="px-1 py-2 text-right font-black text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis text-[14px] leading-tight">${row.total ? row.total.toLocaleString() : '-'}</td>
+                        <td class="px-0.5 py-2 text-right font-bold text-emerald-800 whitespace-nowrap overflow-hidden text-ellipsis text-[14px] tracking-tight leading-tight">${row.dues ? row.dues.toLocaleString() : '-'}<span class="block text-[12px] font-medium text-slate-500 tracking-normal leading-tight">기준 ${formatDuesBaseShort(row.baseAmount)}</span></td>
+                        <td class="px-0.5 py-2 text-right font-bold text-amber-700 whitespace-nowrap overflow-hidden text-ellipsis text-[14px] tracking-tight leading-tight">${row.other ? row.other.toLocaleString() : '-'}</td>
+                        <td class="px-0.5 py-2 text-right font-black text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis text-[14px] tracking-tight leading-tight">${row.total ? row.total.toLocaleString() : '-'}</td>
                         <td class="px-0.5 py-2 text-center whitespace-nowrap">${duesStatusChip(row.status, row.progressPct)}</td>
                     </tr>`).join("");
             }
             if (foot) {
                 foot.innerHTML = sheet.rows.length === 0 ? "" : `
                     <tr class="bg-slate-50 border-t-2 border-slate-200">
-                        <td class="px-1 py-2 font-black text-slate-800 text-[14px] leading-tight">합계<span class="block text-[12px] font-bold text-slate-500">${sheet.rows.length}명</span></td>
-                        <td class="px-1 py-2 text-right font-black text-emerald-800 whitespace-nowrap text-[14px]">${sheet.totals.dues.toLocaleString()}</td>
-                        <td class="px-1 py-2 text-right font-black text-amber-700 whitespace-nowrap text-[14px]">${sheet.totals.other.toLocaleString()}</td>
-                        <td class="px-1 py-2 text-right font-black text-slate-900 whitespace-nowrap text-[14px]">${sheet.totals.total.toLocaleString()}</td>
+                        <td class="px-0.5 py-2 font-black text-slate-800 text-[14px] leading-tight">합계<span class="block text-[12px] font-bold text-slate-500">${sheet.rows.length}명</span></td>
+                        <td class="px-0.5 py-2 text-right font-black text-emerald-800 whitespace-nowrap text-[14px] tracking-tight">${sheet.totals.dues.toLocaleString()}</td>
+                        <td class="px-0.5 py-2 text-right font-black text-amber-700 whitespace-nowrap text-[14px] tracking-tight">${sheet.totals.other.toLocaleString()}</td>
+                        <td class="px-0.5 py-2 text-right font-black text-slate-900 whitespace-nowrap text-[14px] tracking-tight">${sheet.totals.total.toLocaleString()}</td>
                         <td class="px-0.5 py-2 text-center text-[11px] text-slate-600 leading-tight whitespace-nowrap">완납 ${sheet.fullPaidCount}명</td>
                     </tr>
                     <tr class="bg-slate-50">

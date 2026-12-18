@@ -248,19 +248,17 @@
                     <span id="monthlyCountBadge" class="text-xs bg-sky-50 text-sky-800 font-bold px-2.5 py-1 rounded-full whitespace-nowrap mt-0.5">전체</span>
                 </div>
                 <div id="monthFilterChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1">
                     <span class="text-[13px] text-slate-600 font-bold shrink-0">구분</span>
-                    <button onclick="setKindFilter('all')" id="kindChip-all" class="filter-chip-active px-3 py-1.5 rounded-xl text-[13px] font-bold border border-slate-300 whitespace-nowrap">전체</button>
-                    <button onclick="setKindFilter('in')" id="kindChip-in" class="px-3 py-1.5 rounded-xl text-[13px] font-bold border border-slate-300 bg-white text-slate-600 whitespace-nowrap">입금만</button>
-                    <button onclick="setKindFilter('out')" id="kindChip-out" class="px-3 py-1.5 rounded-xl text-[13px] font-bold border border-slate-300 bg-white text-slate-600 whitespace-nowrap">지출만</button>
+                    <button onclick="setKindFilter('all')" id="kindChip-all" class="filter-chip-active px-2.5 py-1.5 rounded-xl text-[13px] font-bold border border-slate-300 whitespace-nowrap shrink-0">전체</button>
+                    <button onclick="setKindFilter('in')" id="kindChip-in" class="px-2.5 py-1.5 rounded-xl text-[13px] font-bold border border-slate-300 bg-white text-slate-600 whitespace-nowrap shrink-0">입금만</button>
+                    <button onclick="setKindFilter('out')" id="kindChip-out" class="px-2.5 py-1.5 rounded-xl text-[13px] font-bold border border-slate-300 bg-white text-slate-600 whitespace-nowrap shrink-0">지출만</button>
+                    <!-- 제출용 영수증 PDF/출력: 구분 필터 줄 오른쪽 끝에 컴팩트하게 배치 -->
+                    <span id="monthlyReceiptExportWrap" class="hidden ml-auto shrink-0">
+                        <button type="button" id="monthlyReceiptExportBtn" onclick="openMonthlyReceiptReport()" class="inline-flex items-center justify-center gap-1 bg-amber-700 hover:bg-amber-800 active:scale-[0.98] text-white font-bold px-2.5 py-1.5 rounded-xl text-[13px] border border-amber-700 whitespace-nowrap shadow-xs transition">🖨️ 영수증</button>
+                    </span>
                 </div>
                 <div id="monthlySummary" class="grid grid-cols-3 gap-1.5"></div>
-                <div id="monthlyReceiptExportWrap" class="hidden">
-                    <button onclick="openMonthlyReceiptReport()" class="w-full inline-flex items-center justify-center gap-1.5 bg-amber-700 hover:bg-amber-800 active:scale-[0.99] text-white font-bold py-2.5 rounded-xl text-[13px] shadow-xs transition">
-                        🖨️ 영수증 제출용 PDF/출력
-                    </button>
-                    <p id="monthlyReceiptExportHint" class="text-[12px] text-slate-500 mt-1 text-center leading-snug"></p>
-                </div>
                 <button type="button" id="monthlyListToggleBtn" aria-expanded="false" aria-controls="monthlyListContainer"
                         onclick="toggleMonthlyList()"
                         class="w-full inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-700 font-bold py-2.5 rounded-xl text-[13px] border border-slate-200 transition">
@@ -335,7 +333,7 @@
                 <div id="duesExternalBox" class="hidden"></div>
                 <p class="text-[12px] text-slate-500 leading-relaxed border-t border-slate-100 pt-2.5">
                     ※ 성명 아래 배지는 직책, 작은 날짜는 최근 입금일입니다.<br>
-                    ※ 정기회비 아래 <b class="text-slate-600">기준 ○만</b>은 그 원우가 내야 할 2027년 연회비 기준액입니다(전 원우 공통 40만 + 임원 분담금: 동기회장 200만 · 골프회장 50만).<br>
+                    ※ 정기회비 아래 <b class="text-slate-700">○만</b>은 그 원우가 내야 할 2027년 연회비 기준액입니다(전 원우 공통 40만 + 임원 분담금: 동기회장 200만 · 골프회장 50만).<br>
                     ※ 입금자명에 원우 성명이 들어 있으면 자동으로 그 원우에게 합산합니다. 명부에 없는 이름은 위 ‘명부 외 입금·찬조’에 따로 모았습니다.
                 </p>
                 </div>
@@ -3017,8 +3015,8 @@ function downloadAllReceipts() {
                 const btn = document.getElementById(`kindChip-${key}`);
                 if (!btn) return;
                 btn.className = (key === currentKindFilter)
-                    ? "filter-chip-active px-3 py-1.5 rounded-xl text-[13px] font-bold border border-slate-300 whitespace-nowrap"
-                    : "px-3 py-1.5 rounded-xl text-[13px] font-bold border border-slate-300 bg-white text-slate-600 whitespace-nowrap";
+                    ? "filter-chip-active px-2.5 py-1.5 rounded-xl text-[13px] font-bold border border-slate-300 whitespace-nowrap shrink-0"
+                    : "px-2.5 py-1.5 rounded-xl text-[13px] font-bold border border-slate-300 bg-white text-slate-600 whitespace-nowrap shrink-0";
             });
         }
         function renderMonthlyView() {
@@ -3055,15 +3053,16 @@ function downloadAllReceipts() {
             const diff = incomeSum - expenseSum;
             const goodsCount = incomes.filter(r => Number(r.amount || 0) === 0).length;
 
-            // 제출용 영수증 PDF/출력 버튼: 고른 기간에 지출 내역이 있을 때만 보입니다.
+            // 제출용 영수증 PDF/출력 버튼(구분 필터 줄 오른쪽): 고른 기간에 지출 내역이 있을 때만 보입니다.
+            // 건수 안내는 버튼의 툴팁(title)으로만 남깁니다.
             const exportWrap = document.getElementById("monthlyReceiptExportWrap");
-            const exportHint = document.getElementById("monthlyReceiptExportHint");
+            const exportBtn = document.getElementById("monthlyReceiptExportBtn");
             if (exportWrap) {
                 if (expenses.length > 0) {
                     exportWrap.classList.remove("hidden");
                     const receiptCount = expenses.filter(hasReceiptOf).length;
                     const periodLabel = currentMonthFilter === "all" ? "전체 기간" : currentMonthFilter;
-                    if (exportHint) exportHint.innerText = receiptCount > 0
+                    if (exportBtn) exportBtn.title = receiptCount > 0
                         ? `${periodLabel} 첨부 영수증 ${receiptCount}건 · A4 증빙 서류로 인쇄하거나 PDF로 저장`
                         : "이 기간에는 아직 첨부된 영수증이 없습니다.";
                 } else {
@@ -3397,7 +3396,7 @@ function downloadAllReceipts() {
                         <td class="px-0.5 py-2 font-bold text-[15px] text-slate-900 overflow-hidden leading-tight">
                             <span class="block truncate">${row.name}</span>${row.roleBadge ? `<span class="inline-block mt-0.5 px-0.5 py-px rounded text-[11px] font-black leading-tight whitespace-nowrap ${row.roleBadgeClass}">${row.roleBadge}</span>` : ''}${row.lastDate ? `<span class="block text-[12px] font-semibold text-slate-600 leading-tight whitespace-nowrap">${String(row.lastDate).slice(5)}</span>` : ''}
                         </td>
-                        <td class="px-0.5 py-2 text-right font-bold text-emerald-800 whitespace-nowrap overflow-hidden text-ellipsis text-[15px] tracking-tight leading-tight">${row.dues ? row.dues.toLocaleString() : '-'}<span class="block text-[13px] font-medium text-slate-600 tracking-normal leading-tight">기준 ${formatDuesBaseShort(row.baseAmount)}</span></td>
+                        <td class="px-0.5 py-2 text-right font-bold text-emerald-800 whitespace-nowrap overflow-hidden text-ellipsis text-[15px] tracking-tight leading-tight">${row.dues ? row.dues.toLocaleString() : '-'}<span class="block text-[14px] font-bold text-slate-700 tracking-normal leading-tight">${formatDuesBaseShort(row.baseAmount)}</span></td>
                         <td class="px-0.5 py-2 text-right font-bold text-amber-700 whitespace-nowrap overflow-hidden text-ellipsis text-[15px] tracking-tight leading-tight">${row.other ? row.other.toLocaleString() : '-'}</td>
                         <td class="px-0.5 py-2 text-right font-bold text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis text-[15px] tracking-tight leading-tight">${row.total ? row.total.toLocaleString() : '-'}</td>
                         <td class="px-0.5 py-2 text-center whitespace-nowrap">${duesStatusChip(row.status, row.progressPct)}</td>

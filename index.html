@@ -122,6 +122,9 @@
         <!-- ================= [TAB 1] 2027 연간 사업계획 ================= -->
         <section id="tabContentPlan" class="space-y-3">
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+                <button onclick="setQuarterFilter('thisMonth')" id="qChip-thisMonth" class="filter-chip-active px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border border-slate-300 shadow-2xs transition">
+                    📅 이번 달
+                </button>
                 <button onclick="setQuarterFilter('Q0')" id="qChip-Q0" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border border-sky-300 bg-sky-50 text-sky-900 shadow-2xs transition">
                     📌 26년 12월
                 </button>
@@ -760,7 +763,7 @@
         let expenseRecords = JSON.parse(localStorage.getItem("dhc_expense_records_2027")) || [];
         if (!Array.isArray(expenseRecords)) expenseRecords = [];
         
-        let currentQuarter = "all";
+        let currentQuarter = "thisMonth";
         let isAdminLoggedIn = sessionStorage.getItem("dhc_admin") === "true";
         let currentModalEditId = null;
         let currentSelectedMember = null;
@@ -1314,9 +1317,38 @@
         }
 
         // ================= 사업 계획 =================
+        // 한국 시간(Asia/Seoul) 기준 연·월을 구합니다. (해외/기기 시간대와 무관하게 이번 달 매칭)
+        function getKstYearMonth(now) {
+            const d = (now instanceof Date && !isNaN(now.getTime())) ? now : new Date();
+            try {
+                const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit' }).formatToParts(d);
+                const y = Number((parts.find(p => p.type === 'year') || {}).value);
+                const m = Number((parts.find(p => p.type === 'month') || {}).value);
+                if (y > 0 && m > 0) return { year: y, month: m };
+            } catch (e) { /* Intl 미지원 시 로컬 시간으로 대체 */ }
+            return { year: d.getFullYear(), month: d.getMonth() + 1 };
+        }
+
+        // 현재 달에 해당하는 사업계획 항목만 골라냅니다.
+        // item.year 가 없으면 id 0(26년 12월)은 2026년, 나머지는 2027년으로 간주합니다.
+        function getThisMonthPlans(now) {
+            const { year, month } = getKstYearMonth(now);
+            return (budgetPlans || []).filter(item => {
+                const itemYear = Number(item.year || (item.id === 0 ? 2026 : 2027));
+                return itemYear === year && parseInt(item.month, 10) === month;
+            });
+        }
+
+        function updateThisMonthChipLabel(now) {
+            const btn = document.getElementById("qChip-thisMonth");
+            if (!btn) return;
+            const { month } = getKstYearMonth(now);
+            btn.innerText = `📅 이번 달 (${month}월)`;
+        }
+
         function setQuarterFilter(q) {
             currentQuarter = q;
-            ['Q0', 'all', 'Q1', 'Q2', 'Q3', 'Q4'].forEach(key => {
+            ['thisMonth', 'Q0', 'all', 'Q1', 'Q2', 'Q3', 'Q4'].forEach(key => {
                 const btn = document.getElementById(`qChip-${key}`);
                 if (!btn) return;
                 if (key === q) {
@@ -1325,6 +1357,8 @@
                         : "filter-chip-active px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border border-slate-300 shadow-2xs transition";
                 } else if (key === 'Q0') {
                     btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border border-sky-300 bg-sky-50 text-sky-900 shadow-2xs transition";
+                } else if (key === 'thisMonth') {
+                    btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border border-emerald-300 bg-emerald-50 text-emerald-900 shadow-2xs transition";
                 } else {
                     btn.className = "px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border border-slate-300 bg-white text-slate-600 shadow-2xs transition";
                 }
@@ -1336,10 +1370,26 @@
             const container = document.getElementById("planCardContainer");
             populateIncomePlanOptions();
             container.innerHTML = "";
-            // 상단 '전체' 칩의 개수 표기를 실제 항목 수에 맞춥니다.
+            // 상단 '전체' 칩의 개수 표기와 '이번 달' 칩의 월 표기를 실제 값에 맞춥니다.
             const allChip = document.getElementById("qChip-all");
             if (allChip) allChip.innerText = `전체 (${budgetPlans.length}개)`;
-            const filtered = currentQuarter === 'all' ? budgetPlans : budgetPlans.filter(item => item.quarter === currentQuarter);
+            updateThisMonthChipLabel();
+            let filtered;
+            if (currentQuarter === 'all') {
+                filtered = budgetPlans;
+            } else if (currentQuarter === 'thisMonth') {
+                filtered = getThisMonthPlans();
+            } else {
+                filtered = budgetPlans.filter(item => item.quarter === currentQuarter);
+            }
+            // 이번 달에 등록된 행사가 없으면 '전체'로 폴백하지 않고 안내 문구를 보여 줍니다.
+            if (currentQuarter === 'thisMonth' && filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-6 text-center text-[13px] text-slate-600 leading-relaxed">
+                        이번 달 등록된 행사가 없습니다. '전체'에서 연간 일정을 확인하세요.
+                    </div>`;
+                return;
+            }
             filtered.forEach(item => {
                 const isLegacyDec = item.id === 0; // 2026년 12월(이·취임식·연말 집행) 전용 카드
                 const isDec = item.month === "12월" && !isLegacyDec;

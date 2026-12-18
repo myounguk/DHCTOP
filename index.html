@@ -439,7 +439,7 @@
                     </div>
                     <div class="space-y-2 text-[13px]">
                         <div class="p-3 bg-slate-50 rounded-xl flex justify-between items-center gap-2">
-                            <span id="carryoverLabel1" class="text-slate-700 font-bold">2026년 12월 1일 총잔액</span>
+                            <span id="carryoverLabel1" class="text-slate-700 font-bold">2026년 8대 이월 총잔액</span>
                             <span id="viewCarryVal1" class="font-black text-slate-900 text-[17px] whitespace-nowrap">0원</span>
                         </div>
                         <div class="p-3 bg-rose-50/50 rounded-xl flex justify-between items-center gap-2">
@@ -447,7 +447,7 @@
                             <span id="viewCarryVal2" class="font-black text-rose-600 text-[17px] whitespace-nowrap">0원</span>
                         </div>
                         <div class="p-3 bg-emerald-50 rounded-xl flex justify-between items-center gap-2">
-                            <span id="carryoverLabel3" class="text-emerald-800 font-bold">2026년 통장 현 잔고</span>
+                            <span id="carryoverLabel3" class="text-emerald-800 font-bold">2026년 9대 이월 총잔액</span>
                             <span id="viewCarryVal3" class="font-black text-emerald-800 text-[17px] whitespace-nowrap">0원</span>
                         </div>
                     </div>
@@ -657,7 +657,7 @@
                 <button onclick="closeCarryoverModal()" class="text-slate-400 text-xl">&times;</button>
             </div>
             <div>
-                <label id="carryoverModalLabel1" class="text-slate-500 block mb-1">2026년 12월 1일 총잔액</label>
+                <label id="carryoverModalLabel1" class="text-slate-500 block mb-1">2026년 8대 이월 총잔액</label>
                 <input type="text" inputmode="numeric" id="modalCarry1" class="w-full border rounded-xl p-2.5 font-bold" 
                        placeholder="예: 5,000,000" oninput="handleCarryoverInput(this)">
             </div>
@@ -667,7 +667,7 @@
                        placeholder="예: 1,500,000" oninput="handleCarryoverInput(this)">
             </div>
             <div>
-                <label id="carryoverModalLabel3" class="text-slate-500 block mb-1">2026년 통장 현 잔고 (자동 계산)</label>
+                <label id="carryoverModalLabel3" class="text-slate-500 block mb-1">2026년 9대 이월 총잔액 (자동 계산)</label>
                 <input type="text" id="modalCarry3" class="w-full border rounded-xl p-2.5 font-bold text-emerald-800 bg-slate-50" readonly>
             </div>
             <p class="text-[11px] text-slate-400 leading-relaxed">관리자 참고·정산용입니다. 이취임식 지출 등록/삭제 시 자동 반영됩니다.</p>
@@ -1825,13 +1825,13 @@
                 if (el) el.innerText = text;
             };
             setText("carryoverCardTitle", `${curYear}년 9대 수입지출현황`);
-            setText("carryoverLabel1", `${curYear}년 12월 1일 총잔액`);
+            setText("carryoverLabel1", `${curYear}년 8대 이월 총잔액`);
             setText("carryoverLabel2", `${curYear}년 이취임식`);
-            setText("carryoverLabel3", `${curYear}년 통장 현 잔고`);
+            setText("carryoverLabel3", `${curYear}년 9대 이월 총잔액`);
             setText("carryoverModalTitle", `${curYear}년 9대 수입지출현황 수정`);
-            setText("carryoverModalLabel1", `${curYear}년 12월 1일 총잔액`);
+            setText("carryoverModalLabel1", `${curYear}년 8대 이월 총잔액`);
             setText("carryoverModalLabel2", `${curYear}년 이취임식`);
-            setText("carryoverModalLabel3", `${curYear}년 통장 현 잔고 (자동 계산)`);
+            setText("carryoverModalLabel3", `${curYear}년 9대 이월 총잔액 (자동 계산)`);
         }
         function renderCarryoverView() {
             applyCarryoverYearLabels();

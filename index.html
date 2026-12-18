@@ -125,9 +125,6 @@
                 <button onclick="setQuarterFilter('thisMonth')" id="qChip-thisMonth" class="filter-chip-active px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border border-slate-300 shadow-2xs transition">
                     📅 이번 달
                 </button>
-                <button onclick="setQuarterFilter('Q0')" id="qChip-Q0" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border border-sky-300 bg-sky-50 text-sky-900 shadow-2xs transition">
-                    📌 26년 12월
-                </button>
                 <button onclick="setQuarterFilter('all')" id="qChip-all" class="filter-chip-active px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border border-slate-300 bg-white text-slate-700 shadow-2xs transition">
                     전체 (15개)
                 </button>
@@ -1348,15 +1345,11 @@
 
         function setQuarterFilter(q) {
             currentQuarter = q;
-            ['thisMonth', 'Q0', 'all', 'Q1', 'Q2', 'Q3', 'Q4'].forEach(key => {
+            ['thisMonth', 'all', 'Q1', 'Q2', 'Q3', 'Q4'].forEach(key => {
                 const btn = document.getElementById(`qChip-${key}`);
                 if (!btn) return;
                 if (key === q) {
-                    btn.className = key === 'Q0'
-                        ? "filter-chip-active px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border border-sky-700 shadow-2xs transition"
-                        : "filter-chip-active px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border border-slate-300 shadow-2xs transition";
-                } else if (key === 'Q0') {
-                    btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border border-sky-300 bg-sky-50 text-sky-900 shadow-2xs transition";
+                    btn.className = "filter-chip-active px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border border-slate-300 shadow-2xs transition";
                 } else if (key === 'thisMonth') {
                     btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border border-emerald-300 bg-emerald-50 text-emerald-900 shadow-2xs transition";
                 } else {

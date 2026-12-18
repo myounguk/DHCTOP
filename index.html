@@ -115,7 +115,7 @@
             </div>
         </section>
         <!-- ★ 3대 핵심 탭 네비게이션: [사업계획], [원우 주소록], [회비·재정] ★ -->
-        <div class="bg-slate-200/80 p-1 rounded-2xl flex text-xs shadow-inner">
+        <div class="bg-slate-200/80 p-1 rounded-2xl flex text-[14px] shadow-inner">
             <button onclick="switchTab('plan')" id="tabBtnPlan" class="flex-1 py-2.5 rounded-xl tab-active transition-all flex items-center justify-center gap-1 font-bold">
                 <i class="fa-regular fa-calendar-check"></i>
                 <span>사업계획</span>
@@ -132,26 +132,26 @@
         <!-- ================= [TAB 1] 2027 연간 사업계획 ================= -->
         <section id="tabContentPlan" class="space-y-3">
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
-                <button onclick="setQuarterFilter('thisMonth')" id="qChip-thisMonth" class="filter-chip-active px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border border-slate-300 shadow-2xs transition">
+                <button onclick="setQuarterFilter('thisMonth')" id="qChip-thisMonth" class="filter-chip-active px-3 py-2 rounded-xl text-[14px] font-bold whitespace-nowrap border border-slate-300 shadow-2xs transition">
                     📅 이번 달
                 </button>
-                <button onclick="setQuarterFilter('all')" id="qChip-all" class="filter-chip-active px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border border-slate-300 bg-white text-slate-700 shadow-2xs transition">
+                <button onclick="setQuarterFilter('all')" id="qChip-all" class="filter-chip-active px-3 py-2 rounded-xl text-[14px] font-bold whitespace-nowrap border border-slate-300 bg-white text-slate-700 shadow-2xs transition">
                     전체 (15개)
                 </button>
-                <button onclick="setQuarterFilter('Q1')" id="qChip-Q1" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border border-slate-300 bg-white text-slate-600 shadow-2xs transition">
+                <button onclick="setQuarterFilter('Q1')" id="qChip-Q1" class="px-3 py-2 rounded-xl text-[14px] font-semibold whitespace-nowrap border border-slate-300 bg-white text-slate-600 shadow-2xs transition">
                     🌸 1분기
                 </button>
-                <button onclick="setQuarterFilter('Q2')" id="qChip-Q2" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border border-slate-300 bg-white text-slate-600 shadow-2xs transition">
+                <button onclick="setQuarterFilter('Q2')" id="qChip-Q2" class="px-3 py-2 rounded-xl text-[14px] font-semibold whitespace-nowrap border border-slate-300 bg-white text-slate-600 shadow-2xs transition">
                     🌊 2분기
                 </button>
-                <button onclick="setQuarterFilter('Q3')" id="qChip-Q3" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border border-slate-300 bg-white text-slate-600 shadow-2xs transition">
+                <button onclick="setQuarterFilter('Q3')" id="qChip-Q3" class="px-3 py-2 rounded-xl text-[14px] font-semibold whitespace-nowrap border border-slate-300 bg-white text-slate-600 shadow-2xs transition">
                     🍁 3분기
                 </button>
-                <button onclick="setQuarterFilter('Q4')" id="qChip-Q4" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border border-slate-300 bg-white text-slate-600 shadow-2xs transition">
+                <button onclick="setQuarterFilter('Q4')" id="qChip-Q4" class="px-3 py-2 rounded-xl text-[14px] font-semibold whitespace-nowrap border border-slate-300 bg-white text-slate-600 shadow-2xs transition">
                     ❄️ 4분기
                 </button>
             </div>
-            <div class="flex justify-between items-center px-1 text-[12px] text-slate-600">
+            <div class="flex justify-between items-center px-1 text-[14px] text-slate-600">
                 <span>터치 시 상세 행사 프로그램 및 장소를 확인하실 수 있습니다.</span>
                 <button id="adminSavePlanBtn" onclick="saveDataToCloud()" class="hidden text-xs bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-bold shadow-xs">
                     <i class="fa-solid fa-cloud-arrow-up mr-0.5"></i> 동기화
@@ -164,45 +164,45 @@
             <!-- ★ 2027년 연회비 기준 안내 (메인 '사업계획' 탭 전용 · 계좌 카드 바로 위) ★ -->
             <section id="duesGuideCard" class="bg-white rounded-3xl p-5 shadow-sm border border-emerald-200 space-y-3">
                 <div class="flex items-center justify-between gap-2">
-                    <h3 class="text-sm font-black text-slate-900 flex items-center gap-1.5 tracking-tight">
+                    <h3 class="text-[16px] font-black text-slate-900 flex items-center gap-1.5 tracking-tight">
                         <span>📌</span><span>2027년 연회비 기준 안내</span>
                     </h3>
-                    <span class="text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full whitespace-nowrap">연회비</span>
+                    <span class="text-[12px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full whitespace-nowrap">연회비</span>
                 </div>
-                <ul class="space-y-1.5 text-[13px]">
-                    <li class="flex items-center justify-between gap-2 rounded-xl bg-amber-50/80 border border-amber-100 px-3 py-2">
+                <ul class="space-y-1.5 text-[15px]">
+                    <li class="flex items-center justify-between gap-2 rounded-xl bg-amber-50/80 border border-amber-100 px-3 py-2.5">
                         <span class="font-bold text-slate-800">동기회장</span>
-                        <span class="font-black text-amber-900 whitespace-nowrap">2,000,000원</span>
+                        <span class="text-[16px] font-black text-amber-900 whitespace-nowrap">2,000,000원</span>
                     </li>
-                    <li class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-100 px-3 py-2">
-                        <span class="font-bold text-slate-700">수석부회장 <span class="text-[11px] font-medium text-slate-400">(추후 선임)</span></span>
-                        <span class="font-black text-slate-800 whitespace-nowrap">500,000원</span>
+                    <li class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-100 px-3 py-2.5">
+                        <span class="font-bold text-slate-700">수석부회장 <span class="text-[12px] font-medium text-slate-400">(추후 선임)</span></span>
+                        <span class="text-[16px] font-black text-slate-800 whitespace-nowrap">500,000원</span>
                     </li>
-                    <li class="flex items-center justify-between gap-2 rounded-xl bg-emerald-50/70 border border-emerald-100 px-3 py-2">
+                    <li class="flex items-center justify-between gap-2 rounded-xl bg-emerald-50/70 border border-emerald-100 px-3 py-2.5">
                         <span class="font-bold text-slate-800">골프회장</span>
-                        <span class="font-black text-emerald-900 whitespace-nowrap">500,000원</span>
+                        <span class="text-[16px] font-black text-emerald-900 whitespace-nowrap">500,000원</span>
                     </li>
-                    <li class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-100 px-3 py-2">
+                    <li class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-100 px-3 py-2.5">
                         <span class="font-bold text-slate-700">동기(원우)</span>
-                        <span class="font-black text-slate-800 whitespace-nowrap">400,000원</span>
+                        <span class="text-[16px] font-black text-slate-800 whitespace-nowrap">400,000원</span>
                     </li>
                 </ul>
-                <p class="text-[12px] text-slate-500 leading-snug">※ 2027년 연회비는 위 기준 금액을 아래 입금 계좌로 납부해 주시면 됩니다.</p>
+                <p class="text-[13px] text-slate-500 leading-snug">※ 2027년 연회비는 위 기준 금액을 아래 입금 계좌로 납부해 주시면 됩니다.</p>
             </section>
             <!-- ★ 원우회 회비 입금 계좌 카드 (메인 '사업계획' 탭 전용 · 연회비 기준 안내 바로 아래) ★ -->
             <!-- 계좌 정보는 공개 코드에 두지 않고 Firebase(dhc_data/bankAccount)에서 불러와 표시합니다. -->
             <section id="bankAccountCard" class="hidden bg-white rounded-3xl p-5 shadow-sm border border-emerald-200 space-y-3">
                 <div class="flex items-center justify-between gap-2">
-                    <h3 class="text-sm font-black text-slate-900 flex items-center gap-1.5 tracking-tight">
+                    <h3 class="text-[16px] font-black text-slate-900 flex items-center gap-1.5 tracking-tight">
                         <span>💳</span><span>원우회 회비 입금 계좌</span>
                     </h3>
-                    <span class="text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full whitespace-nowrap">회비 납부용</span>
+                    <span class="text-[12px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full whitespace-nowrap">회비 납부용</span>
                 </div>
                 <div class="rounded-2xl bg-emerald-50/70 border border-emerald-100 px-4 py-3">
-                    <div id="bankAccountMeta" class="text-[12px] font-bold text-slate-600 break-keep"></div>
-                    <div id="bankAccountNumber" class="mt-1 text-[22px] leading-tight font-black tracking-tight text-emerald-950 break-all select-all"></div>
+                    <div id="bankAccountMeta" class="text-[15px] font-bold text-slate-600 break-keep"></div>
+                    <div id="bankAccountNumber" class="mt-1 text-[24px] leading-tight font-black tracking-tight text-emerald-950 break-all select-all"></div>
                 </div>
-                <button type="button" onclick="copyBankAccountNumber()" id="bankAccountCopyBtn" class="w-full inline-flex items-center justify-center gap-1.5 bg-emerald-800 hover:bg-emerald-900 active:scale-[0.99] text-white font-bold py-3 rounded-xl text-[13px] shadow-xs transition">
+                <button type="button" onclick="copyBankAccountNumber()" id="bankAccountCopyBtn" class="w-full inline-flex items-center justify-center gap-1.5 bg-emerald-800 hover:bg-emerald-900 active:scale-[0.99] text-white font-bold py-3 rounded-xl text-[16px] shadow-xs transition">
                     📋 복사
                 </button>
             </section>
@@ -214,9 +214,9 @@
                     <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
                     <input type="text" id="memberSearchInput" oninput="filterMembers()" 
                            placeholder="원우 성명, 회사명, 직함 검색..." 
-                           class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-emerald-600">
+                           class="w-full pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[14px] font-medium focus:outline-none focus:border-emerald-600">
                 </div>
-                <div class="flex justify-between items-center text-[11px] px-1 text-slate-500">
+                <div class="flex justify-between items-center text-[13px] px-1 text-slate-500">
                     <span>💡 카드를 터치하면 <b>상세 주소 및 생일</b> 확인 가능</span>
                     <span id="memberCountBadge" class="font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full">총 42명</span>
                 </div>
@@ -265,7 +265,7 @@
                 </p>
             </div>
             <!-- ★ 회비 내역 시트 (원우 납부 대상 자동 집계 + CSV 저장) ★ -->
-            <div class="bg-white rounded-3xl p-3 sm:p-4 shadow-sm border border-slate-200/80 space-y-3">
+            <div class="bg-white rounded-3xl p-2.5 sm:p-4 shadow-sm border border-slate-200/80 space-y-3">
                 <div onclick="toggleDuesSheet()" role="button" tabindex="0" aria-label="회비 내역 시트 접기·펼치기"
                      onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDuesSheet();}"
                      class="flex justify-between items-start border-b border-slate-100 pb-2.5 gap-2 cursor-pointer select-none active:opacity-80 transition">
@@ -303,14 +303,14 @@
                     </div>
                     <p class="text-[12px] text-slate-500 leading-snug">일반 동기회비 기본값입니다(비우거나 0이면 400,000원). 동기회장 200만·골프회장 50만은 직책별로 자동 적용됩니다.</p>
                 </div>
-                <div class="-mx-2">
-                    <table class="w-full table-fixed text-[11px] border-collapse">
+                <div class="-mx-2.5">
+                    <table class="w-full table-fixed text-[14px] border-collapse">
                         <colgroup>
                             <col class="w-[17%]">
+                            <col class="w-[22%]">
+                            <col class="w-[20%]">
                             <col class="w-[21%]">
-                            <col class="w-[19%]">
-                            <col class="w-[25%]">
-                            <col class="w-[18%]">
+                            <col class="w-[20%]">
                         </colgroup>
                         <thead>
                             <tr class="bg-slate-100 text-slate-700">
@@ -581,13 +581,13 @@
     </div>
     <!-- 모달 2: 원우 상세 정보 모달 -->
     <div id="memberDetailModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm max-h-[92vh] overflow-y-auto rounded-3xl p-5 space-y-4 text-xs">
+        <div class="bg-white w-full max-w-sm max-h-[92vh] overflow-y-auto rounded-3xl p-5 space-y-4 text-[14px]">
             <div class="flex justify-between items-center border-b pb-2">
                 <div class="flex items-center gap-2">
-                    <div id="mModalAvatar" class="w-8 h-8 rounded-full bg-emerald-700 text-white font-black flex items-center justify-center text-sm"></div>
+                    <div id="mModalAvatar" class="w-10 h-10 rounded-full bg-emerald-700 text-white font-black flex items-center justify-center text-base"></div>
                     <div>
-                        <h3 id="mModalName" class="font-bold text-slate-900 text-sm"></h3>
-                        <span id="mModalRoleBadge" class="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.2 rounded"></span>
+                        <h3 id="mModalName" class="font-black text-slate-900 text-[17px]"></h3>
+                        <span id="mModalRoleBadge" class="text-[12px] text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.2 rounded"></span>
                     </div>
                 </div>
                 <button onclick="closeMemberModal()" class="text-slate-400 text-2xl leading-none">&times;</button>
@@ -598,8 +598,8 @@
                     <span id="mModalCompany" class="font-bold text-slate-800 text-right"></span>
                 </div>
                 <div class="flex justify-between py-1 border-b border-dashed border-slate-200">
-                    <span class="text-slate-400">연락처</span>
-                    <a id="mModalPhoneLink" href="#" class="font-bold text-emerald-700 hover:underline"></a>
+                    <span class="text-slate-500">연락처</span>
+                    <a id="mModalPhoneLink" href="#" class="font-black text-[16px] text-emerald-700 hover:underline"></a>
                 </div>
                 <div class="flex justify-between py-1 border-b border-dashed border-slate-200">
                     <span class="text-slate-400">생년월일</span>
@@ -1218,25 +1218,25 @@
                 card.className = `p-3.5 rounded-2xl border ${borderClass} shadow-2xs hover:border-emerald-500 transition-all flex items-center justify-between gap-3`;
                 card.innerHTML = `
                     <div class="flex items-center gap-3 min-w-0 cursor-pointer flex-1" onclick="openMemberModal('${m.name}')">
-                        <div class="w-10 h-10 rounded-full ${isVip ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'} flex items-center justify-center font-black text-sm shrink-0 shadow-inner">
-                            ${isVip ? '<i class="fa-solid fa-crown text-xs"></i>' : m.name.charAt(0)}
+                        <div class="w-11 h-11 rounded-full ${isVip ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'} flex items-center justify-center font-black text-base shrink-0 shadow-inner">
+                            ${isVip ? '<i class="fa-solid fa-crown text-sm"></i>' : m.name.charAt(0)}
                         </div>
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-1.5">
-                                <span class="font-black text-sm text-slate-900 tracking-tight">${m.name}</span>
-                                ${isVip ? '<span class="text-[9px] bg-amber-100 text-amber-900 font-black px-1.5 py-0.2 rounded">최고위과정 원장</span>' : ''}
-                                <span class="text-[10px] text-slate-500 font-medium truncate">${m.position}</span>
+                                <span class="font-black text-[16px] text-slate-900 tracking-tight">${m.name}</span>
+                                ${isVip ? '<span class="text-[10px] bg-amber-100 text-amber-900 font-black px-1.5 py-0.2 rounded whitespace-nowrap">최고위과정 원장</span>' : ''}
+                                <span class="text-[12px] text-slate-500 font-medium truncate min-w-0">${m.position}</span>
                             </div>
-                            <div class="text-[11px] text-emerald-800 font-semibold truncate mt-0.5">${m.company}</div>
-                            <div class="text-[10px] text-slate-400 truncate mt-0.2">${m.address ? m.address : '주소 미등록'}</div>
+                            <div class="text-[13px] text-emerald-800 font-semibold truncate mt-0.5">${m.company}</div>
+                            <div class="text-[12px] text-slate-500 truncate mt-0.5">${m.address ? m.address : '주소 미등록'}</div>
                         </div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <a href="tel:${m.phone}" class="w-8 h-8 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 flex items-center justify-center transition shadow-2xs" title="전화걸기">
-                            <i class="fa-solid fa-phone text-xs"></i>
+                        <a href="tel:${m.phone}" class="w-10 h-10 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 flex items-center justify-center transition shadow-2xs" title="전화걸기">
+                            <i class="fa-solid fa-phone text-sm"></i>
                         </a>
-                        <a href="sms:${m.phone}" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition shadow-2xs" title="문자보내기">
-                            <i class="fa-solid fa-comment-sms text-xs"></i>
+                        <a href="sms:${m.phone}" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition shadow-2xs" title="문자보내기">
+                            <i class="fa-solid fa-comment-sms text-sm"></i>
                         </a>
                     </div>
                 `;
@@ -1621,11 +1621,11 @@
                 const btn = document.getElementById(`qChip-${key}`);
                 if (!btn) return;
                 if (key === q) {
-                    btn.className = "filter-chip-active px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border border-slate-300 shadow-2xs transition";
+                    btn.className = "filter-chip-active px-3 py-2 rounded-xl text-[14px] font-bold whitespace-nowrap border border-slate-300 shadow-2xs transition";
                 } else if (key === 'thisMonth') {
-                    btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border border-emerald-300 bg-emerald-50 text-emerald-900 shadow-2xs transition";
+                    btn.className = "px-3 py-2 rounded-xl text-[14px] font-bold whitespace-nowrap border border-emerald-300 bg-emerald-50 text-emerald-900 shadow-2xs transition";
                 } else {
-                    btn.className = "px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border border-slate-300 bg-white text-slate-600 shadow-2xs transition";
+                    btn.className = "px-3 py-2 rounded-xl text-[14px] font-semibold whitespace-nowrap border border-slate-300 bg-white text-slate-600 shadow-2xs transition";
                 }
             });
             renderBudgetCards();
@@ -1670,9 +1670,6 @@
                     : (isDec ? "bg-amber-500 text-white" : (isOff ? "bg-slate-200 text-slate-500" : "bg-emerald-950 text-emerald-300"));
                 card.className = `p-3.5 rounded-2xl border ${borderClass} shadow-2xs cursor-pointer transition-all duration-200`;
                 const expCount = (expenseRecords || []).filter(r => r.planId === item.id).length;
-                const planIncome = incomeTotalOfPlan(item.id);
-                const planGoods = goodsIncomesOfPlan(item.id).length;
-                const planNet = Number(item.spent || 0) - planIncome;
                 const budgetNum = Number(item.budget || 0);
                 const spentNum = Number(item.spent || 0);
                 const balanceNum = budgetNum - spentNum;
@@ -1683,57 +1680,45 @@
                 if (budgetNum > 0) {
                     const isOver = balanceNum < 0;
                     rightBlock = `
-                        <div class="w-[112px] text-right shrink-0">
-                            <div class="text-[12px] font-bold ${isOver ? 'text-rose-600' : 'text-slate-600'} leading-none tracking-tight">${isOver ? '예산 초과' : '예산 잔액'}</div>
-                            <div class="mt-1.5 text-[18px] font-black tracking-tight leading-none ${isOver ? 'text-rose-600' : 'text-emerald-800'}">
-                                ${isOver ? `-${Math.abs(balanceNum).toLocaleString()}` : balanceNum.toLocaleString()}
-                                <span class="text-[11px] font-bold ${isOver ? 'text-rose-500' : 'text-emerald-700'}">원</span>
+                        <div class="w-[118px] text-right shrink-0">
+                            <div class="text-[13px] font-bold ${isOver ? 'text-rose-600' : 'text-slate-600'} leading-none tracking-tight">${isOver ? '예산 초과' : '예산 잔액'}</div>
+                            <div class="mt-1.5 text-[20px] font-black tracking-tight leading-none whitespace-nowrap ${isOver ? 'text-rose-600' : 'text-emerald-800'}">
+                                ${isOver ? `-${Math.abs(balanceNum).toLocaleString()}` : balanceNum.toLocaleString()}<span class="text-[13px] font-bold ${isOver ? 'text-rose-500' : 'text-emerald-700'}">원</span>
                             </div>
-                            <div class="mt-2 text-[12px] leading-tight text-slate-600">예산 <b class="font-bold text-slate-800">${budgetManLabel}</b></div>
-                            <div class="text-[12px] leading-tight text-slate-600">집행 <b class="font-bold text-slate-800">${spentNum.toLocaleString()}원</b></div>
-                            ${expCount > 0 ? `<div class="text-[12px] text-sky-700 font-bold leading-tight">사용내역 ${expCount}건</div>` : ''}
+                            <div class="mt-2 text-[13px] leading-tight text-slate-600">예산 <b class="font-bold text-slate-800">${budgetManLabel}</b></div>
+                            <div class="text-[13px] leading-tight text-slate-600">집행 <b class="font-bold text-slate-800">${spentNum.toLocaleString()}원</b></div>
+                            ${expCount > 0 ? `<div class="text-[13px] text-sky-700 font-bold leading-tight">사용내역 ${expCount}건</div>` : ''}
                         </div>`;
                 } else {
                     rightBlock = `
-                        <div class="w-[112px] text-right shrink-0">
-                            <div class="text-[12px] font-bold text-slate-600 leading-none tracking-tight">집행</div>
-                            <div class="mt-1.5 text-[18px] font-black tracking-tight leading-none ${spentNum > 0 ? 'text-rose-600' : 'text-slate-400'}">
-                                ${spentNum.toLocaleString()}<span class="text-[11px] font-bold">원</span>
+                        <div class="w-[118px] text-right shrink-0">
+                            <div class="text-[13px] font-bold text-slate-600 leading-none tracking-tight">집행</div>
+                            <div class="mt-1.5 text-[20px] font-black tracking-tight leading-none whitespace-nowrap ${spentNum > 0 ? 'text-rose-600' : 'text-slate-400'}">
+                                ${spentNum.toLocaleString()}<span class="text-[13px] font-bold">원</span>
                             </div>
-                            <div class="mt-2 text-[12px] leading-tight text-slate-600">예산 <b class="font-bold text-slate-800">미배정</b></div>
-                            ${expCount > 0 ? `<div class="text-[12px] text-sky-700 font-bold leading-tight">사용내역 ${expCount}건</div>` : ''}
+                            <div class="mt-2 text-[13px] leading-tight text-slate-600">예산 <b class="font-bold text-slate-800">미배정</b></div>
+                            ${expCount > 0 ? `<div class="text-[13px] text-sky-700 font-bold leading-tight">사용내역 ${expCount}건</div>` : ''}
                         </div>`;
                 }
-                const incomeChip = planIncome > 0
-                    ? `<span class="font-black text-emerald-700">찬조/입금 +${planIncome.toLocaleString()}원${planGoods > 0 ? ` <span class="text-amber-700">(물품 ${planGoods}건)</span>` : ''}</span>`
-                    : `<span class="font-black text-amber-700">물품 찬조 ${planGoods}건</span>`;
                 card.innerHTML = `
                     <div class="flex items-start gap-3">
-                        <div class="w-12 h-12 rounded-xl ${monthBg} flex flex-col items-center justify-center shrink-0 shadow-2xs">
-                            <span class="text-[10px] uppercase font-bold tracking-wider opacity-90">${yearLabel}</span>
-                            <span class="text-sm font-black tracking-tight">${item.month}</span>
+                        <div class="w-11 h-12 rounded-xl ${monthBg} flex flex-col items-center justify-center shrink-0 shadow-2xs">
+                            <span class="text-[12px] uppercase font-bold tracking-wider opacity-90 leading-none">${yearLabel}</span>
+                            <span class="mt-0.5 text-[16px] font-black tracking-tight leading-none">${item.month}</span>
                         </div>
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center gap-1.5 mb-1 flex-wrap">
-                                <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md ${isLegacyDec ? 'bg-sky-100 text-sky-900' : (isDec ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700')}">
+                                <span class="text-[12px] font-bold px-1.5 py-0.5 rounded-md ${isLegacyDec ? 'bg-sky-100 text-sky-900' : (isDec ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700')}">
                                     ${item.tag}
                                 </span>
-                                ${isLegacyDec ? '<span class="text-[11px] font-black text-sky-700 flex items-center gap-0.5"><i class="fa-solid fa-flag-checkered text-[10px]"></i> 2026년 마무리</span>' : ''}
-                                ${isDec ? '<span class="text-[11px] font-black text-amber-600 flex items-center gap-0.5"><i class="fa-solid fa-star text-[10px]"></i> 메인 행사</span>' : ''}
+                                ${isLegacyDec ? '<span class="text-[12px] font-black text-sky-700 flex items-center gap-0.5"><i class="fa-solid fa-flag-checkered text-[11px]"></i> 2026년 마무리</span>' : ''}
+                                ${isDec ? '<span class="text-[12px] font-black text-amber-600 flex items-center gap-0.5"><i class="fa-solid fa-star text-[11px]"></i> 메인 행사</span>' : ''}
                             </div>
-                            <h4 class="font-bold text-[15px] text-slate-900 tracking-tight leading-snug line-clamp-2">${item.program}</h4>
-                            <p class="text-[13px] text-slate-600 truncate mt-0.5 leading-snug">${item.desc}</p>
+                            <h4 class="font-black text-[17px] text-slate-900 tracking-tight leading-snug line-clamp-2">${item.program}</h4>
+                            <p class="text-[14px] text-slate-600 truncate mt-0.5 leading-snug">${item.desc}</p>
                         </div>
                         ${rightBlock}
                     </div>
-                    ${(planIncome > 0 || planGoods > 0) ? `
-                    <div class="mt-2 pt-2 border-t border-dashed border-slate-200 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12px]">
-                        ${incomeChip}
-                        <span class="text-slate-300">·</span>
-                        <span class="font-black text-rose-600">지출 -${Number(item.spent || 0).toLocaleString()}원</span>
-                        <span class="text-slate-300">·</span>
-                        <span class="font-black ${planNet > 0 ? 'text-slate-800' : 'text-emerald-800'}">순집행 ${planNet.toLocaleString()}원</span>
-                    </div>` : ''}
                 `;
                 container.appendChild(card);
             });
@@ -3324,7 +3309,7 @@ function downloadAllReceipts() {
             const cls = map[status] || "bg-slate-100 text-slate-500";
             // 일부 납부는 기준액 대비 진행률을 함께 보여줍니다 (예: 일부 50%)
             const label = (status === "일부" && pct > 0) ? `일부 ${pct}%` : status;
-            return `<span class="inline-block px-1 py-0.5 rounded-md text-[11px] font-black ${cls}">${label}</span>`;
+            return `<span class="inline-block px-1 py-0.5 rounded-md text-[12px] font-black leading-tight ${cls}">${label}</span>`;
         }
         // 합계 아래 한 줄: 기준액이 다른 직책과 일반 원우 기준을 요약합니다.
         function duesBaseSummaryText(sheet) {
@@ -3376,26 +3361,26 @@ function downloadAllReceipts() {
             } else {
                 body.innerHTML = visible.map(row => `
                     <tr class="border-b border-slate-100">
-                        <td class="px-1 py-2 font-bold text-[12px] text-slate-900 overflow-hidden leading-tight">
-                            <span class="block truncate">${row.name}</span>${row.roleBadge ? `<span class="inline-block mt-0.5 px-1 py-px rounded text-[9px] font-black leading-tight whitespace-nowrap ${row.roleBadgeClass}">${row.roleBadge}</span>` : ''}${row.lastDate ? `<span class="block text-[10px] font-medium text-slate-400 leading-tight">${String(row.lastDate).slice(5)}</span>` : ''}
+                        <td class="px-1 py-2 font-bold text-[14px] text-slate-900 overflow-hidden leading-tight">
+                            <span class="block truncate">${row.name}</span>${row.roleBadge ? `<span class="inline-block mt-0.5 px-1 py-px rounded text-[11px] font-black leading-tight whitespace-nowrap ${row.roleBadgeClass}">${row.roleBadge}</span>` : ''}${row.lastDate ? `<span class="block text-[11px] font-medium text-slate-400 leading-tight whitespace-nowrap">${String(row.lastDate).slice(5)}</span>` : ''}
                         </td>
-                        <td class="px-1 py-2 text-right font-bold text-emerald-800 whitespace-nowrap overflow-hidden text-ellipsis leading-tight">${row.dues ? row.dues.toLocaleString() : '-'}<span class="block text-[10px] font-medium text-slate-400 leading-tight">기준 ${formatDuesBaseShort(row.baseAmount)}</span></td>
-                        <td class="px-1 py-2 text-right font-bold text-amber-700 whitespace-nowrap overflow-hidden text-ellipsis">${row.other ? row.other.toLocaleString() : '-'}</td>
-                        <td class="px-1 py-2 text-right font-black text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis">${row.total ? row.total.toLocaleString() : '-'}</td>
+                        <td class="px-1 py-2 text-right font-bold text-emerald-800 whitespace-nowrap overflow-hidden text-ellipsis text-[14px] leading-tight">${row.dues ? row.dues.toLocaleString() : '-'}<span class="block text-[12px] font-medium text-slate-500 leading-tight">기준 ${formatDuesBaseShort(row.baseAmount)}</span></td>
+                        <td class="px-1 py-2 text-right font-bold text-amber-700 whitespace-nowrap overflow-hidden text-ellipsis text-[14px] leading-tight">${row.other ? row.other.toLocaleString() : '-'}</td>
+                        <td class="px-1 py-2 text-right font-black text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis text-[14px] leading-tight">${row.total ? row.total.toLocaleString() : '-'}</td>
                         <td class="px-0.5 py-2 text-center whitespace-nowrap">${duesStatusChip(row.status, row.progressPct)}</td>
                     </tr>`).join("");
             }
             if (foot) {
                 foot.innerHTML = sheet.rows.length === 0 ? "" : `
                     <tr class="bg-slate-50 border-t-2 border-slate-200">
-                        <td class="px-1 py-2 font-black text-slate-800 text-[12px] leading-tight">합계<span class="block text-[10px] font-bold text-slate-500">${sheet.rows.length}명</span></td>
-                        <td class="px-1 py-2 text-right font-black text-emerald-800 whitespace-nowrap">${sheet.totals.dues.toLocaleString()}</td>
-                        <td class="px-1 py-2 text-right font-black text-amber-700 whitespace-nowrap">${sheet.totals.other.toLocaleString()}</td>
-                        <td class="px-1 py-2 text-right font-black text-slate-900 whitespace-nowrap">${sheet.totals.total.toLocaleString()}</td>
-                        <td class="px-0.5 py-2 text-center text-[10px] text-slate-500 leading-tight whitespace-nowrap">완납 ${sheet.fullPaidCount}명</td>
+                        <td class="px-1 py-2 font-black text-slate-800 text-[14px] leading-tight">합계<span class="block text-[12px] font-bold text-slate-500">${sheet.rows.length}명</span></td>
+                        <td class="px-1 py-2 text-right font-black text-emerald-800 whitespace-nowrap text-[14px]">${sheet.totals.dues.toLocaleString()}</td>
+                        <td class="px-1 py-2 text-right font-black text-amber-700 whitespace-nowrap text-[14px]">${sheet.totals.other.toLocaleString()}</td>
+                        <td class="px-1 py-2 text-right font-black text-slate-900 whitespace-nowrap text-[14px]">${sheet.totals.total.toLocaleString()}</td>
+                        <td class="px-0.5 py-2 text-center text-[11px] text-slate-600 leading-tight whitespace-nowrap">완납 ${sheet.fullPaidCount}명</td>
                     </tr>
                     <tr class="bg-slate-50">
-                        <td colspan="5" class="px-1.5 pb-2 text-center text-[11px] text-slate-600 leading-snug">${duesBaseSummaryText(sheet)}</td>
+                        <td colspan="5" class="px-1.5 pb-2 text-center text-[12px] text-slate-600 leading-snug">${duesBaseSummaryText(sheet)}</td>
                     </tr>`;
             }
             if (externalBox) {

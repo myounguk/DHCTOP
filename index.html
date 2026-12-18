@@ -210,7 +210,7 @@
                 </p>
             </div>
             <!-- ★ 회비 내역 시트 (원우 45명 자동 집계 + CSV 저장) ★ -->
-            <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+            <div class="bg-white rounded-3xl p-3 sm:p-4 shadow-sm border border-slate-200/80 space-y-3">
                 <div onclick="toggleDuesSheet()" role="button" tabindex="0" aria-label="회비 내역 시트 접기·펼치기"
                      onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDuesSheet();}"
                      class="flex justify-between items-start border-b border-slate-100 pb-2.5 gap-2 cursor-pointer select-none active:opacity-80 transition">
@@ -248,22 +248,22 @@
                     </div>
                     <p class="text-[12px] text-slate-500 leading-snug">넣으면 완납/일부/미납으로 표시합니다 (비우면 납부/미납).</p>
                 </div>
-                <div>
-                    <table class="w-full table-fixed text-[12px] border-collapse">
+                <div class="-mx-2">
+                    <table class="w-full table-fixed text-[11px] border-collapse">
                         <colgroup>
-                            <col class="w-[21%]">
+                            <col class="w-[17%]">
                             <col class="w-[21%]">
                             <col class="w-[19%]">
-                            <col class="w-[20%]">
-                            <col class="w-[19%]">
+                            <col class="w-[25%]">
+                            <col class="w-[18%]">
                         </colgroup>
                         <thead>
                             <tr class="bg-slate-100 text-slate-700">
-                                <th class="px-1.5 py-2 font-bold text-left rounded-l-lg whitespace-nowrap">성명</th>
-                                <th class="px-1.5 py-2 font-bold text-right whitespace-nowrap">정기회비</th>
-                                <th class="px-1.5 py-2 font-bold text-right whitespace-nowrap">찬조</th>
-                                <th class="px-1.5 py-2 font-bold text-right whitespace-nowrap">합계</th>
-                                <th class="px-1 py-2 font-bold text-center rounded-r-lg whitespace-nowrap">상태</th>
+                                <th class="px-1 py-2 font-bold text-left rounded-l-lg whitespace-nowrap">성명</th>
+                                <th class="px-1 py-2 font-bold text-right whitespace-nowrap">정기회비</th>
+                                <th class="px-1 py-2 font-bold text-right whitespace-nowrap">찬조</th>
+                                <th class="px-1 py-2 font-bold text-right whitespace-nowrap">합계</th>
+                                <th class="px-0.5 py-2 font-bold text-center rounded-r-lg whitespace-nowrap">상태</th>
                             </tr>
                         </thead>
                         <tbody id="duesSheetTbody"></tbody>
@@ -3063,21 +3063,21 @@ function downloadAllReceipts() {
             } else {
                 body.innerHTML = visible.map(row => `
                     <tr class="border-b border-slate-100">
-                        <td class="px-1.5 py-2 font-bold text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis">${row.name}${row.lastDate ? `<span class="block text-[10px] font-medium text-slate-400 leading-tight">${String(row.lastDate).slice(5)}</span>` : ''}</td>
-                        <td class="px-1.5 py-2 text-right font-bold text-emerald-800 whitespace-nowrap tabular-nums">${row.dues ? row.dues.toLocaleString() : '-'}</td>
-                        <td class="px-1.5 py-2 text-right font-bold text-amber-700 whitespace-nowrap tabular-nums">${row.other ? row.other.toLocaleString() : '-'}</td>
-                        <td class="px-1.5 py-2 text-right font-black text-slate-900 whitespace-nowrap tabular-nums">${row.total ? row.total.toLocaleString() : '-'}</td>
-                        <td class="px-1 py-2 text-center whitespace-nowrap">${duesStatusChip(row.status)}</td>
+                        <td class="px-1 py-2 font-bold text-[12px] text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis leading-tight">${row.name}${row.lastDate ? `<span class="block text-[10px] font-medium text-slate-400 leading-tight">${String(row.lastDate).slice(5)}</span>` : ''}</td>
+                        <td class="px-1 py-2 text-right font-bold text-emerald-800 whitespace-nowrap overflow-hidden text-ellipsis">${row.dues ? row.dues.toLocaleString() : '-'}</td>
+                        <td class="px-1 py-2 text-right font-bold text-amber-700 whitespace-nowrap overflow-hidden text-ellipsis">${row.other ? row.other.toLocaleString() : '-'}</td>
+                        <td class="px-1 py-2 text-right font-black text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis">${row.total ? row.total.toLocaleString() : '-'}</td>
+                        <td class="px-0.5 py-2 text-center whitespace-nowrap">${duesStatusChip(row.status)}</td>
                     </tr>`).join("");
             }
             if (foot) {
                 foot.innerHTML = sheet.rows.length === 0 ? "" : `
                     <tr class="bg-slate-50 border-t-2 border-slate-200">
-                        <td class="px-1.5 py-2 font-black text-slate-800 text-[12px] leading-tight">합계<span class="block text-[10px] font-bold text-slate-500">${sheet.rows.length}명</span></td>
-                        <td class="px-1.5 py-2 text-right font-black text-emerald-800 whitespace-nowrap tabular-nums">${sheet.totals.dues.toLocaleString()}</td>
-                        <td class="px-1.5 py-2 text-right font-black text-amber-700 whitespace-nowrap tabular-nums">${sheet.totals.other.toLocaleString()}</td>
-                        <td class="px-1.5 py-2 text-right font-black text-slate-900 whitespace-nowrap tabular-nums">${sheet.totals.total.toLocaleString()}</td>
-                        <td class="px-1 py-2 text-center text-[10px] text-slate-500 leading-tight">${sheet.target > 0 ? '완납' : '-'}</td>
+                        <td class="px-1 py-2 font-black text-slate-800 text-[12px] leading-tight">합계<span class="block text-[10px] font-bold text-slate-500">${sheet.rows.length}명</span></td>
+                        <td class="px-1 py-2 text-right font-black text-emerald-800 whitespace-nowrap">${sheet.totals.dues.toLocaleString()}</td>
+                        <td class="px-1 py-2 text-right font-black text-amber-700 whitespace-nowrap">${sheet.totals.other.toLocaleString()}</td>
+                        <td class="px-1 py-2 text-right font-black text-slate-900 whitespace-nowrap">${sheet.totals.total.toLocaleString()}</td>
+                        <td class="px-0.5 py-2 text-center text-[10px] text-slate-500 leading-tight">${sheet.target > 0 ? '완납' : '-'}</td>
                     </tr>
                     <tr class="bg-slate-50">
                         <td colspan="5" class="px-1.5 pb-2 text-center text-[11px] text-slate-600">${sheet.target > 0 ? `완납 기준 ${sheet.target.toLocaleString()}원` : '완납 기준액 미설정'}</td>

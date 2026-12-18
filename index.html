@@ -169,25 +169,55 @@
                     </h3>
                     <span class="text-[12px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full whitespace-nowrap">연회비</span>
                 </div>
-                <ul class="space-y-1.5 text-[15px]">
-                    <li class="flex items-center justify-between gap-2 rounded-xl bg-amber-50/80 border border-amber-100 px-3 py-2.5">
-                        <span class="font-bold text-slate-800">동기회장</span>
-                        <span class="text-[16px] font-black text-amber-900 whitespace-nowrap">2,000,000원</span>
-                    </li>
-                    <li class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-100 px-3 py-2.5">
-                        <span class="font-bold text-slate-700">수석부회장 <span class="text-[12px] font-medium text-slate-400">(추후 선임)</span></span>
-                        <span class="text-[16px] font-black text-slate-800 whitespace-nowrap">500,000원</span>
-                    </li>
-                    <li class="flex items-center justify-between gap-2 rounded-xl bg-emerald-50/70 border border-emerald-100 px-3 py-2.5">
-                        <span class="font-bold text-slate-800">골프회장</span>
-                        <span class="text-[16px] font-black text-emerald-900 whitespace-nowrap">500,000원</span>
-                    </li>
-                    <li class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-100 px-3 py-2.5">
-                        <span class="font-bold text-slate-700">동기(원우)</span>
-                        <span class="text-[16px] font-black text-slate-800 whitespace-nowrap">400,000원</span>
-                    </li>
-                </ul>
-                <p class="text-[13px] text-slate-500 leading-snug">※ 2027년 연회비는 위 기준 금액을 아래 입금 계좌로 납부해 주시면 됩니다.</p>
+                <!-- ① 전 원우 공통 연회비 -->
+                <div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-[15px] font-black text-emerald-900 leading-tight">전 원우 공통 연회비</div>
+                        <div class="text-[12px] font-medium text-emerald-800/80 leading-tight mt-1">원우·임원 모두 동일 적용</div>
+                    </div>
+                    <div class="text-[22px] font-black text-emerald-900 whitespace-nowrap tracking-tight leading-none">400,000원</div>
+                </div>
+                <!-- ② 임원 분담금 (연회비에 별도 추가) -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between gap-2 px-0.5">
+                        <span class="text-[15px] font-black text-slate-900">임원 분담금</span>
+                        <span class="text-[12px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full whitespace-nowrap">연회비에 별도 추가</span>
+                    </div>
+                    <ul class="space-y-1.5 text-[15px]">
+                        <li class="flex items-center justify-between gap-2 rounded-xl bg-amber-50/80 border border-amber-100 px-3 py-2.5">
+                            <div class="min-w-0">
+                                <span class="font-bold text-slate-800">동기회장</span>
+                                <span class="block text-[12px] font-medium text-slate-500 leading-tight mt-0.5">공통 40만 + 분담 200만</span>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span class="block text-[17px] font-black text-amber-900 whitespace-nowrap leading-tight">+ 2,000,000원</span>
+                                <span class="block text-[12px] font-bold text-slate-600 whitespace-nowrap leading-tight mt-0.5">합계 2,400,000원</span>
+                            </div>
+                        </li>
+                        <li class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-100 px-3 py-2.5">
+                            <div class="min-w-0">
+                                <span class="font-bold text-slate-700">수석부회장</span>
+                                <span class="text-[12px] font-medium text-slate-400">(추후 선임)</span>
+                                <span class="block text-[12px] font-medium text-slate-500 leading-tight mt-0.5">공통 40만 + 분담 50만</span>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span class="block text-[17px] font-black text-slate-800 whitespace-nowrap leading-tight">+ 500,000원</span>
+                                <span class="block text-[12px] font-bold text-slate-600 whitespace-nowrap leading-tight mt-0.5">합계 900,000원</span>
+                            </div>
+                        </li>
+                        <li class="flex items-center justify-between gap-2 rounded-xl bg-emerald-50/70 border border-emerald-100 px-3 py-2.5">
+                            <div class="min-w-0">
+                                <span class="font-bold text-slate-800">골프회장</span>
+                                <span class="block text-[12px] font-medium text-slate-500 leading-tight mt-0.5">공통 40만 + 분담 50만</span>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span class="block text-[17px] font-black text-emerald-900 whitespace-nowrap leading-tight">+ 500,000원</span>
+                                <span class="block text-[12px] font-bold text-slate-600 whitespace-nowrap leading-tight mt-0.5">합계 900,000원</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <p class="text-[13px] text-slate-500 leading-snug">※ 전 원우 공통 연회비는 400,000원이며, 임원진은 위 <b class="text-slate-700">분담금</b>이 별도로 더해진 <b class="text-slate-700">합계 금액</b>을 아래 입금 계좌로 납부해 주시면 됩니다.</p>
             </section>
             <!-- ★ 원우회 회비 입금 계좌 카드 (메인 '사업계획' 탭 전용 · 연회비 기준 안내 바로 아래) ★ -->
             <!-- 계좌 정보는 공개 코드에 두지 않고 Firebase(dhc_data/bankAccount)에서 불러와 표시합니다. -->
@@ -295,13 +325,13 @@
                 <!-- 연회비 기준액 설정은 관리자(총무) 모드 전용 -->
                 <div id="duesTargetAdminWrap" class="hidden space-y-1">
                     <div class="flex items-center gap-1.5 text-[13px] text-slate-600">
-                        <span class="font-bold text-slate-700 shrink-0">일반 원우 기준액</span>
+                        <span class="font-bold text-slate-700 shrink-0">공통 연회비</span>
                         <input id="duesTargetInput" type="text" inputmode="numeric" oninput="formatCurrencyInput(this)"
                                onchange="saveDuesTarget(this)" placeholder="400,000"
                                class="w-[96px] border border-slate-200 rounded-lg px-2 py-1.5 text-[13px] font-bold text-emerald-800 text-right focus:outline-none focus:border-emerald-600">
                         <span class="font-bold text-slate-600">원</span>
                     </div>
-                    <p class="text-[12px] text-slate-500 leading-snug">일반 동기회비 기본값입니다(비우거나 0이면 400,000원). 동기회장 200만·골프회장 50만은 직책별로 자동 적용됩니다.</p>
+                    <p class="text-[12px] text-slate-500 leading-snug">전 원우 공통 연회비 기본값입니다(비우거나 0이면 400,000원). 여기에 직책별 분담금(동기회장 200만·골프회장 50만)이 별도로 더해집니다.</p>
                 </div>
                 <div class="-mx-2.5">
                     <table class="w-full table-fixed text-[14px] border-collapse">
@@ -328,7 +358,7 @@
                 <div id="duesExternalBox" class="hidden"></div>
                 <p class="text-[12px] text-slate-500 leading-relaxed border-t border-slate-100 pt-2.5">
                     ※ 성명 아래 배지는 직책, 작은 날짜는 최근 입금일입니다.<br>
-                    ※ 정기회비 아래 <b class="text-slate-600">기준 ○만</b>은 그 원우가 내야 할 2027년 연회비 기준액입니다(동기회장 200만 · 골프회장 50만 · 일반 원우 40만).<br>
+                    ※ 정기회비 아래 <b class="text-slate-600">기준 ○만</b>은 그 원우가 내야 할 2027년 연회비 기준액입니다(전 원우 공통 40만 + 임원 분담금: 동기회장 200만 · 골프회장 50만).<br>
                     ※ 입금자명에 원우 성명이 들어 있으면 자동으로 그 원우에게 합산합니다. 명부에 없는 이름은 위 ‘명부 외 입금·찬조’에 따로 모았습니다.
                 </p>
                 </div>
@@ -872,16 +902,17 @@
         // ★ 회비 내역 시트 기준액 (localStorage + 클라우드 dhc_data/duesTarget) ★
         //   duesTarget 은 '일반 동기(원우)' 기본 회비입니다. 0이거나 비어 있으면 DEFAULT_DUES_BASE(400,000원)를 씁니다.
         let duesTarget = Number(String(localStorage.getItem("dhc_dues_target_2027") || "0").replace(/[^0-9]/g, "")) || 0;
-        // ★ 2027년 연회비 기준: 일반 원우 40만, 직책별 개인 기준액(동기회장 200만 · 골프회장 50만) ★
-        //  - 원우 명부는 Firebase에서만 불러오므로, 직책·기준액은 성명으로 매칭합니다.
-        //  - amount 가 없는 직책은 일반 원우 기준액(duesTarget, 기본 400,000원)을 그대로 따릅니다.
+        // ★ 2027년 연회비 기준: 전 원우 공통 연회비(기본 40만) + 직책별 임원 분담금(동기회장 +200만 · 골프회장 +50만) ★
+        //  - 원우 명부는 Firebase에서만 불러오므로, 직책·분담금은 성명으로 매칭합니다.
+        //  - extraAmount 가 없는 직책은 전 원우 공통 연회비(duesTarget, 기본 400,000원)만 냅니다.
         //  - 수석부회장처럼 나중에 선임되는 직책은 Firebase dhc_data/duesRoleOverrides 에
-        //    { "성명": { "role": "수석부회장", "badge": "수석부회장", "amount": 500000 } }
-        //    형태로 넣으면 코드를 고치지 않고 바로 반영됩니다.
+        //    { "성명": { "role": "수석부회장", "badge": "수석부회장", "extraAmount": 500000 } }
+        //    형태로 넣으면 공통 연회비에 분담금이 더해져 바로 반영됩니다.
+        //    (예전에 쓰던 { "amount": 절대 기준액 } 형태도 하위 호환으로 계속 읽습니다.)
         const DEFAULT_DUES_BASE = 400000;
         const DUES_ROLE_DEFAULTS = {
-            "이정영": { role: "동기회장", badge: "동기회장", amount: 2000000, badgeClass: "bg-amber-100 text-amber-900" },
-            "안명숙": { role: "골프회장", badge: "골프회장", amount: 500000, badgeClass: "bg-emerald-100 text-emerald-900" },
+            "이정영": { role: "동기회장", badge: "동기회장", extraAmount: 2000000, badgeClass: "bg-amber-100 text-amber-900" },
+            "안명숙": { role: "골프회장", badge: "골프회장", extraAmount: 500000, badgeClass: "bg-emerald-100 text-emerald-900" },
             "이명욱": { role: "사무총장", badge: "사무총장", badgeClass: "bg-sky-100 text-sky-900" },
             "서혜영": { role: "기획·홍보국장", badge: "기획·홍보", badgeClass: "bg-sky-100 text-sky-900" },
             "윤명숙": { role: "재무국장", badge: "재무국장", badgeClass: "bg-sky-100 text-sky-900" },
@@ -3148,7 +3179,7 @@ function downloadAllReceipts() {
             // 관리자 입력칸(duesTarget)이 0이거나 비어 있으면 일반 동기회비 기본값 400,000원을 씁니다.
             return Number(duesTarget || 0) > 0 ? Number(duesTarget) : DEFAULT_DUES_BASE;
         }
-        // 성명으로 직책·개인 기준액을 찾습니다. (기본값 표 위에 Firebase 오버라이드가 있으면 덮어씀)
+        // 성명으로 직책·분담금을 찾습니다. (기본값 표 위에 Firebase 오버라이드가 있으면 덮어씀)
         function duesRoleInfo(name) {
             const key = normalizeName(name);
             if (!key) return null;
@@ -3160,15 +3191,39 @@ function downloadAllReceipts() {
                     const v = map[k];
                     if (!v || typeof v !== "object") return;
                     info = Object.assign({}, info || {}, v);
+                    // extraAmount(분담금)와 amount(예전 절대 기준액) 중 한쪽만 지정해도 이전 정의가 남지 않게 정리
+                    if (v.extraAmount !== undefined && v.amount === undefined) delete info.amount;
+                    if (v.amount !== undefined && v.extraAmount === undefined) delete info.extraAmount;
                 });
             });
             return info;
         }
-        // 2000000 → "200만", 500000 → "50만", 400000 → "40만" (만 단위가 안 맞으면 금액 그대로)
+        function hasDuesExtraAmount(roleInfo) {
+            if (!roleInfo) return false;
+            const v = roleInfo.extraAmount;
+            return v !== undefined && v !== null && v !== "" && !isNaN(Number(v));
+        }
+        // 개인 기준액 = 공통 연회비 + 분담금(extraAmount). 예전 amount 오버라이드가 오면 절대 기준액으로 하위 호환.
+        function duesBaseAmountFor(roleInfo, target) {
+            if (roleInfo) {
+                if (hasDuesExtraAmount(roleInfo)) return Number(target) + Number(roleInfo.extraAmount);
+                if (Number(roleInfo.amount) > 0) return Number(roleInfo.amount);
+            }
+            return Number(target);
+        }
+        // 400000 → "40만", 2000000 → "200만" (만 단위가 안 맞으면 금액 그대로)
         function formatDuesBaseShort(amount) {
             const n = Number(amount || 0);
             if (n >= 10000 && n % 10000 === 0) return (n / 10000).toLocaleString() + "만";
             return n.toLocaleString() + "원";
+        }
+        // "40+분담200" 처럼 공통 연회비(만) + 분담금(만)을 짧게 표기
+        function formatDuesExtraHint(baseAmount, extraAmount) {
+            const b = Number(baseAmount || 0), e = Number(extraAmount || 0);
+            if (b >= 10000 && e >= 10000 && b % 10000 === 0 && e % 10000 === 0) {
+                return `${b / 10000}+분담${e / 10000}`;
+            }
+            return `분담 +${e.toLocaleString()}`;
         }
         function saveDuesTarget(input) {
             if (!isAdminLoggedIn) return;
@@ -3204,11 +3259,12 @@ function downloadAllReceipts() {
             // 회비 납부 대상은 원우만: 김영숙 원장님(고유번호 0 또는 성명 '김영숙')은 제외합니다.
             // (원우 주소록 MEMBERS_MASTER_DATA 자체는 그대로 유지)
             const duesMembers = members.filter(m => !(toMemberNo(m.no) === 0 || String(m.name || "").trim() === "김영숙"));
-            // 기본 회비(일반 원우). 직책별 기준액이 있는 원우는 각자 금액을 따로 씁니다.
+            // 공통 연회비(전 원우). 직책별 분담금(extraAmount)이 있는 원우는 공통 연회비 + 분담금이 그 원우의 개인 기준액이 됩니다.
             const target = duesTargetAmount();
             const rows = duesMembers.map(m => {
                 const roleInfo = duesRoleInfo(m.name);
-                const baseAmount = (roleInfo && Number(roleInfo.amount) > 0) ? Number(roleInfo.amount) : target;
+                const baseAmount = duesBaseAmountFor(roleInfo, target);
+                const extraAmount = hasDuesExtraAmount(roleInfo) ? Number(roleInfo.extraAmount) : 0;
                 return {
                     no: toMemberNo(m.no),
                     name: m.name || "",
@@ -3218,6 +3274,7 @@ function downloadAllReceipts() {
                     roleBadge: roleInfo ? (roleInfo.badge || roleInfo.role || "") : "",
                     roleBadgeClass: (roleInfo && roleInfo.badgeClass) ? roleInfo.badgeClass : "bg-slate-100 text-slate-600",
                     baseAmount,
+                    extraAmount,
                     dues: 0, other: 0, total: 0, lastDate: "", count: 0,
                     lastIncomes: []
                 };
@@ -3311,21 +3368,22 @@ function downloadAllReceipts() {
             const label = (status === "일부" && pct > 0) ? `일부 ${pct}%` : status;
             return `<span class="inline-block px-0.5 py-0.5 rounded-md text-[12px] font-black leading-tight ${cls}">${label}</span>`;
         }
-        // 합계 아래 한 줄: 기준액이 다른 직책과 일반 원우 기준을 요약합니다.
+        // 합계 아래 한 줄: 공통 연회비와 직책별 분담금을 요약합니다.
+        // 예: 완납 기준 · 공통 연회비 40만 (+분담금: 동기회장 200만 · 골프회장 50만)
         function duesBaseSummaryText(sheet) {
-            const specials = [];
+            const extras = [];
             const seen = {};
             sheet.rows.forEach(r => {
-                if (r.baseAmount === sheet.target) return;
-                const key = r.baseAmount + "|" + (r.roleBadge || r.name);
+                if (!(r.extraAmount > 0)) return;
+                const key = (r.roleBadge || r.name);
                 if (seen[key]) return;
                 seen[key] = true;
-                specials.push({ label: `${r.roleBadge || r.name} ${formatDuesBaseShort(r.baseAmount)}`, amount: r.baseAmount });
+                extras.push({ label: `${r.roleBadge || r.name} ${formatDuesBaseShort(r.extraAmount)}`, amount: r.extraAmount });
             });
-            specials.sort((a, b) => b.amount - a.amount);
-            const parts = specials.map(s => s.label);
-            parts.push(`일반 원우 ${formatDuesBaseShort(sheet.target)}`);
-            return `완납 기준 · ${parts.join(" · ")}`;
+            extras.sort((a, b) => b.amount - a.amount);
+            const base = `완납 기준 · 공통 연회비 ${formatDuesBaseShort(sheet.target)}`;
+            if (extras.length === 0) return base;
+            return `${base} (+분담금: ${extras.map(s => s.label).join(" · ")})`;
         }
         function renderDuesSheet() {
             const body = document.getElementById("duesSheetTbody");
@@ -3364,7 +3422,7 @@ function downloadAllReceipts() {
                         <td class="px-0.5 py-2 font-bold text-[14px] text-slate-900 overflow-hidden leading-tight">
                             <span class="block truncate">${row.name}</span>${row.roleBadge ? `<span class="inline-block mt-0.5 px-0.5 py-px rounded text-[11px] font-black leading-tight whitespace-nowrap ${row.roleBadgeClass}">${row.roleBadge}</span>` : ''}${row.lastDate ? `<span class="block text-[11px] font-medium text-slate-400 leading-tight whitespace-nowrap">${String(row.lastDate).slice(5)}</span>` : ''}
                         </td>
-                        <td class="px-0.5 py-2 text-right font-bold text-emerald-800 whitespace-nowrap overflow-hidden text-ellipsis text-[14px] tracking-tight leading-tight">${row.dues ? row.dues.toLocaleString() : '-'}<span class="block text-[12px] font-medium text-slate-500 tracking-normal leading-tight">기준 ${formatDuesBaseShort(row.baseAmount)}</span></td>
+                        <td class="px-0.5 py-2 text-right font-bold text-emerald-800 whitespace-nowrap overflow-hidden text-ellipsis text-[14px] tracking-tight leading-tight">${row.dues ? row.dues.toLocaleString() : '-'}<span class="block text-[12px] font-medium text-slate-500 tracking-normal leading-tight">기준 ${formatDuesBaseShort(row.baseAmount)}</span>${row.extraAmount > 0 ? `<span class="block text-[10px] font-medium text-slate-400 tracking-normal leading-tight whitespace-nowrap">${formatDuesExtraHint(sheet.target, row.extraAmount)}</span>` : ''}</td>
                         <td class="px-0.5 py-2 text-right font-bold text-amber-700 whitespace-nowrap overflow-hidden text-ellipsis text-[14px] tracking-tight leading-tight">${row.other ? row.other.toLocaleString() : '-'}</td>
                         <td class="px-0.5 py-2 text-right font-black text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis text-[14px] tracking-tight leading-tight">${row.total ? row.total.toLocaleString() : '-'}</td>
                         <td class="px-0.5 py-2 text-center whitespace-nowrap">${duesStatusChip(row.status, row.progressPct)}</td>

@@ -3399,7 +3399,7 @@ function downloadAllReceipts() {
                         </td>
                         <td class="px-0.5 py-2 text-right font-bold text-emerald-800 whitespace-nowrap overflow-hidden text-ellipsis text-[15px] tracking-tight leading-tight">${row.dues ? row.dues.toLocaleString() : '-'}<span class="block text-[13px] font-medium text-slate-600 tracking-normal leading-tight">기준 ${formatDuesBaseShort(row.baseAmount)}</span></td>
                         <td class="px-0.5 py-2 text-right font-bold text-amber-700 whitespace-nowrap overflow-hidden text-ellipsis text-[15px] tracking-tight leading-tight">${row.other ? row.other.toLocaleString() : '-'}</td>
-                        <td class="px-0.5 py-2 text-right font-black text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis text-[15px] tracking-tight leading-tight">${row.total ? row.total.toLocaleString() : '-'}</td>
+                        <td class="px-0.5 py-2 text-right font-bold text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis text-[15px] tracking-tight leading-tight">${row.total ? row.total.toLocaleString() : '-'}</td>
                         <td class="px-0.5 py-2 text-center whitespace-nowrap">${duesStatusChip(row.status, row.progressPct)}</td>
                     </tr>`).join("");
             }

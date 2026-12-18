@@ -231,7 +231,7 @@
                     <button onclick="setDuesFilter('all')" id="duesChip-all" class="filter-chip-active px-3 py-1.5 rounded-xl text-[13px] font-bold border border-slate-300 whitespace-nowrap">전체</button>
                     <button onclick="setDuesFilter('paid')" id="duesChip-paid" class="px-3 py-1.5 rounded-xl text-[13px] font-bold border border-slate-300 bg-white text-slate-600 whitespace-nowrap">납부</button>
                     <button onclick="setDuesFilter('unpaid')" id="duesChip-unpaid" class="px-3 py-1.5 rounded-xl text-[13px] font-bold border border-slate-300 bg-white text-slate-600 whitespace-nowrap">미납</button>
-                    <input id="duesSearchInput" type="text" oninput="renderDuesSheet()" placeholder="성명·회사 검색"
+                    <input id="duesSearchInput" type="text" oninput="renderDuesSheet()" placeholder="성명 검색"
                            class="flex-1 min-w-[88px] border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 text-[13px] font-medium focus:outline-none focus:border-emerald-600">
                     <button onclick="downloadDuesCsv()" class="bg-emerald-800 hover:bg-emerald-900 text-white font-bold px-3 py-2 rounded-xl text-[13px] whitespace-nowrap shadow-xs">
                         <i class="fa-solid fa-download mr-0.5"></i> 엑셀(CSV) 저장
@@ -248,18 +248,22 @@
                     </div>
                     <p class="text-[12px] text-slate-500 leading-snug">넣으면 완납/일부/미납으로 표시합니다 (비우면 납부/미납).</p>
                 </div>
-                <div class="overflow-x-auto -mx-1 px-1">
-                    <table class="w-full text-[13px] border-collapse min-w-[660px]">
+                <div>
+                    <table class="w-full table-fixed text-[12px] border-collapse">
+                        <colgroup>
+                            <col class="w-[21%]">
+                            <col class="w-[21%]">
+                            <col class="w-[19%]">
+                            <col class="w-[20%]">
+                            <col class="w-[19%]">
+                        </colgroup>
                         <thead>
                             <tr class="bg-slate-100 text-slate-700">
-                                <th class="px-2 py-2.5 font-bold text-center rounded-l-lg">번호</th>
-                                <th class="px-2 py-2.5 font-bold text-left">성명</th>
-                                <th class="px-2 py-2.5 font-bold text-left">직책/회사</th>
-                                <th class="px-2 py-2.5 font-bold text-right">정기회비</th>
-                                <th class="px-2 py-2.5 font-bold text-right">찬조/기타</th>
-                                <th class="px-2 py-2.5 font-bold text-right">합계</th>
-                                <th class="px-2 py-2.5 font-bold text-center">최근 입금일</th>
-                                <th class="px-2 py-2.5 font-bold text-center rounded-r-lg">상태</th>
+                                <th class="px-1.5 py-2 font-bold text-left rounded-l-lg whitespace-nowrap">성명</th>
+                                <th class="px-1.5 py-2 font-bold text-right whitespace-nowrap">정기회비</th>
+                                <th class="px-1.5 py-2 font-bold text-right whitespace-nowrap">찬조</th>
+                                <th class="px-1.5 py-2 font-bold text-right whitespace-nowrap">합계</th>
+                                <th class="px-1 py-2 font-bold text-center rounded-r-lg whitespace-nowrap">상태</th>
                             </tr>
                         </thead>
                         <tbody id="duesSheetTbody"></tbody>
@@ -268,7 +272,7 @@
                 </div>
                 <div id="duesExternalBox" class="hidden"></div>
                 <p class="text-[12px] text-slate-500 leading-relaxed border-t border-slate-100 pt-2.5">
-                    ← 표를 옆으로 넘기면 <b class="text-slate-700">합계·최근 입금일·상태</b>까지 보입니다.<br>
+                    ※ 성명 아래 작은 날짜는 최근 입금일입니다.<br>
                     ※ 입금자명에 원우 성명이 들어 있으면 자동으로 그 원우에게 합산합니다. 명부에 없는 이름은 위 ‘명부 외 입금·찬조’에 따로 모았습니다.
                 </p>
                 </div>
@@ -3023,7 +3027,7 @@ function downloadAllReceipts() {
                 "미납": "bg-slate-100 text-slate-500"
             };
             const cls = map[status] || "bg-slate-100 text-slate-500";
-            return `<span class="inline-block px-2 py-0.5 rounded-md text-[12px] font-black ${cls}">${status}</span>`;
+            return `<span class="inline-block px-1.5 py-0.5 rounded-md text-[11px] font-black ${cls}">${status}</span>`;
         }
         function renderDuesSheet() {
             const body = document.getElementById("duesSheetTbody");
@@ -3048,35 +3052,35 @@ function downloadAllReceipts() {
             const visible = sheet.rows.filter(r => {
                 if (currentDuesFilter === "paid" && !(r.dues > 0)) return false;
                 if (currentDuesFilter === "unpaid" && r.dues > 0) return false;
-                if (q && normalizeName(r.name).indexOf(q) < 0 && normalizeName(r.company).indexOf(q) < 0) return false;
+                if (q && normalizeName(r.name).indexOf(q) < 0) return false;
                 return true;
             });
 
             if (sheet.rows.length === 0) {
-                body.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">원우 명부를 불러오는 중입니다.<br>명부가 비어 있으면 Firebase dhc_data/members 를 확인해 주세요.</td></tr>`;
+                body.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">원우 명부를 불러오는 중입니다.<br>명부가 비어 있으면 Firebase dhc_data/members 를 확인해 주세요.</td></tr>`;
             } else if (visible.length === 0) {
-                body.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">조건에 맞는 원우가 없습니다.</td></tr>`;
+                body.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">조건에 맞는 원우가 없습니다.</td></tr>`;
             } else {
                 body.innerHTML = visible.map(row => `
                     <tr class="border-b border-slate-100">
-                        <td class="px-2 py-2 text-center text-slate-500">${row.no === null ? '' : row.no}</td>
-                        <td class="px-2 py-2 font-bold text-slate-900 whitespace-nowrap">${row.name}</td>
-                        <td class="px-2 py-2 text-slate-600"><div class="truncate max-w-[132px]">${row.position}${row.company ? ' · ' + row.company : ''}</div></td>
-                        <td class="px-2 py-2 text-right font-bold text-emerald-800 whitespace-nowrap">${row.dues ? row.dues.toLocaleString() : '-'}</td>
-                        <td class="px-2 py-2 text-right font-bold text-amber-700 whitespace-nowrap">${row.other ? row.other.toLocaleString() : '-'}</td>
-                        <td class="px-2 py-2 text-right font-black text-slate-900 whitespace-nowrap">${row.total ? row.total.toLocaleString() : '-'}</td>
-                        <td class="px-2 py-2 text-center text-slate-600 whitespace-nowrap">${row.lastDate || '-'}</td>
-                        <td class="px-2 py-2 text-center whitespace-nowrap">${duesStatusChip(row.status)}</td>
+                        <td class="px-1.5 py-2 font-bold text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis">${row.name}${row.lastDate ? `<span class="block text-[10px] font-medium text-slate-400 leading-tight">${String(row.lastDate).slice(5)}</span>` : ''}</td>
+                        <td class="px-1.5 py-2 text-right font-bold text-emerald-800 whitespace-nowrap tabular-nums">${row.dues ? row.dues.toLocaleString() : '-'}</td>
+                        <td class="px-1.5 py-2 text-right font-bold text-amber-700 whitespace-nowrap tabular-nums">${row.other ? row.other.toLocaleString() : '-'}</td>
+                        <td class="px-1.5 py-2 text-right font-black text-slate-900 whitespace-nowrap tabular-nums">${row.total ? row.total.toLocaleString() : '-'}</td>
+                        <td class="px-1 py-2 text-center whitespace-nowrap">${duesStatusChip(row.status)}</td>
                     </tr>`).join("");
             }
             if (foot) {
                 foot.innerHTML = sheet.rows.length === 0 ? "" : `
                     <tr class="bg-slate-50 border-t-2 border-slate-200">
-                        <td colspan="3" class="px-2 py-2.5 font-black text-slate-800">합계 (원우 ${sheet.rows.length}명)</td>
-                        <td class="px-2 py-2.5 text-right font-black text-emerald-800 whitespace-nowrap">${sheet.totals.dues.toLocaleString()}</td>
-                        <td class="px-2 py-2.5 text-right font-black text-amber-700 whitespace-nowrap">${sheet.totals.other.toLocaleString()}</td>
-                        <td class="px-2 py-2.5 text-right font-black text-slate-900 whitespace-nowrap">${sheet.totals.total.toLocaleString()}</td>
-                        <td colspan="2" class="px-2 py-2.5 text-center text-[12px] text-slate-600">상태: ${sheet.target > 0 ? `완납 기준 ${sheet.target.toLocaleString()}원` : '기준액 미설정'}</td>
+                        <td class="px-1.5 py-2 font-black text-slate-800 text-[12px] leading-tight">합계<span class="block text-[10px] font-bold text-slate-500">${sheet.rows.length}명</span></td>
+                        <td class="px-1.5 py-2 text-right font-black text-emerald-800 whitespace-nowrap tabular-nums">${sheet.totals.dues.toLocaleString()}</td>
+                        <td class="px-1.5 py-2 text-right font-black text-amber-700 whitespace-nowrap tabular-nums">${sheet.totals.other.toLocaleString()}</td>
+                        <td class="px-1.5 py-2 text-right font-black text-slate-900 whitespace-nowrap tabular-nums">${sheet.totals.total.toLocaleString()}</td>
+                        <td class="px-1 py-2 text-center text-[10px] text-slate-500 leading-tight">${sheet.target > 0 ? '완납' : '-'}</td>
+                    </tr>
+                    <tr class="bg-slate-50">
+                        <td colspan="5" class="px-1.5 pb-2 text-center text-[11px] text-slate-600">${sheet.target > 0 ? `완납 기준 ${sheet.target.toLocaleString()}원` : '완납 기준액 미설정'}</td>
                     </tr>`;
             }
             if (externalBox) {
@@ -3118,17 +3122,17 @@ function downloadAllReceipts() {
                 alert("원우 명부를 불러온 뒤에 저장할 수 있습니다.");
                 return;
             }
-            const lines = [["번호", "성명", "직책", "회사", "정기회비", "찬조/기타", "합계", "최근입금일", "상태"]];
+            const lines = [["성명", "정기회비", "찬조/기타", "합계", "최근 입금일", "상태"]];
             sheet.rows.forEach(r => lines.push([
-                r.no === null ? "" : r.no, r.name, r.position, r.company,
-                r.dues, r.other, r.total, r.lastDate, r.status
+                r.name, r.dues, r.other, r.total, r.lastDate, r.status
             ]));
-            lines.push(["", "합계", "", "", sheet.totals.dues, sheet.totals.other, sheet.totals.total, "", ""]);
+            lines.push(["합계", sheet.totals.dues, sheet.totals.other, sheet.totals.total, "", ""]);
             if (sheet.external.length > 0) {
                 lines.push([]);
-                lines.push(["명부 외 입금·찬조", "입금자명", "", "", "정기회비", "찬조/기타", "합계", "최근입금일", "비고"]);
+                lines.push(["명부 외 입금·찬조"]);
+                lines.push(["입금자명", "정기회비", "찬조/기타", "합계", "최근 입금일", "비고"]);
                 sheet.external.forEach(ex => lines.push([
-                    "", ex.sender, "", "", ex.dues, ex.other, ex.total, ex.lastDate,
+                    ex.sender, ex.dues, ex.other, ex.total, ex.lastDate,
                     ex.goods > 0 ? `물품 찬조 ${ex.goods}건` : ""
                 ]));
             }

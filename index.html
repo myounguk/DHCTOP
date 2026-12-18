@@ -429,25 +429,25 @@
                         + 지출 기록 저장 및 총예산 반영
                     </button>
                 </div>
-                <!-- 관리자 도구 3: 해당년도 세입·세출 총괄표 -->
-                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
+                <!-- 관리자 도구 3: 9대 수입지출현황 (연도 자동 표기) -->
+                <div id="carryoverSection" class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
                     <div class="flex justify-between items-center border-b pb-2.5">
                         <h3 class="text-base font-black text-slate-900 flex items-center gap-1.5 tracking-tight">
-                            <i class="fa-solid fa-coins text-amber-500"></i> 해당년도 세입·세출 총괄표
+                            <i class="fa-solid fa-coins text-amber-500"></i> <span id="carryoverCardTitle">2026년 9대 수입지출현황</span>
                         </h3>
                         <button onclick="openCarryoverModal()" class="text-[13px] bg-slate-900 text-white px-3 py-1.5 rounded-lg font-bold shadow-xs">수정</button>
                     </div>
                     <div class="space-y-2 text-[13px]">
                         <div class="p-3 bg-slate-50 rounded-xl flex justify-between items-center gap-2">
-                            <span class="text-slate-700 font-bold">해당년도 1일 총잔액</span>
+                            <span id="carryoverLabel1" class="text-slate-700 font-bold">2026년 12월 1일 총잔액</span>
                             <span id="viewCarryVal1" class="font-black text-slate-900 text-[17px] whitespace-nowrap">0원</span>
                         </div>
                         <div class="p-3 bg-rose-50/50 rounded-xl flex justify-between items-center gap-2">
-                            <span class="text-rose-700 font-bold">해당년도 이취임식</span>
+                            <span id="carryoverLabel2" class="text-rose-700 font-bold">2026년 이취임식</span>
                             <span id="viewCarryVal2" class="font-black text-rose-600 text-[17px] whitespace-nowrap">0원</span>
                         </div>
                         <div class="p-3 bg-emerald-50 rounded-xl flex justify-between items-center gap-2">
-                            <span class="text-emerald-800 font-bold">해당년도 통장 현 잔고</span>
+                            <span id="carryoverLabel3" class="text-emerald-800 font-bold">2026년 통장 현 잔고</span>
                             <span id="viewCarryVal3" class="font-black text-emerald-800 text-[17px] whitespace-nowrap">0원</span>
                         </div>
                     </div>
@@ -649,25 +649,25 @@
             </div>
         </div>
     </div>
-    <!-- 모달 3: 해당년도 세입·세출 총괄표 수정 모달 -->
+    <!-- 모달 3: 9대 수입지출현황 수정 모달 -->
     <div id="carryoverModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 text-xs">
             <div class="flex justify-between items-center border-b pb-2">
-                <h3 class="font-bold text-slate-900 text-sm">해당년도 세입·세출 총괄표 수정</h3>
+                <h3 id="carryoverModalTitle" class="font-bold text-slate-900 text-sm">2026년 9대 수입지출현황 수정</h3>
                 <button onclick="closeCarryoverModal()" class="text-slate-400 text-xl">&times;</button>
             </div>
             <div>
-                <label class="text-slate-500 block mb-1">해당년도 1일 총잔액</label>
+                <label id="carryoverModalLabel1" class="text-slate-500 block mb-1">2026년 12월 1일 총잔액</label>
                 <input type="text" inputmode="numeric" id="modalCarry1" class="w-full border rounded-xl p-2.5 font-bold" 
                        placeholder="예: 5,000,000" oninput="handleCarryoverInput(this)">
             </div>
             <div>
-                <label class="text-slate-500 block mb-1">해당년도 이취임식</label>
+                <label id="carryoverModalLabel2" class="text-slate-500 block mb-1">2026년 이취임식</label>
                 <input type="text" inputmode="numeric" id="modalCarry2" class="w-full border rounded-xl p-2.5 font-bold text-rose-600" 
                        placeholder="예: 1,500,000" oninput="handleCarryoverInput(this)">
             </div>
             <div>
-                <label class="text-slate-500 block mb-1">해당년도 통장 현 잔고 (자동 계산)</label>
+                <label id="carryoverModalLabel3" class="text-slate-500 block mb-1">2026년 통장 현 잔고 (자동 계산)</label>
                 <input type="text" id="modalCarry3" class="w-full border rounded-xl p-2.5 font-bold text-emerald-800 bg-slate-50" readonly>
             </div>
             <p class="text-[11px] text-slate-400 leading-relaxed">관리자 참고·정산용입니다. 이취임식 지출 등록/삭제 시 자동 반영됩니다.</p>
@@ -859,6 +859,8 @@
             { id: 14, quarter: "Q4", month: "예비", tag: "예비비", program: "예 비 비", budget: 600000, spent: 0, desc: "경조사 지원 및 예비 집행금" }
         ];
 
+        // 9대 수입지출현황 카드·모달의 연도 표기: 현재 연도를 자동 반영(해가 바뀌면 2027년…으로 변경)
+        const curYear = new Date().getFullYear();
         let budgetPlans = JSON.parse(localStorage.getItem("dhc_budget_plans_2027")) || DEFAULT_BUDGET_PLANS;
         let carryoverData = JSON.parse(localStorage.getItem("dhc_carryover_2027")) || { carry1: 0, carry2: 0, carry3: 0 };
         let incomeRecords = JSON.parse(localStorage.getItem("dhc_income_records_2027")) || [];
@@ -1816,7 +1818,23 @@
         }
 
         // ================= 이월금 관리 =================
+        // 카드·수정 모달의 '9대 수입지출현황' 연도 표기를 현재 연도(curYear)로 갱신합니다.
+        function applyCarryoverYearLabels() {
+            const setText = (id, text) => {
+                const el = document.getElementById(id);
+                if (el) el.innerText = text;
+            };
+            setText("carryoverCardTitle", `${curYear}년 9대 수입지출현황`);
+            setText("carryoverLabel1", `${curYear}년 12월 1일 총잔액`);
+            setText("carryoverLabel2", `${curYear}년 이취임식`);
+            setText("carryoverLabel3", `${curYear}년 통장 현 잔고`);
+            setText("carryoverModalTitle", `${curYear}년 9대 수입지출현황 수정`);
+            setText("carryoverModalLabel1", `${curYear}년 12월 1일 총잔액`);
+            setText("carryoverModalLabel2", `${curYear}년 이취임식`);
+            setText("carryoverModalLabel3", `${curYear}년 통장 현 잔고 (자동 계산)`);
+        }
         function renderCarryoverView() {
+            applyCarryoverYearLabels();
             const c1 = parseCurrency(carryoverData.carry1);
             const c2 = parseCurrency(carryoverData.carry2);
             const c3 = parseCurrency(carryoverData.carry3);
@@ -1852,6 +1870,7 @@
         }
 
         function openCarryoverModal() {
+            applyCarryoverYearLabels();
             // 열 때 26년 12월 지출 합계를 먼저 반영해 최신 값으로 채웁니다.
             syncDec2026Carryover();
             const c1 = parseCurrency(carryoverData.carry1);
@@ -1895,7 +1914,7 @@
             // 클라우드 저장 실행
             const isSuccess = await saveDataToCloud();
             if (isSuccess) {
-                alert("해당년도 세입·세출 총괄표가 클라우드에 저장되었습니다. (관리자 참고·정산용)");
+                alert(`${curYear}년 9대 수입지출현황이 클라우드에 저장되었습니다. (관리자 참고·정산용)`);
             }
         }
 

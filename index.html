@@ -335,195 +335,195 @@
                 </p>
                 </div>
             </div>
-        </section>
-        <!-- ================= [관리자 전용 패널] ================= -->
-        <section id="adminOnlySection" class="hidden space-y-4 pt-2">
-            
-            <!-- 관리자 도구 1: 회비/입금 등록 -->
-            <div class="bg-white rounded-3xl p-5 shadow-sm border-2 border-emerald-500">
-                <div class="flex justify-between items-center mb-3">
-                    <h2 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                        <span class="bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full text-[10px] font-black">총무 전용</span>
-                        <span>💰 회비 / 입금 등록</span>
-                    </h2>
-                    <span class="text-[10px] text-slate-400">통장 입금 시 등록</span>
-                </div>
-                <div class="space-y-2 text-xs">
-                    <div class="grid grid-cols-2 gap-2">
-                        <input type="text" id="incomeSender" placeholder="입금자명 (예: 홍길동)" class="border rounded-xl p-2.5 font-bold">
-                        <select id="incomeCategory" class="border rounded-xl p-2.5 bg-slate-50 font-medium">
-                            <option value="정기회비">정기회비</option>
-                            <option value="특별찬조금">특별찬조금</option>
-                            <option value="행사참가비">행사참가비</option>
-                            <option value="전년도이월금">전년도이월금</option>
-                            <option value="기타입금">기타입금</option>
-                        </select>
+            <!-- ================= [관리자 전용 패널] ================= -->
+            <section id="adminOnlySection" class="hidden space-y-4 pt-2">
+                
+                <!-- 관리자 도구 1: 회비/입금 등록 -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border-2 border-emerald-500">
+                    <div class="flex justify-between items-center mb-3">
+                        <h2 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                            <span class="bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full text-[10px] font-black">총무 전용</span>
+                            <span>💰 회비 / 입금 등록</span>
+                        </h2>
+                        <span class="text-[10px] text-slate-400">통장 입금 시 등록</span>
                     </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <input type="text" inputmode="numeric" id="incomeAmount" placeholder="입금 금액 (원) · 물품은 비움" 
-                               class="border rounded-xl p-2.5 font-bold text-emerald-800" oninput="formatCurrencyInput(this)">
-                        <input type="date" id="incomeDate" class="border rounded-xl p-2.5 bg-slate-50 font-medium">
-                    </div>
-                    <p class="text-[10px] text-slate-400 leading-relaxed">
-                        ※ 화환·꽃바구니·선물 같은 <b class="text-amber-700">물품 찬조</b>는 금액을 비우고 <b class="text-slate-600">연결 행사</b>나 <b class="text-slate-600">비고</b>를 적으면 그대로 저장됩니다. (현금 합계에는 잡히지 않습니다)
-                    </p>
-                    <div>
-                        <label class="text-[10px] text-slate-400 font-bold block mb-1">연결 행사 (선택) — 찬조·행사 입금이면 골라주세요</label>
-                        <select id="incomePlanId" class="w-full border rounded-xl p-2.5 bg-slate-50 font-medium">
-                            <option value="">연결 안 함 (일반 회비)</option>
-                        </select>
-                    </div>
-                    <input type="text" id="incomeMemo" placeholder="비고 / 메모 (선택사항)" class="w-full border rounded-xl p-2.5">
-                </div>
-                <button onclick="addIncomeRecord()" class="mt-3 w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-xs shadow-sm transition">
-                    + 입금 내역 저장 및 전 기기 실시간 동기화
-                </button>
-            </div>
-            <!-- 관리자 도구 2: 행사 지출 등록 (AI 영수증 연동) -->
-            <div class="bg-white rounded-3xl p-5 shadow-sm border-2 border-amber-400">
-                <div class="flex justify-between items-center mb-3">
-                    <h2 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                        <span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full text-[10px] font-black">총무 전용</span>
-                        <span>🧾 행사 지출 등록 (AI 영수증 연동)</span>
-                    </h2>
-                    <button onclick="openConfigModal()" class="text-[11px] text-slate-400 underline hover:text-slate-700">클라우드/AI 설정</button>
-                </div>
-                <label class="flex items-center justify-center w-full py-3 px-3 bg-amber-50 hover:bg-amber-100/80 border-2 border-dashed border-amber-300 rounded-2xl cursor-pointer transition text-xs text-amber-950 font-bold mb-3">
-                    <i class="fa-solid fa-camera mr-2 text-amber-600 text-sm"></i>
-                    <span id="ocrStatusText">영수증 사진 촬영 (가게명·금액 자동인식)</span>
-                    <input type="file" id="receiptFileInput" accept="image/*" class="hidden" onchange="handleReceiptUpload(event)">
-                </label>
-                <!-- ★ 첨부한 영수증 미리보기 + 취소 ★ (AI 키 없이도 사진 첨부 가능) -->
-                <div id="receiptPreviewBox" style="display:none" class="mb-3 items-center gap-2 bg-white border border-amber-300 rounded-2xl p-2">
-                    <img id="receiptPreviewImg" alt="영수증 미리보기" class="h-14 w-14 object-cover rounded-xl border border-amber-200 bg-slate-50 shrink-0">
-                    <div class="min-w-0 flex-1">
-                        <div class="text-[10px] font-black text-amber-900">🧾 영수증 첨부됨</div>
-                        <div id="receiptPreviewMeta" class="text-[9px] text-slate-500 truncate"></div>
-                        <div class="text-[9px] text-slate-400">지출 저장 시 이 사진이 함께 보관됩니다.</div>
-                    </div>
-                    <button type="button" onclick="clearReceiptAttachment()" class="shrink-0 text-[10px] font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2 py-1.5 rounded-lg">✕ 첨부 취소</button>
-                </div>
-                <div class="grid grid-cols-2 gap-2 text-xs">
-                    <select id="expenseTargetMonth" class="border rounded-xl p-2.5 bg-slate-50 font-medium">
-                        <option value="0">26년 12월 이·취임식·연말</option>
-                        <option value="1">1월 신년교류회</option>
-                        <option value="2">2월 실내대항전</option>
-                        <option value="3">3월 간송미술관</option>
-                        <option value="4">4월 벚꽃/불국사</option>
-                        <option value="5">5월 사유원</option>
-                        <option value="6">6월 요트투어</option>
-                        <option value="7">7월 루프탑 BBQ</option>
-                        <option value="8">8월 혹서기휴회</option>
-                        <option value="9">9월 오페라축제</option>
-                        <option value="10">10월 짚라인/트래킹</option>
-                        <option value="11">11월 뮤지컬관람</option>
-                        <option value="12">12월 정기총회</option>
-                    </select>
-                    <input type="text" id="expenseItem" placeholder="지출 항목 (예: 식대)" class="border rounded-xl p-2.5">
-                    <input type="text" inputmode="numeric" id="expenseAmount" placeholder="지출 금액 (원)" 
-                           class="border rounded-xl p-2.5 font-bold text-slate-900" oninput="formatCurrencyInput(this)">
-                    <input type="number" id="expenseAttendees" placeholder="참석 인원수 (명)" class="border rounded-xl p-2.5">
-                    <input type="date" id="expenseDate" class="border rounded-xl p-2.5 bg-slate-50 font-medium">
-                    <input type="text" id="expenseMemo" placeholder="메모 (사용처·결제수단 등)" class="border rounded-xl p-2.5">
-                </div>
-                <button onclick="addExpenseRecord()" class="mt-3 w-full bg-slate-900 hover:bg-black text-white font-bold py-2.5 rounded-xl text-xs shadow-sm transition">
-                    + 지출 기록 저장 및 총예산 반영
-                </button>
-            </div>
-            <!-- 관리자 도구 3: 전년도 이월금 현황 관리 -->
-            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
-                <div class="flex justify-between items-center border-b pb-2.5">
-                    <h3 class="text-base font-black text-slate-900 flex items-center gap-1.5 tracking-tight">
-                        <i class="fa-solid fa-coins text-amber-500"></i> 전년도 이월금 현황 관리
-                    </h3>
-                    <button onclick="openCarryoverModal()" class="text-[13px] bg-slate-900 text-white px-3 py-1.5 rounded-lg font-bold shadow-xs">수정</button>
-                </div>
-                <div class="space-y-2 text-[13px]">
-                    <div class="p-3 bg-slate-50 rounded-xl flex justify-between items-center gap-2">
-                        <span class="text-slate-700 font-bold">전년도 이월금</span>
-                        <span id="viewCarryVal1" class="font-black text-slate-900 text-[17px] whitespace-nowrap">0원</span>
-                    </div>
-                    <div class="p-3 bg-rose-50/50 rounded-xl flex justify-between items-center gap-2">
-                        <span class="text-rose-700 font-bold">2026년 12월 집행</span>
-                        <span id="viewCarryVal2" class="font-black text-rose-600 text-[17px] whitespace-nowrap">0원</span>
-                    </div>
-                    <div class="p-3 bg-emerald-50 rounded-xl flex justify-between items-center gap-2">
-                        <span class="text-emerald-800 font-bold">통장 실 이월금</span>
-                        <span id="viewCarryVal3" class="font-black text-emerald-800 text-[17px] whitespace-nowrap">0원</span>
-                    </div>
-                </div>
-                <p class="text-[11px] text-slate-500 leading-relaxed">※ 관리자 참고·정산용입니다. 앱 상단의 실 잔고와 월별 내역은 이월금과 관계없이 <b class="text-slate-700">총 수입 − 총 지출</b>로 계산합니다.</p>
-            </div>
-            <!-- 관리자 도구 4: 카톡 결산 공지 생성기 -->
-            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
-                <div class="flex justify-between items-center border-b pb-2">
-                    <h3 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                        <i class="fa-solid fa-share-nodes text-emerald-600"></i> 단톡방 결산 공지 생성기
-                    </h3>
-                    <span class="text-[10px] text-slate-400">관리자 전용</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <label for="settlePlanSelect" class="text-[10px] text-slate-400 font-bold shrink-0">대상 행사</label>
-                    <select id="settlePlanSelect" onchange="renderSettlementForPlan(this.value)"
-                            class="flex-1 min-w-0 text-xs border rounded-xl p-2 bg-slate-50 font-medium text-slate-700"></select>
-                </div>
-                <textarea id="kakaoShareText" rows="11" class="w-full text-xs p-3 border rounded-2xl bg-slate-50 font-mono text-slate-700 leading-relaxed" readonly></textarea>
-                <div class="grid grid-cols-2 gap-2">
-                    <button onclick="copyKakaoText()" class="w-full bg-[#FEE500] hover:bg-[#FDD800] text-slate-900 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-xs">
-                        <i class="fa-solid fa-copy"></i> 카톡 문구 복사
-                    </button>
-                    <button onclick="downloadSettlementCard()" class="w-full bg-slate-900 hover:bg-black text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-xs">
-                        <i class="fa-solid fa-image"></i> 정산 카드 저장
-                    </button>
-                </div>
-            </div>
-            <!-- 관리자 도구 5: 회비 입금 계좌 설정 -->
-            <div class="bg-white rounded-3xl p-5 shadow-sm border-2 border-emerald-500">
-                <div class="flex justify-between items-center mb-3 gap-2">
-                    <h2 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                        <span class="bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full text-[10px] font-black">총무 전용</span>
-                        <span>💳 회비 입금 계좌 설정</span>
-                    </h2>
-                    <span class="text-[10px] text-slate-400 whitespace-nowrap">사업계획 탭 하단 카드</span>
-                </div>
-                <div class="space-y-2 text-xs">
-                    <div class="grid grid-cols-2 gap-2">
-                        <input type="text" id="bankAccountBankInput" placeholder="은행명" oninput="markBankAccountFormDirty()" class="border rounded-xl p-2.5 font-bold min-w-0">
-                        <input type="text" id="bankAccountHolderInput" placeholder="예금주" oninput="markBankAccountFormDirty()" class="border rounded-xl p-2.5 font-bold min-w-0">
-                    </div>
-                    <input type="text" id="bankAccountNumberInput" placeholder="계좌번호 (예: 1234-5678-9012-3)" oninput="markBankAccountFormDirty()" inputmode="numeric" class="w-full border rounded-xl p-2.5 font-bold tracking-wide">
-                    <p class="text-[10px] text-slate-400 leading-relaxed">
-                        ※ 저장하면 메인(<b class="text-emerald-800">사업계획</b>) 탭 하단의 <b class="text-emerald-800">💳 원우회 회비 입금 계좌</b> 카드가 즉시 바뀝니다. 원우들은 <b class="text-slate-600">📋 복사</b> 버튼으로 계좌번호를 복사할 수 있습니다.
-                    </p>
-                </div>
-                <button type="button" onclick="saveBankAccount()" id="bankAccountSaveBtn" class="mt-3 w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-xs shadow-sm transition disabled:opacity-60">
-                    💾 계좌 저장
-                </button>
-            </div>
-            <!-- 정산 카드 캡처용 영역 -->
-            <div id="captureAreaContainer" style="position: absolute; left: -9999px;">
-                <div id="captureCard" class="w-[380px] p-6 bg-white text-slate-800 rounded-3xl border border-slate-200">
-                    <div class="border-b-2 border-emerald-900 pb-3 mb-4 flex justify-between items-end">
+                    <div class="space-y-2 text-xs">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="incomeSender" placeholder="입금자명 (예: 홍길동)" class="border rounded-xl p-2.5 font-bold">
+                            <select id="incomeCategory" class="border rounded-xl p-2.5 bg-slate-50 font-medium">
+                                <option value="정기회비">정기회비</option>
+                                <option value="특별찬조금">특별찬조금</option>
+                                <option value="행사참가비">행사참가비</option>
+                                <option value="전년도이월금">전년도이월금</option>
+                                <option value="기타입금">기타입금</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" inputmode="numeric" id="incomeAmount" placeholder="입금 금액 (원) · 물품은 비움" 
+                                   class="border rounded-xl p-2.5 font-bold text-emerald-800" oninput="formatCurrencyInput(this)">
+                            <input type="date" id="incomeDate" class="border rounded-xl p-2.5 bg-slate-50 font-medium">
+                        </div>
+                        <p class="text-[10px] text-slate-400 leading-relaxed">
+                            ※ 화환·꽃바구니·선물 같은 <b class="text-amber-700">물품 찬조</b>는 금액을 비우고 <b class="text-slate-600">연결 행사</b>나 <b class="text-slate-600">비고</b>를 적으면 그대로 저장됩니다. (현금 합계에는 잡히지 않습니다)
+                        </p>
                         <div>
-                            <span class="text-xs font-black text-emerald-800">DHC TOP 원우회</span>
-                            <h2 class="text-lg font-black text-slate-900" id="cardEventTitle">월별 정산 결과 보고</h2>
+                            <label class="text-[10px] text-slate-400 font-bold block mb-1">연결 행사 (선택) — 찬조·행사 입금이면 골라주세요</label>
+                            <select id="incomePlanId" class="w-full border rounded-xl p-2.5 bg-slate-50 font-medium">
+                                <option value="">연결 안 함 (일반 회비)</option>
+                            </select>
                         </div>
-                        <span class="text-xs text-slate-400" id="cardEventDate">2027</span>
+                        <input type="text" id="incomeMemo" placeholder="비고 / 메모 (선택사항)" class="w-full border rounded-xl p-2.5">
                     </div>
-                    <div class="space-y-2.5 text-xs mb-4">
-                        <div class="flex justify-between py-1 border-b border-dashed gap-2"><span class="text-slate-500 shrink-0">배정 예산</span><b id="cardBudget">-</b></div>
-                        <div class="flex justify-between py-1 border-b border-dashed gap-2"><span class="text-slate-500 shrink-0">지출 내용</span><b id="cardExpenseSummary" class="text-right leading-snug">-</b></div>
-                        <div class="flex justify-between py-1 border-b border-dashed gap-2"><span class="text-slate-500 shrink-0">실제 지출</span><b id="cardSpent" class="text-rose-600">-</b></div>
-                        <div class="flex justify-between py-1 border-b border-dashed gap-2"><span class="text-slate-500 shrink-0">예산 잔액</span><b id="cardDiff">-</b></div>
-                        <div class="flex justify-between py-1 border-b border-dashed gap-2"><span class="text-slate-500 shrink-0">참석 인원</span><b id="cardAttendees">-</b></div>
-                        <div id="cardIncomeBlock" class="hidden">
-                            <div class="flex justify-between py-1 border-b border-dashed gap-2"><span class="text-slate-500 shrink-0">찬조·입금</span><b id="cardIncome" class="text-emerald-700">-</b></div>
-                            <div class="flex justify-between py-1 border-b border-dashed gap-2"><span class="text-slate-500 shrink-0">순집행</span><b id="cardNet">-</b></div>
-                        </div>
-                    </div>
-                    <div class="text-[10px] text-center text-slate-400">DHC 최고위과정 3기 원우회</div>
+                    <button onclick="addIncomeRecord()" class="mt-3 w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-xs shadow-sm transition">
+                        + 입금 내역 저장 및 전 기기 실시간 동기화
+                    </button>
                 </div>
-            </div>
+                <!-- 관리자 도구 2: 행사 지출 등록 (AI 영수증 연동) -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border-2 border-amber-400">
+                    <div class="flex justify-between items-center mb-3">
+                        <h2 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                            <span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full text-[10px] font-black">총무 전용</span>
+                            <span>🧾 행사 지출 등록 (AI 영수증 연동)</span>
+                        </h2>
+                        <button onclick="openConfigModal()" class="text-[11px] text-slate-400 underline hover:text-slate-700">클라우드/AI 설정</button>
+                    </div>
+                    <label class="flex items-center justify-center w-full py-3 px-3 bg-amber-50 hover:bg-amber-100/80 border-2 border-dashed border-amber-300 rounded-2xl cursor-pointer transition text-xs text-amber-950 font-bold mb-3">
+                        <i class="fa-solid fa-camera mr-2 text-amber-600 text-sm"></i>
+                        <span id="ocrStatusText">영수증 사진 촬영 (가게명·금액 자동인식)</span>
+                        <input type="file" id="receiptFileInput" accept="image/*" class="hidden" onchange="handleReceiptUpload(event)">
+                    </label>
+                    <!-- ★ 첨부한 영수증 미리보기 + 취소 ★ (AI 키 없이도 사진 첨부 가능) -->
+                    <div id="receiptPreviewBox" style="display:none" class="mb-3 items-center gap-2 bg-white border border-amber-300 rounded-2xl p-2">
+                        <img id="receiptPreviewImg" alt="영수증 미리보기" class="h-14 w-14 object-cover rounded-xl border border-amber-200 bg-slate-50 shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <div class="text-[10px] font-black text-amber-900">🧾 영수증 첨부됨</div>
+                            <div id="receiptPreviewMeta" class="text-[9px] text-slate-500 truncate"></div>
+                            <div class="text-[9px] text-slate-400">지출 저장 시 이 사진이 함께 보관됩니다.</div>
+                        </div>
+                        <button type="button" onclick="clearReceiptAttachment()" class="shrink-0 text-[10px] font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2 py-1.5 rounded-lg">✕ 첨부 취소</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <select id="expenseTargetMonth" class="border rounded-xl p-2.5 bg-slate-50 font-medium">
+                            <option value="0">26년 12월 이·취임식·연말</option>
+                            <option value="1">1월 신년교류회</option>
+                            <option value="2">2월 실내대항전</option>
+                            <option value="3">3월 간송미술관</option>
+                            <option value="4">4월 벚꽃/불국사</option>
+                            <option value="5">5월 사유원</option>
+                            <option value="6">6월 요트투어</option>
+                            <option value="7">7월 루프탑 BBQ</option>
+                            <option value="8">8월 혹서기휴회</option>
+                            <option value="9">9월 오페라축제</option>
+                            <option value="10">10월 짚라인/트래킹</option>
+                            <option value="11">11월 뮤지컬관람</option>
+                            <option value="12">12월 정기총회</option>
+                        </select>
+                        <input type="text" id="expenseItem" placeholder="지출 항목 (예: 식대)" class="border rounded-xl p-2.5">
+                        <input type="text" inputmode="numeric" id="expenseAmount" placeholder="지출 금액 (원)" 
+                               class="border rounded-xl p-2.5 font-bold text-slate-900" oninput="formatCurrencyInput(this)">
+                        <input type="number" id="expenseAttendees" placeholder="참석 인원수 (명)" class="border rounded-xl p-2.5">
+                        <input type="date" id="expenseDate" class="border rounded-xl p-2.5 bg-slate-50 font-medium">
+                        <input type="text" id="expenseMemo" placeholder="메모 (사용처·결제수단 등)" class="border rounded-xl p-2.5">
+                    </div>
+                    <button onclick="addExpenseRecord()" class="mt-3 w-full bg-slate-900 hover:bg-black text-white font-bold py-2.5 rounded-xl text-xs shadow-sm transition">
+                        + 지출 기록 저장 및 총예산 반영
+                    </button>
+                </div>
+                <!-- 관리자 도구 3: 전년도 이월금 현황 관리 -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex justify-between items-center border-b pb-2.5">
+                        <h3 class="text-base font-black text-slate-900 flex items-center gap-1.5 tracking-tight">
+                            <i class="fa-solid fa-coins text-amber-500"></i> 전년도 이월금 현황 관리
+                        </h3>
+                        <button onclick="openCarryoverModal()" class="text-[13px] bg-slate-900 text-white px-3 py-1.5 rounded-lg font-bold shadow-xs">수정</button>
+                    </div>
+                    <div class="space-y-2 text-[13px]">
+                        <div class="p-3 bg-slate-50 rounded-xl flex justify-between items-center gap-2">
+                            <span class="text-slate-700 font-bold">전년도 이월금</span>
+                            <span id="viewCarryVal1" class="font-black text-slate-900 text-[17px] whitespace-nowrap">0원</span>
+                        </div>
+                        <div class="p-3 bg-rose-50/50 rounded-xl flex justify-between items-center gap-2">
+                            <span class="text-rose-700 font-bold">2026년 12월 집행</span>
+                            <span id="viewCarryVal2" class="font-black text-rose-600 text-[17px] whitespace-nowrap">0원</span>
+                        </div>
+                        <div class="p-3 bg-emerald-50 rounded-xl flex justify-between items-center gap-2">
+                            <span class="text-emerald-800 font-bold">통장 실 이월금</span>
+                            <span id="viewCarryVal3" class="font-black text-emerald-800 text-[17px] whitespace-nowrap">0원</span>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">※ 관리자 참고·정산용입니다. 앱 상단의 실 잔고와 월별 내역은 이월금과 관계없이 <b class="text-slate-700">총 수입 − 총 지출</b>로 계산합니다.</p>
+                </div>
+                <!-- 관리자 도구 4: 카톡 결산 공지 생성기 -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <h3 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-share-nodes text-emerald-600"></i> 단톡방 결산 공지 생성기
+                        </h3>
+                        <span class="text-[10px] text-slate-400">관리자 전용</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label for="settlePlanSelect" class="text-[10px] text-slate-400 font-bold shrink-0">대상 행사</label>
+                        <select id="settlePlanSelect" onchange="renderSettlementForPlan(this.value)"
+                                class="flex-1 min-w-0 text-xs border rounded-xl p-2 bg-slate-50 font-medium text-slate-700"></select>
+                    </div>
+                    <textarea id="kakaoShareText" rows="11" class="w-full text-xs p-3 border rounded-2xl bg-slate-50 font-mono text-slate-700 leading-relaxed" readonly></textarea>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="copyKakaoText()" class="w-full bg-[#FEE500] hover:bg-[#FDD800] text-slate-900 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-xs">
+                            <i class="fa-solid fa-copy"></i> 카톡 문구 복사
+                        </button>
+                        <button onclick="downloadSettlementCard()" class="w-full bg-slate-900 hover:bg-black text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-xs">
+                            <i class="fa-solid fa-image"></i> 정산 카드 저장
+                        </button>
+                    </div>
+                </div>
+                <!-- 관리자 도구 5: 회비 입금 계좌 설정 -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border-2 border-emerald-500">
+                    <div class="flex justify-between items-center mb-3 gap-2">
+                        <h2 class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                            <span class="bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full text-[10px] font-black">총무 전용</span>
+                            <span>💳 회비 입금 계좌 설정</span>
+                        </h2>
+                        <span class="text-[10px] text-slate-400 whitespace-nowrap">사업계획 탭 하단 카드</span>
+                    </div>
+                    <div class="space-y-2 text-xs">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="bankAccountBankInput" placeholder="은행명" oninput="markBankAccountFormDirty()" class="border rounded-xl p-2.5 font-bold min-w-0">
+                            <input type="text" id="bankAccountHolderInput" placeholder="예금주" oninput="markBankAccountFormDirty()" class="border rounded-xl p-2.5 font-bold min-w-0">
+                        </div>
+                        <input type="text" id="bankAccountNumberInput" placeholder="계좌번호 (예: 1234-5678-9012-3)" oninput="markBankAccountFormDirty()" inputmode="numeric" class="w-full border rounded-xl p-2.5 font-bold tracking-wide">
+                        <p class="text-[10px] text-slate-400 leading-relaxed">
+                            ※ 저장하면 메인(<b class="text-emerald-800">사업계획</b>) 탭 하단의 <b class="text-emerald-800">💳 원우회 회비 입금 계좌</b> 카드가 즉시 바뀝니다. 원우들은 <b class="text-slate-600">📋 복사</b> 버튼으로 계좌번호를 복사할 수 있습니다.
+                        </p>
+                    </div>
+                    <button type="button" onclick="saveBankAccount()" id="bankAccountSaveBtn" class="mt-3 w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-xs shadow-sm transition disabled:opacity-60">
+                        💾 계좌 저장
+                    </button>
+                </div>
+                <!-- 정산 카드 캡처용 영역 -->
+                <div id="captureAreaContainer" style="position: absolute; left: -9999px;">
+                    <div id="captureCard" class="w-[380px] p-6 bg-white text-slate-800 rounded-3xl border border-slate-200">
+                        <div class="border-b-2 border-emerald-900 pb-3 mb-4 flex justify-between items-end">
+                            <div>
+                                <span class="text-xs font-black text-emerald-800">DHC TOP 원우회</span>
+                                <h2 class="text-lg font-black text-slate-900" id="cardEventTitle">월별 정산 결과 보고</h2>
+                            </div>
+                            <span class="text-xs text-slate-400" id="cardEventDate">2027</span>
+                        </div>
+                        <div class="space-y-2.5 text-xs mb-4">
+                            <div class="flex justify-between py-1 border-b border-dashed gap-2"><span class="text-slate-500 shrink-0">배정 예산</span><b id="cardBudget">-</b></div>
+                            <div class="flex justify-between py-1 border-b border-dashed gap-2"><span class="text-slate-500 shrink-0">지출 내용</span><b id="cardExpenseSummary" class="text-right leading-snug">-</b></div>
+                            <div class="flex justify-between py-1 border-b border-dashed gap-2"><span class="text-slate-500 shrink-0">실제 지출</span><b id="cardSpent" class="text-rose-600">-</b></div>
+                            <div class="flex justify-between py-1 border-b border-dashed gap-2"><span class="text-slate-500 shrink-0">예산 잔액</span><b id="cardDiff">-</b></div>
+                            <div class="flex justify-between py-1 border-b border-dashed gap-2"><span class="text-slate-500 shrink-0">참석 인원</span><b id="cardAttendees">-</b></div>
+                            <div id="cardIncomeBlock" class="hidden">
+                                <div class="flex justify-between py-1 border-b border-dashed gap-2"><span class="text-slate-500 shrink-0">찬조·입금</span><b id="cardIncome" class="text-emerald-700">-</b></div>
+                                <div class="flex justify-between py-1 border-b border-dashed gap-2"><span class="text-slate-500 shrink-0">순집행</span><b id="cardNet">-</b></div>
+                            </div>
+                        </div>
+                        <div class="text-[10px] text-center text-slate-400">DHC 최고위과정 3기 원우회</div>
+                    </div>
+                </div>
+            </section>
         </section>
     </main>
     <!-- 3. 최하단 푸터 -->

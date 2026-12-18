@@ -874,6 +874,7 @@
         let duesTarget = Number(String(localStorage.getItem("dhc_dues_target_2027") || "0").replace(/[^0-9]/g, "")) || 0;
         // ★ 2027년 연회비 기준: 일반 원우 40만, 직책별 개인 기준액(동기회장 200만 · 골프회장 50만) ★
         //  - 원우 명부는 Firebase에서만 불러오므로, 직책·기준액은 성명으로 매칭합니다.
+        //  - amount 가 없는 직책은 일반 원우 기준액(duesTarget, 기본 400,000원)을 그대로 따릅니다.
         //  - 수석부회장처럼 나중에 선임되는 직책은 Firebase dhc_data/duesRoleOverrides 에
         //    { "성명": { "role": "수석부회장", "badge": "수석부회장", "amount": 500000 } }
         //    형태로 넣으면 코드를 고치지 않고 바로 반영됩니다.
@@ -881,16 +882,16 @@
         const DUES_ROLE_DEFAULTS = {
             "이정영": { role: "동기회장", badge: "동기회장", amount: 2000000, badgeClass: "bg-amber-100 text-amber-900" },
             "안명숙": { role: "골프회장", badge: "골프회장", amount: 500000, badgeClass: "bg-emerald-100 text-emerald-900" },
-            "이명욱": { role: "사무총장", badge: "사무총장", amount: DEFAULT_DUES_BASE, badgeClass: "bg-sky-100 text-sky-900" },
-            "서혜영": { role: "기획·홍보국장", badge: "기획·홍보", amount: DEFAULT_DUES_BASE, badgeClass: "bg-sky-100 text-sky-900" },
-            "윤명숙": { role: "재무국장", badge: "재무국장", amount: DEFAULT_DUES_BASE, badgeClass: "bg-sky-100 text-sky-900" },
-            "황영용": { role: "경기위원장", badge: "경기위원장", amount: DEFAULT_DUES_BASE, badgeClass: "bg-sky-100 text-sky-900" },
-            "오광심": { role: "골프총무", badge: "골프총무", amount: DEFAULT_DUES_BASE, badgeClass: "bg-emerald-100 text-emerald-900" },
-            "임기명": { role: "골프부총무", badge: "골프부총무", amount: DEFAULT_DUES_BASE, badgeClass: "bg-emerald-100 text-emerald-900" },
-            "이현주": { role: "총동 부회장", badge: "총동 부회장", amount: DEFAULT_DUES_BASE, badgeClass: "bg-indigo-100 text-indigo-900" },
-            "박혜영": { role: "이사", badge: "이사", amount: DEFAULT_DUES_BASE, badgeClass: "bg-indigo-100 text-indigo-900" },
-            "배선주": { role: "자문", badge: "자문", amount: DEFAULT_DUES_BASE, badgeClass: "bg-slate-100 text-slate-700" },
-            "최승훈": { role: "자문", badge: "자문", amount: DEFAULT_DUES_BASE, badgeClass: "bg-slate-100 text-slate-700" }
+            "이명욱": { role: "사무총장", badge: "사무총장", badgeClass: "bg-sky-100 text-sky-900" },
+            "서혜영": { role: "기획·홍보국장", badge: "기획·홍보", badgeClass: "bg-sky-100 text-sky-900" },
+            "윤명숙": { role: "재무국장", badge: "재무국장", badgeClass: "bg-sky-100 text-sky-900" },
+            "황영용": { role: "경기위원장", badge: "경기위원장", badgeClass: "bg-sky-100 text-sky-900" },
+            "오광심": { role: "골프총무", badge: "골프총무", badgeClass: "bg-emerald-100 text-emerald-900" },
+            "임기명": { role: "골프부총무", badge: "골프부총무", badgeClass: "bg-emerald-100 text-emerald-900" },
+            "이현주": { role: "총동 부회장", badge: "총동 부회장", badgeClass: "bg-indigo-100 text-indigo-900" },
+            "박혜영": { role: "이사", badge: "이사", badgeClass: "bg-indigo-100 text-indigo-900" },
+            "배선주": { role: "자문", badge: "자문", badgeClass: "bg-slate-100 text-slate-700" },
+            "최승훈": { role: "자문", badge: "자문", badgeClass: "bg-slate-100 text-slate-700" }
         };
         let duesRoleOverrides = (() => {
             try {

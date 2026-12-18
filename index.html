@@ -13,6 +13,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="DHC TOP">
+    <!-- PWA 앱 설치(안드로이드 크롬·삼성 인터넷) -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#064e3b">
+    <meta name="mobile-web-app-capable" content="yes">
     
     <!-- 카카오톡/SNS 링크 공유 미리보기 설정 (Open Graph) -->
     <meta property="og:type" content="website">
@@ -54,11 +58,17 @@
                 </div>
             </div>
             
-            <!-- 실시간 동기화 상태 인디케이터 -->
-            <button onclick="handleSyncBadgeClick()" id="syncStatusBadge" class="flex items-center gap-1.5 text-[11px] text-emerald-200 bg-white/5 px-2.5 py-1 rounded-full border border-white/10 transition hover:bg-white/10">
-                <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span id="syncText">실시간 동기화</span>
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <!-- PWA 앱 설치 버튼 (설치 가능할 때만 노출) -->
+                <button type="button" onclick="promptPwaInstall()" id="pwaInstallBtn" class="hidden inline-flex items-center gap-1 text-[10px] font-bold text-emerald-950 bg-emerald-300 hover:bg-emerald-200 active:scale-[0.97] px-2 py-1 rounded-full whitespace-nowrap shadow-sm transition">
+                    <span>📲</span><span>앱 설치</span>
+                </button>
+                <!-- 실시간 동기화 상태 인디케이터 -->
+                <button onclick="handleSyncBadgeClick()" id="syncStatusBadge" class="flex items-center gap-1.5 text-[11px] text-emerald-200 bg-white/5 px-2.5 py-1 rounded-full border border-white/10 transition hover:bg-white/10">
+                    <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="syncText">실시간 동기화</span>
+                </button>
+            </div>
         </div>
     </header>
     <!-- 메인 컨테이너 (본인 확인 전에는 가림) -->
@@ -681,6 +691,13 @@
     </div>
     <!-- 기존 지출 내역에 영수증 사진 추가·교체할 때 쓰는 파일 선택창 -->
     <input type="file" id="receiptAttachInput" accept="image/*" class="hidden" onchange="handleReceiptAttachChange(event)">
+
+    <!-- 카카오톡 인앱 브라우저 설치 안내 배너 (KAKAOTALK User-Agent일 때만 표시) -->
+    <div id="kakaoInAppBanner" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-sm z-[75] bg-amber-50/95 border border-amber-300 text-amber-950 rounded-2xl px-3.5 py-2.5 text-[11px] leading-relaxed shadow-lg backdrop-blur flex items-start gap-2">
+        <span class="shrink-0">📲</span>
+        <p class="flex-1 font-semibold">카톡 안에서는 설치가 안 되니 오른쪽 위/아래 점(⋮) → <b>다른 브라우저로 열기</b>를 눌러 주세요.</p>
+        <button type="button" onclick="closeKakaoInAppBanner()" aria-label="안내 닫기" class="shrink-0 text-amber-700 hover:text-amber-950 text-base leading-none font-bold px-1">&times;</button>
+    </div>
 
     <!-- 핵심 로직 자바스크립트 -->
     <!-- Firebase SDK (RTDB 보안 규칙 auth != null 통과용 익명 인증) -->
@@ -3273,6 +3290,61 @@ function downloadAllReceipts() {
                 alert("설정이 저장되었습니다.");
             }
         }
+    </script>
+    <!-- PWA 설치: 서비스워커 등록 · 설치 버튼 · 카카오톡 인앱 안내 -->
+    <script>
+    (function () {
+        // 1) 서비스워커 등록
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('./sw.js').catch(function (err) {
+                    console.warn('서비스워커 등록 실패:', err);
+                });
+            });
+        }
+
+        // 2) 앱 설치 버튼 (beforeinstallprompt가 발생한 안드로이드 크롬·삼성 인터넷에서만 노출)
+        var deferredInstallPrompt = null;
+        var installBtn = document.getElementById('pwaInstallBtn');
+        function isStandalone() {
+            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        }
+        window.addEventListener('beforeinstallprompt', function (e) {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            if (installBtn && !isStandalone()) installBtn.classList.remove('hidden');
+        });
+        window.promptPwaInstall = async function () {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            try {
+                var choice = await deferredInstallPrompt.userChoice;
+                if (choice && choice.outcome === 'accepted' && installBtn) installBtn.classList.add('hidden');
+            } catch (err) {}
+            deferredInstallPrompt = null;
+        };
+        window.addEventListener('appinstalled', function () {
+            deferredInstallPrompt = null;
+            if (installBtn) installBtn.classList.add('hidden');
+        });
+
+        // 3) 카카오톡 인앱 브라우저 안내 배너 (KAKAOTALK User-Agent일 때만)
+        (function () {
+            var ua = navigator.userAgent || '';
+            if (!/KAKAOTALK/i.test(ua)) return;
+            var banner = document.getElementById('kakaoInAppBanner');
+            if (!banner) return;
+            try {
+                if (sessionStorage.getItem('dhc_kakao_banner_closed') === '1') return;
+            } catch (e) {}
+            banner.classList.remove('hidden');
+        })();
+        window.closeKakaoInAppBanner = function () {
+            var banner = document.getElementById('kakaoInAppBanner');
+            if (banner) banner.classList.add('hidden');
+            try { sessionStorage.setItem('dhc_kakao_banner_closed', '1'); } catch (e) {}
+        };
+    })();
     </script>
 </body>
 </html>

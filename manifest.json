@@ -1,0 +1,27 @@
+{
+  "id": "/DHCTOP/",
+  "name": "DHC TOP 최고위과정 3기",
+  "short_name": "DHC TOP",
+  "description": "DHC TOP 최고위과정 3기 원우회 - 2027 연간 사업계획, 원우 주소록, 투명 재정 실시간 포털",
+  "lang": "ko",
+  "start_url": "/DHCTOP/",
+  "scope": "/DHCTOP/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#064e3b",
+  "background_color": "#f1f5f9",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

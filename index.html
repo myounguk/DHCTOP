@@ -1688,7 +1688,7 @@
                 if (budgetNum > 0) {
                     const isOver = balanceNum < 0;
                     rightBlock = `
-                        <div class="w-[124px] text-right shrink-0">
+                        <div class="min-w-[124px] text-right shrink-0">
                             <div class="text-[14px] font-bold ${isOver ? 'text-rose-600' : 'text-slate-600'} leading-none tracking-tight">${isOver ? '예산 초과' : '예산 잔액'}</div>
                             <div class="mt-1.5 text-[22px] font-black tracking-tight leading-none whitespace-nowrap ${isOver ? 'text-rose-600' : 'text-emerald-800'}">
                                 ${isOver ? `-${Math.abs(balanceNum).toLocaleString()}` : balanceNum.toLocaleString()}<span class="text-[14px] font-bold ${isOver ? 'text-rose-500' : 'text-emerald-700'}">원</span>
@@ -1699,7 +1699,7 @@
                         </div>`;
                 } else {
                     rightBlock = `
-                        <div class="w-[124px] text-right shrink-0">
+                        <div class="min-w-[124px] text-right shrink-0">
                             <div class="text-[14px] font-bold text-slate-600 leading-none tracking-tight">집행</div>
                             <div class="mt-1.5 text-[22px] font-black tracking-tight leading-none whitespace-nowrap ${spentNum > 0 ? 'text-rose-600' : 'text-slate-400'}">
                                 ${spentNum.toLocaleString()}<span class="text-[14px] font-bold">원</span>
@@ -1721,7 +1721,7 @@
                                 ${isLegacyDec ? '<span class="text-[12px] font-black text-sky-700 flex items-center gap-0.5"><i class="fa-solid fa-flag-checkered text-[11px]"></i> 2026년 마무리</span>' : ''}
                                 ${isDec ? '<span class="text-[12px] font-black text-amber-600 flex items-center gap-0.5"><i class="fa-solid fa-star text-[11px]"></i> 메인 행사</span>' : ''}
                             </div>
-                            <h4 class="font-black text-[18px] text-slate-900 tracking-tight leading-snug line-clamp-2">${item.program}</h4>
+                            <h4 class="font-black text-[18px] text-slate-900 tracking-tight leading-snug line-clamp-3">${item.program}</h4>
                         </div>
                         ${rightBlock}
                     </div>

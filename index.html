@@ -3048,10 +3048,25 @@ function downloadAllReceipts() {
             const inKind = kind => currentKindFilter === "all" || kind === currentKindFilter;
             const incomes = (incomeRecords || []).filter(inMonth);
             const expenses = (expenseRecords || []).filter(inMonth);
-            const incomeSum = incomes.reduce((s, r) => s + Number(r.amount || 0), 0);
+            // '전체' 보기에서는 전년도 이월금(carry1)을 수입 합계에 함께 더해
+            // 상단 '원우회 통장 실 잔고'와 차액이 맞아떨어지게 합니다.
+            // (개별 월 선택 시에는 그 달의 순수 입·출금만, '지출만' 필터에서는 이월금을 넣지 않습니다.)
+            const includeCarryover = currentMonthFilter === "all" && currentKindFilter !== "out";
+            const carryoverAmount = includeCarryover ? parseCurrency(carryoverData && carryoverData.carry1) : 0;
+            const incomeSum = incomes.reduce((s, r) => s + Number(r.amount || 0), 0) + carryoverAmount;
             const expenseSum = expenses.reduce((s, r) => s + Number(r.amount || 0), 0);
             const diff = incomeSum - expenseSum;
             const goodsCount = incomes.filter(r => Number(r.amount || 0) === 0).length;
+
+            // 금액 자릿수에 맞춰 요약 박스(390px 3칸) 안에 넘침 없이 들어가도록 글자 크기를 고릅니다.
+            const fitAmountClass = text => text.length >= 11 ? "text-[14px]" : (text.length >= 10 ? "text-[15px]" : "text-[17px]");
+            const incomeAmountText = `+${incomeSum.toLocaleString()}`;
+            const expenseAmountText = `-${expenseSum.toLocaleString()}`;
+            const diffAmountText = `${diff > 0 ? "+" : ""}${diff.toLocaleString()}`;
+            const carryNote = carryoverAmount > 0 ? `이월 ${carryoverAmount.toLocaleString()} 포함` : "";
+            const goodsNote = goodsCount > 0 ? `물품 ${goodsCount}건 별도` : "";
+            const incomeSubNote = [carryNote, goodsNote].filter(Boolean).join(" · ");
+            const diffPositive = diff >= 0;
 
             // 제출용 영수증 PDF/출력 버튼(구분 필터 줄 오른쪽): 고른 기간에 지출 내역이 있을 때만 보입니다.
             // 건수 안내는 버튼의 툴팁(title)으로만 남깁니다.
@@ -3078,16 +3093,16 @@ function downloadAllReceipts() {
             summary.innerHTML = `
                 <div class="bg-emerald-50 rounded-xl px-1.5 py-2.5 text-center">
                     <div class="text-[13px] text-emerald-800 font-bold leading-tight">수입 합계</div>
-                    <div class="text-[17px] font-black text-emerald-800 leading-tight mt-1 tracking-tight">+${incomeSum.toLocaleString()}</div>
-                    ${goodsCount > 0 ? `<div class="text-[11px] text-amber-800 font-bold leading-tight mt-0.5">물품 ${goodsCount}건 별도</div>` : ''}
+                    <div class="${fitAmountClass(incomeAmountText)} font-black text-emerald-800 leading-tight mt-1 tracking-tight whitespace-nowrap">${incomeAmountText}</div>
+                    ${incomeSubNote ? `<div class="text-[10px] text-emerald-700 font-bold leading-tight mt-0.5 break-words">${carryNote ? `<span>${carryNote}</span>` : ''}${carryNote && goodsNote ? `<span class="text-amber-800"> · ${goodsNote}</span>` : (goodsNote ? `<span class="text-amber-800">${goodsNote}</span>` : '')}</div>` : ''}
                 </div>
                 <div class="bg-rose-50 rounded-xl px-1.5 py-2.5 text-center">
                     <div class="text-[13px] text-rose-800 font-bold leading-tight">지출 합계</div>
-                    <div class="text-[17px] font-black text-rose-700 leading-tight mt-1 tracking-tight">-${expenseSum.toLocaleString()}</div>
+                    <div class="${fitAmountClass(expenseAmountText)} font-black text-rose-700 leading-tight mt-1 tracking-tight whitespace-nowrap">${expenseAmountText}</div>
                 </div>
-                <div class="${diff < 0 ? 'bg-amber-50' : 'bg-sky-50'} rounded-xl px-1.5 py-2.5 text-center">
-                    <div class="text-[13px] ${diff < 0 ? 'text-amber-800' : 'text-sky-800'} font-bold leading-tight">차액 <span class="text-[11px] font-bold text-slate-600">(수입-지출)</span></div>
-                    <div class="text-[17px] font-black leading-tight mt-1 tracking-tight ${diff < 0 ? 'text-amber-700' : 'text-sky-800'}">${diff.toLocaleString()}</div>
+                <div class="${diffPositive ? 'bg-emerald-50' : 'bg-amber-50'} rounded-xl px-1.5 py-2.5 text-center">
+                    <div class="text-[13px] ${diffPositive ? 'text-emerald-800' : 'text-amber-800'} font-bold leading-tight">차액 <span class="text-[11px] font-bold text-slate-600">(수입-지출)</span></div>
+                    <div class="${fitAmountClass(diffAmountText)} font-black leading-tight mt-1 tracking-tight whitespace-nowrap ${diffPositive ? 'text-emerald-800' : 'text-amber-700'}">${diffAmountText}</div>
                 </div>
             `;
 

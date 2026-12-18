@@ -3318,10 +3318,11 @@ function downloadAllReceipts() {
             if (!deferredInstallPrompt) return;
             deferredInstallPrompt.prompt();
             try {
-                var choice = await deferredInstallPrompt.userChoice;
-                if (choice && choice.outcome === 'accepted' && installBtn) installBtn.classList.add('hidden');
+                await deferredInstallPrompt.userChoice;
             } catch (err) {}
             deferredInstallPrompt = null;
+            // 설치 창을 한 번 띄우면 브라우저가 프롬프트를 소진하므로 버튼은 숨깁니다.
+            if (installBtn) installBtn.classList.add('hidden');
         };
         window.addEventListener('appinstalled', function () {
             deferredInstallPrompt = null;

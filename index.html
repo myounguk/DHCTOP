@@ -15,7 +15,7 @@
     <meta name="apple-mobile-web-app-title" content="DHC TOP">
     <!-- PWA 앱 설치(안드로이드 크롬·삼성 인터넷) -->
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#064e3b">
+    <meta name="theme-color" content="#059669">
     <meta name="mobile-web-app-capable" content="yes">
     
     <!-- 카카오톡/SNS 링크 공유 미리보기 설정 (Open Graph) -->
@@ -45,7 +45,7 @@
 </head>
 <body class="text-slate-800 antialiased pb-24 selection:bg-emerald-100">
     <!-- 1. 상단 프리미엄 헤더 -->
-    <header class="bg-gradient-to-r from-emerald-950 via-slate-900 to-emerald-950 text-white sticky top-0 z-40 shadow-md border-b border-emerald-800/40">
+    <header class="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white sticky top-0 z-40 shadow-md border-b border-emerald-800/30">
         <div class="max-w-md mx-auto px-4 h-14 flex justify-between items-center">
             <div class="flex items-center gap-2.5">
                 <div class="h-9 w-9 rounded-lg bg-white/10 p-1 flex items-center justify-center border border-white/15 overflow-hidden">
@@ -53,7 +53,7 @@
                          onerror="handleLogoFallback(this)">
                 </div>
                 <div class="leading-tight">
-                    <div class="text-[10px] tracking-wider text-emerald-400 font-bold uppercase">DHC TOP 최고위과정</div>
+                    <div class="text-[10px] tracking-wider text-emerald-50 font-bold uppercase">DHC TOP 최고위과정</div>
                     <div class="text-sm font-black tracking-tight text-white">감동 3기 원우회</div>
                 </div>
             </div>
@@ -64,8 +64,8 @@
                     <span>📲</span><span>앱 설치</span>
                 </button>
                 <!-- 실시간 동기화 상태 인디케이터 -->
-                <button onclick="handleSyncBadgeClick()" id="syncStatusBadge" class="flex items-center gap-1.5 text-[11px] text-emerald-200 bg-white/5 px-2.5 py-1 rounded-full border border-white/10 transition hover:bg-white/10">
-                    <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <button onclick="handleSyncBadgeClick()" id="syncStatusBadge" class="flex items-center gap-1.5 text-[11px] font-semibold text-white bg-white/15 px-2.5 py-1 rounded-full border border-white/25 transition hover:bg-white/25">
+                    <span id="syncDot" class="w-2 h-2 rounded-full bg-lime-300 animate-pulse"></span>
                     <span id="syncText">실시간 동기화</span>
                 </button>
             </div>
@@ -87,30 +87,30 @@
             <button onclick="logoutAdmin()" class="bg-slate-900 px-2 py-0.5 rounded text-white text-[11px]">로그아웃</button>
         </div>
         <!-- 2. 재정 요약 카드 (통장 실 잔고 & 수입·지출) -->
-        <section class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 rounded-3xl p-5 text-white shadow-xl border border-emerald-800/30">
-            <div class="absolute -right-10 -bottom-10 w-36 h-36 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+        <section class="relative overflow-hidden bg-gradient-to-br from-white via-emerald-50/70 to-teal-50/80 rounded-3xl p-5 text-slate-900 shadow-sm border-2 border-emerald-200">
+            <div class="absolute -right-10 -bottom-10 w-36 h-36 bg-emerald-300/20 rounded-full blur-2xl pointer-events-none"></div>
             
             <div class="flex justify-between items-center mb-2.5">
-                <span class="text-xs font-semibold text-emerald-300 flex items-center gap-1.5">
-                    <i class="fa-solid fa-vault text-emerald-400"></i> 원우회 통장 실 잔고
+                <span class="text-sm sm:text-base font-bold text-emerald-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-vault text-emerald-600"></i> 원우회 통장 실 잔고
                 </span>
             </div>
             <div class="my-1.5">
-                <div class="text-[11px] text-slate-400">총 수입 − 총 지출 = 실 잔고</div>
+                <div class="text-sm font-semibold text-slate-600">총 수입 − 총 지출 = 실 잔고</div>
                 <div class="flex items-baseline gap-1 mt-0.5">
-                    <span id="statRealBalanceLarge" class="text-3xl font-black tracking-tight text-white">0</span>
-                    <span class="text-sm font-semibold text-slate-300">원</span>
+                    <span id="statRealBalanceLarge" class="text-[32px] sm:text-4xl font-black tracking-tight text-slate-950">0</span>
+                    <span class="text-base font-bold text-slate-700">원</span>
                 </div>
             </div>
             <!-- 하단 2단 스탯: 총 수입 / 총 지출 -->
-            <div class="grid grid-cols-2 gap-3 pt-4 mt-4 border-t border-white/10 text-center">
+            <div class="grid grid-cols-2 gap-3 pt-4 mt-4 border-t border-emerald-200/80 text-center">
                 <div>
-                    <span class="text-[11px] text-emerald-400 block mb-0.5">총 수입</span>
-                    <span id="statTotalIncome" class="text-lg font-bold text-emerald-300">0원</span>
+                    <span class="text-sm font-bold text-slate-700 block mb-0.5">총 수입</span>
+                    <span id="statTotalIncome" class="text-xl sm:text-2xl font-black text-emerald-700">0원</span>
                 </div>
-                <div class="border-l border-white/10">
-                    <span class="text-[11px] text-rose-400 block mb-0.5">총 지출</span>
-                    <span id="statTotalSpent" class="text-lg font-bold text-rose-300">0원</span>
+                <div class="border-l border-emerald-200/80">
+                    <span class="text-sm font-bold text-slate-700 block mb-0.5">총 지출</span>
+                    <span id="statTotalSpent" class="text-xl sm:text-2xl font-black text-rose-600">0원</span>
                 </div>
             </div>
         </section>
@@ -1162,13 +1162,13 @@
             const dot = document.getElementById("syncDot");
             const text = document.getElementById("syncText");
             if (firebaseUrl) {
-                dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+                dot.className = "w-2 h-2 rounded-full bg-lime-300 animate-pulse";
                 text.innerText = "실시간 동기화";
-                badge.className = "flex items-center gap-1.5 text-[11px] text-emerald-200 bg-emerald-900/40 px-2.5 py-1 rounded-full border border-emerald-500/30 transition";
+                badge.className = "flex items-center gap-1.5 text-[11px] font-semibold text-white bg-white/15 px-2.5 py-1 rounded-full border border-white/25 transition hover:bg-white/25";
             } else {
-                dot.className = "w-2 h-2 rounded-full bg-amber-400";
+                dot.className = "w-2 h-2 rounded-full bg-amber-300";
                 text.innerText = "로컬 모드";
-                badge.className = "flex items-center gap-1.5 text-[11px] text-amber-200 bg-amber-900/40 px-2.5 py-1 rounded-full border border-amber-500/30 cursor-pointer hover:bg-amber-900/60 transition";
+                badge.className = "flex items-center gap-1.5 text-[11px] font-semibold text-amber-50 bg-amber-900/50 px-2.5 py-1 rounded-full border border-amber-200/50 cursor-pointer hover:bg-amber-900/70 transition";
             }
         }
 
@@ -1201,12 +1201,60 @@
         }
 
         // ================= 원우 주소록 =================
+        // 정렬 순서: ① 김영숙 원장(고유번호 0) → ② 제9대 임원진 직책 순 → ③ 일반 원우 가나다순
+        const MEMBER_ROLE_ORDER = [
+            "동기회장", "수석부회장", "골프회장", "사무총장", "재무국장", "기획·홍보국장",
+            "경기위원장", "골프총무", "골프부총무", "총동 부회장", "이사", "자문"
+        ];
+        function normRoleKey(v) {
+            return String(v || "").replace(/\s+/g, "").replace(/[·・.]/g, "");
+        }
+        function isPresidentMember(m) {
+            return !!m && (toMemberNo(m.no) === 0 || String(m.name || "").trim() === "김영숙" || !!m.isVip);
+        }
+        function memberRoleInfo(m) {
+            if (!m || isPresidentMember(m)) return null;
+            return duesRoleInfo(m.name) || null;
+        }
+        function memberRoleRank(m) {
+            const info = memberRoleInfo(m);
+            if (!info) return null;
+            const roleRaw = String(info.role || info.badge || "").trim();
+            if (!roleRaw) return null;
+            const key = normRoleKey(roleRaw);
+            const idx = MEMBER_ROLE_ORDER.findIndex(r => normRoleKey(r) === key);
+            // 목록에 없는 직책(추후 선택된 수석부회장 등 오버라이드)은 임원진 뒤쪽으로
+            return idx >= 0 ? idx : MEMBER_ROLE_ORDER.length;
+        }
+        function sortMembersForDirectory(list) {
+            const arr = Array.isArray(list) ? list.slice() : [];
+            arr.sort((a, b) => {
+                const aPres = isPresidentMember(a) ? 0 : 1;
+                const bPres = isPresidentMember(b) ? 0 : 1;
+                if (aPres !== bPres) return aPres - bPres;
+                if (aPres === 0) return 0;
+                const aRank = memberRoleRank(a);
+                const bRank = memberRoleRank(b);
+                const aOff = aRank !== null, bOff = bRank !== null;
+                if (aOff !== bOff) return aOff ? -1 : 1;
+                if (aOff && aRank !== bRank) return aRank - bRank;
+                if (aOff) {
+                    const aInfo = memberRoleInfo(a) || {}, bInfo = memberRoleInfo(b) || {};
+                    const aRole = normRoleKey(aInfo.role || aInfo.badge || "");
+                    const bRole = normRoleKey(bInfo.role || bInfo.badge || "");
+                    if (aRole !== bRole) return aRole.localeCompare(bRole, "ko");
+                }
+                return String(a.name || "").localeCompare(String(b.name || ""), "ko");
+            });
+            return arr;
+        }
         function renderMembers(dataList) {
             const container = document.getElementById("memberListContainer");
             const badge = document.getElementById("memberCountBadge");
             container.innerHTML = "";
-            badge.innerText = `총 ${dataList.length}명`;
-            if (dataList.length === 0) {
+            const sortedList = sortMembersForDirectory(dataList);
+            badge.innerText = `총 ${sortedList.length}명`;
+            if (sortedList.length === 0) {
                 const hasNoData = !Array.isArray(MEMBERS_MASTER_DATA) || MEMBERS_MASTER_DATA.length === 0;
                 container.innerHTML = `
                     <div class="py-12 text-center text-slate-400 text-xs">
@@ -1215,9 +1263,12 @@
                     </div>`;
                 return;
             }
-            dataList.forEach(m => {
+            sortedList.forEach(m => {
                 const card = document.createElement("div");
-                const isVip = m.isVip;
+                const isVip = isPresidentMember(m);
+                const roleInfo = memberRoleInfo(m);
+                const roleBadgeText = roleInfo ? String(roleInfo.badge || roleInfo.role || "").trim() : "";
+                const roleBadgeClass = (roleInfo && roleInfo.badgeClass) ? roleInfo.badgeClass : "bg-slate-100 text-slate-700";
                 const borderClass = isVip ? "border-amber-400 bg-amber-50/40" : "border-slate-200/80 bg-white";
                 card.className = `p-3.5 rounded-2xl border ${borderClass} shadow-2xs hover:border-emerald-500 transition-all flex items-center justify-between gap-3`;
                 card.innerHTML = `
@@ -1229,6 +1280,7 @@
                             <div class="flex items-center gap-1.5">
                                 <span class="font-black text-[16px] text-slate-900 tracking-tight">${m.name}</span>
                                 ${isVip ? '<span class="text-[10px] bg-amber-100 text-amber-900 font-black px-1.5 py-0.2 rounded whitespace-nowrap">최고위과정 원장</span>' : ''}
+                                ${(!isVip && roleBadgeText) ? `<span class="text-[11px] ${roleBadgeClass} font-black px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">${roleBadgeText}</span>` : ''}
                                 <span class="text-[12px] text-slate-500 font-medium truncate min-w-0">${m.position}</span>
                             </div>
                             <div class="text-[13px] text-emerald-800 font-semibold truncate mt-0.5">${m.company}</div>
@@ -1750,8 +1802,8 @@
             const balanceEl = document.getElementById("statRealBalanceLarge");
             if (balanceEl) {
                 balanceEl.innerText = realBalance.toLocaleString();
-                balanceEl.classList.toggle("text-rose-300", realBalance < 0);
-                balanceEl.classList.toggle("text-white", realBalance >= 0);
+                balanceEl.classList.toggle("text-rose-700", realBalance < 0);
+                balanceEl.classList.toggle("text-slate-950", realBalance >= 0);
             }
 
             const incomeEl = document.getElementById("statTotalIncome");

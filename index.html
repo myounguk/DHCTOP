@@ -921,7 +921,14 @@
         // 영수증은 가로 800px·JPEG 0.72로 줄여 저장합니다 (Firebase 용량 절약).
         const RECEIPT_MAX_W = 800;
         const RECEIPT_JPEG_Q = 0.72;
-        let currentMonthFilter = "all";
+        // 회비·재정 탭 월별 내역 기본 선택: '전체'가 아니라 이번 달(기기 로컬 시간 기준 YYYY-MM).
+        // 사용자가 직접 달 칩을 누르기 전까지는(isDefaultMonthFilter) 탭에 들어올 때마다 이번 달을 기본으로 보여 줍니다.
+        let isDefaultMonthFilter = true;
+        function getCurrentLocalMonthKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+        }
+        let currentMonthFilter = getCurrentLocalMonthKey();
         let forcedMonthKey = null; // 상세 모달에서 넘어올 때 고른 달(내역이 없어도 칩으로 보여 줌)
         let currentKindFilter = "all"; // 월별 수입·지출 내역: 전체 / 입금만(in) / 지출만(out)
         // ★ 월별 내역 상세 목록 접기/펼치기 (기본 접힘 · 5초 자동 동기화에도 사용자가 고른 상태 유지) ★
@@ -1210,6 +1217,12 @@
                     btn.classList.remove('font-bold');
                 }
             });
+            // 회비·재정 탭에 들어오면 '이번 달'을 기본 선택으로 보여 줍니다.
+            // (사용자가 직접 '전체'나 다른 달을 골랐으면 그 선택을 유지합니다. 모달에서 넘어올 때는 이어서 setMonthFilter가 해당 행사 달로 바꿉니다.)
+            if (tab === 'income') {
+                if (isDefaultMonthFilter) currentMonthFilter = getCurrentLocalMonthKey();
+                renderMonthlyView();
+            }
         }
 
         // ================= 원우 주소록 =================
@@ -3019,7 +3032,10 @@ function downloadAllReceipts() {
         let receiptReportBusy = false;
         async function openMonthlyReceiptReport() {
             if (receiptReportBusy) return;
-            const inMonth = rec => currentMonthFilter === "all" || String((rec && rec.date) || "").slice(0, 7) === currentMonthFilter;
+            // 화면에 보이는 월 필터와 같은 기준을 씁니다. (고른 달이 월 목록에 없으면 '전체'로 폴백)
+            const reportMonths = currentDataMonths();
+            const reportMonthFilter = (currentMonthFilter !== "all" && reportMonths.indexOf(currentMonthFilter) < 0) ? "all" : currentMonthFilter;
+            const inMonth = rec => reportMonthFilter === "all" || String((rec && rec.date) || "").slice(0, 7) === reportMonthFilter;
             const targets = (expenseRecords || [])
                 .filter(r => inMonth(r) && hasReceiptOf(r))
                 .sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")) || Number(a.id) - Number(b.id));
@@ -3028,7 +3044,7 @@ function downloadAllReceipts() {
                 return;
             }
             receiptReportBusy = true;
-            const periodKey = currentMonthFilter;
+            const periodKey = reportMonthFilter;
             // 팝업 차단을 피하려고 클릭 직후(동기적으로) 새 창을 먼저 엽니다.
             const popup = window.open("", "_blank");
             if (popup) {
@@ -3114,6 +3130,7 @@ function downloadAllReceipts() {
         }
         function setMonthFilter(key) {
             currentMonthFilter = key;
+            isDefaultMonthFilter = false; // 사용자가 직접 고른 달(또는 모달에서 지정한 달)은 그 선택을 유지합니다.
             renderMonthlyView();
         }
         // 입금만 / 지출만 구분 토글 (월 필터와 함께 동작)
@@ -3161,13 +3178,22 @@ function downloadAllReceipts() {
             if (!chips || !summary || !list) return;
 
             const months = currentDataMonths();
-            if (currentMonthFilter !== "all" && months.indexOf(currentMonthFilter) < 0) currentMonthFilter = "all";
+            // 고른 달이 월 목록에 없으면 '전체'로 폴백합니다.
+            // 단, 이번 달 자동 기본값은 클라우드 데이터를 받기 전 잠깐 목록에 없을 수 있으므로
+            // 필터 자체를 '전체'로 지우지 않고 이번 그리기에서만 전체를 보여 주었다가, 데이터가 오면 다시 이번 달로 돌아옵니다.
+            let effectiveMonthFilter = currentMonthFilter;
+            if (effectiveMonthFilter !== "all" && months.indexOf(effectiveMonthFilter) < 0) {
+                if (!isDefaultMonthFilter) {
+                    currentMonthFilter = "all";
+                }
+                effectiveMonthFilter = "all";
+            }
             // 5초마다 도는 동기화에 칩이 다시 그려지지 않도록, 바뀔 때만 새로 그립니다.
             const chipKeys = ["all", ...months];
-            const chipSignature = chipKeys.join("|") + "::" + currentMonthFilter;
+            const chipSignature = chipKeys.join("|") + "::" + effectiveMonthFilter;
             if (chips.dataset.signature !== chipSignature) {
                 chips.innerHTML = chipKeys.map(key => {
-                    const active = key === currentMonthFilter;
+                    const active = key === effectiveMonthFilter;
                     const label = key === "all" ? "전체" : key;
                     const cls = active
                         ? "filter-chip-active px-3 py-1.5 rounded-xl text-[13px] font-bold whitespace-nowrap border border-slate-300 shadow-2xs transition"
@@ -3178,7 +3204,7 @@ function downloadAllReceipts() {
             }
             applyKindChipStyles();
 
-            const inMonth = rec => currentMonthFilter === "all" || String((rec && rec.date) || "").slice(0, 7) === currentMonthFilter;
+            const inMonth = rec => effectiveMonthFilter === "all" || String((rec && rec.date) || "").slice(0, 7) === effectiveMonthFilter;
             const inKind = kind => currentKindFilter === "all" || kind === currentKindFilter;
             const incomes = (incomeRecords || []).filter(inMonth);
             const expenses = (expenseRecords || []).filter(inMonth);
@@ -3205,7 +3231,7 @@ function downloadAllReceipts() {
                 if (expenses.length > 0) {
                     exportWrap.classList.remove("hidden");
                     const receiptCount = expenses.filter(hasReceiptOf).length;
-                    const periodLabel = currentMonthFilter === "all" ? "전체 기간" : currentMonthFilter;
+                    const periodLabel = effectiveMonthFilter === "all" ? "전체 기간" : effectiveMonthFilter;
                     if (exportBtn) exportBtn.title = receiptCount > 0
                         ? `${periodLabel} 첨부 영수증 ${receiptCount}건 · A4 증빙 서류로 인쇄하거나 PDF로 저장`
                         : "이 기간에는 아직 첨부된 영수증이 없습니다.";
@@ -3215,9 +3241,9 @@ function downloadAllReceipts() {
             }
 
             if (badge) {
-                badge.innerText = currentMonthFilter === "all"
+                badge.innerText = effectiveMonthFilter === "all"
                     ? `전체 · 입금 ${incomes.length} / 지출 ${expenses.length}건`
-                    : `${currentMonthFilter} · 입금 ${incomes.length} / 지출 ${expenses.length}건`;
+                    : `${effectiveMonthFilter} · 입금 ${incomes.length} / 지출 ${expenses.length}건`;
             }
             // 3번째 칸은 항상 해당 기간의 차액(수입-지출)입니다. ('전체' 기간이면 상단 실 잔고와 같은 금액)
             const thirdCardHtml = `<div class="${diffPositive ? 'bg-emerald-50' : 'bg-amber-50'} rounded-xl px-1.5 py-2.5 text-center">
@@ -3252,7 +3278,7 @@ function downloadAllReceipts() {
                 list.innerHTML = `
                     <div class="py-8 text-center text-slate-500">
                         <i class="fa-regular fa-folder-open text-2xl mb-1.5 opacity-40"></i>
-                        <p class="text-[13px]">${currentMonthFilter === "all" ? "등록된 입·출금 내역이 없습니다." : "이 달에는 등록된 입·출금 내역이 없습니다."}</p>
+                        <p class="text-[13px]">${effectiveMonthFilter === "all" ? "등록된 입·출금 내역이 없습니다." : "이 달에는 등록된 입·출금 내역이 없습니다."}</p>
                     </div>`;
                 return;
             }

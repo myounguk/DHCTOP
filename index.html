@@ -744,6 +744,40 @@
         </div>
     </div>
 
+    <!-- 모달: 관리자(총무) 로그인 -->
+    <div id="adminLoginModal" class="hidden fixed inset-0 z-[75] bg-black/60 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-2.5 gap-2">
+                <h3 class="text-[20px] font-black text-slate-900 flex items-center gap-1.5 tracking-tight">
+                    <i class="fa-solid fa-lock text-emerald-600"></i>
+                    <span>관리자(총무) 로그인</span>
+                </h3>
+                <button type="button" onclick="closeAdminLoginModal()" aria-label="로그인 창 닫기"
+                        class="w-11 h-11 min-w-[44px] min-h-[44px] shrink-0 inline-flex items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 text-[26px] font-bold leading-none">&times;</button>
+            </div>
+            <div>
+                <label for="adminLoginPwd" class="text-[16px] font-bold text-slate-700 block mb-1.5">관리자 비밀번호</label>
+                <input type="password" id="adminLoginPwd" autocomplete="current-password" placeholder="비밀번호 입력"
+                       onkeydown="if(event.key==='Enter'){event.preventDefault();submitAdminLogin();}"
+                       oninput="setAdminLoginMessage('')"
+                       class="w-full border-2 border-slate-300 bg-slate-50 rounded-xl px-3.5 py-3 text-[20px] font-bold text-slate-900 focus:outline-none focus:border-emerald-600 focus:bg-white">
+                <p id="adminLoginMsg" class="hidden text-[15px] font-bold text-rose-600 mt-1.5 leading-snug"></p>
+            </div>
+            <label for="adminRememberCheck"
+                   class="flex items-center gap-2.5 rounded-2xl border-2 border-emerald-200 bg-emerald-50 px-3 py-3.5 cursor-pointer select-none active:bg-emerald-100 transition">
+                <input type="checkbox" id="adminRememberCheck" checked
+                       class="w-7 h-7 min-w-[28px] min-h-[28px] accent-emerald-600 shrink-0 cursor-pointer">
+                <span class="text-[17px] font-black text-emerald-950 leading-snug break-keep">이 기기에서 관리자 로그인 기억하기</span>
+            </label>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="closeAdminLoginModal()"
+                        class="bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-700 font-bold py-3.5 rounded-xl text-[16px] transition">취소</button>
+                <button type="button" onclick="submitAdminLogin()"
+                        class="bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-black py-3.5 rounded-xl text-[17px] shadow-sm transition">로그인</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 모달 5: 영수증 원본 라이트박스 -->
     <div id="receiptModal" class="hidden fixed inset-0 z-[80] bg-black/85 items-center justify-center p-3" onclick="closeReceiptModal()">
         <div class="w-full max-w-md" onclick="event.stopPropagation()">
@@ -874,7 +908,9 @@
         if (!Array.isArray(expenseRecords)) expenseRecords = [];
         
         let currentQuarter = "thisMonth";
-        let isAdminLoggedIn = sessionStorage.getItem("dhc_admin") === "true";
+        // 관리자 로그인 상태: 이 탭(sessionStorage) 또는 '이 기기에서 로그인 기억하기'(localStorage) 중 하나라도 있으면 관리자 모드
+        const ADMIN_REMEMBER_KEY = "dhc_admin_logged_in";
+        let isAdminLoggedIn = sessionStorage.getItem("dhc_admin") === "true" || localStorage.getItem(ADMIN_REMEMBER_KEY) === "1";
         let currentModalEditId = null;
         let currentSelectedMember = null;
         let firebaseUrl = localStorage.getItem("dhc_firebase_url") || DEFAULT_FIREBASE_URL;
@@ -2107,24 +2143,69 @@
                 alert("이미 관리자로 로그인되어 있습니다.");
                 return;
             }
-            const pwd = prompt("관리자 비밀번호를 입력해주세요:");
-            if (pwd === "3기") {
-                isAdminLoggedIn = true;
-                sessionStorage.setItem("dhc_admin", "true");
-                updateAdminUI();
-                renderIncomeList();
-                // 관리자로 전환되면 클라우드 기본 Gemini 키(dhc_data/geminiApiKey)를 바로 받아옵니다.
-                if (firebaseUrl) fetchFromFirebase(true);
-                alert("총무(관리자) 모드로 전환되었습니다.");
-            } else if (pwd !== null) {
-                alert("비밀번호가 올바르지 않습니다.");
+            openAdminLoginModal();
+        }
+
+        function setAdminLoginMessage(text) {
+            const msg = document.getElementById("adminLoginMsg");
+            if (!msg) return;
+            if (!text) {
+                msg.classList.add("hidden");
+                msg.innerText = "";
+                return;
             }
+            msg.innerText = text;
+            msg.classList.remove("hidden");
+        }
+
+        function openAdminLoginModal() {
+            const pwdInput = document.getElementById("adminLoginPwd");
+            const remember = document.getElementById("adminRememberCheck");
+            if (pwdInput) pwdInput.value = "";
+            if (remember) remember.checked = true; // 기본값: '이 기기에서 관리자 로그인 기억하기' 체크
+            setAdminLoginMessage("");
+            document.getElementById("adminLoginModal").classList.remove("hidden");
+            if (pwdInput) setTimeout(() => { try { pwdInput.focus(); } catch (e) {} }, 50);
+        }
+
+        function closeAdminLoginModal() {
+            const modal = document.getElementById("adminLoginModal");
+            if (modal) modal.classList.add("hidden");
+            const pwdInput = document.getElementById("adminLoginPwd");
+            if (pwdInput) pwdInput.value = "";
+            setAdminLoginMessage("");
+        }
+
+        function submitAdminLogin() {
+            const pwdInput = document.getElementById("adminLoginPwd");
+            const remember = document.getElementById("adminRememberCheck");
+            const pwd = pwdInput ? pwdInput.value : "";
+            if (pwd !== "3기") {
+                setAdminLoginMessage("비밀번호가 올바르지 않습니다.");
+                if (pwdInput) { pwdInput.focus(); try { pwdInput.select(); } catch (e) {} }
+                return;
+            }
+            closeAdminLoginModal();
+            isAdminLoggedIn = true;
+            sessionStorage.setItem("dhc_admin", "true");
+            try {
+                if (remember && remember.checked) localStorage.setItem(ADMIN_REMEMBER_KEY, "1");
+                else localStorage.removeItem(ADMIN_REMEMBER_KEY);
+            } catch (e) {
+                console.warn("관리자 로그인 기억 상태 저장 실패:", e);
+            }
+            updateAdminUI();
+            renderIncomeList();
+            // 관리자로 전환되면 클라우드 기본 Gemini 키(dhc_data/geminiApiKey)를 바로 받아옵니다.
+            if (firebaseUrl) fetchFromFirebase(true);
+            alert("총무(관리자) 모드로 전환되었습니다.");
         }
 
         function logoutAdmin() {
             isAdminLoggedIn = false;
             cloudGeminiApiKey = ""; // 관리자 모드가 끝나면 클라우드 키도 메모리에서 지웁니다.
             sessionStorage.removeItem("dhc_admin");
+            try { localStorage.removeItem(ADMIN_REMEMBER_KEY); } catch (e) {}
             updateAdminUI();
             renderIncomeList();
             alert("관리자 모드가 해제되었습니다.");

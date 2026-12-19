@@ -151,9 +151,12 @@
                     ❄️ 4분기
                 </button>
             </div>
-            <div class="flex justify-between items-center px-1 text-[14px] text-slate-600">
-                <span>터치 시 상세 행사 프로그램 및 장소를 확인하실 수 있습니다.</span>
-                <button id="adminSavePlanBtn" onclick="saveDataToCloud()" class="hidden text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-bold shadow-xs">
+            <div class="flex justify-between items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-2.5 shadow-2xs">
+                <span class="flex items-start gap-1.5 text-[15px] font-bold text-slate-800 leading-snug">
+                    <i class="fa-solid fa-hand-pointer text-emerald-600 mt-0.5"></i>
+                    <span>카드를 누르면 <b class="text-emerald-800">상세 행사 프로그램 및 장소</b>를 확인하실 수 있습니다.</span>
+                </span>
+                <button id="adminSavePlanBtn" onclick="saveDataToCloud()" class="hidden shrink-0 text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-bold shadow-xs">
                     <i class="fa-solid fa-cloud-arrow-up mr-0.5"></i> 동기화
                 </button>
             </div>
@@ -538,45 +541,46 @@
     </footer>
     <!-- 모달 1: 행사 상세 정보 모달 -->
     <div id="planDetailModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[85vh] overflow-y-auto">
-            <div class="flex justify-between items-center border-b pb-2">
-                <h3 id="modalPlanTitle" class="font-bold text-slate-900 text-sm">행사 상세 정보</h3>
-                <button onclick="closePlanModal()" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
+        <div class="bg-white w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[88vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b-2 border-slate-100 pb-3 gap-2">
+                <h3 id="modalPlanTitle" class="font-black text-slate-900 text-[22px] leading-snug tracking-tight">행사 상세 정보</h3>
+                <button type="button" onclick="closePlanModal()" aria-label="상세 정보 닫기"
+                        class="w-11 h-11 min-w-[44px] min-h-[44px] shrink-0 inline-flex items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 text-[26px] font-bold leading-none shadow-xs transition">&times;</button>
             </div>
-            
-            <div class="space-y-3 text-xs">
+
+            <div class="space-y-4">
                 <div>
-                    <label class="text-slate-500 block mb-1">행사명 및 구분</label>
-                    <input type="text" id="modalInputProgram" class="w-full border rounded-xl p-2.5 font-bold bg-slate-50" readonly>
+                    <label class="text-[15px] font-bold text-slate-700 block mb-1.5">행사명 및 구분</label>
+                    <input type="text" id="modalInputProgram" class="w-full border-2 border-slate-300 rounded-xl px-3.5 py-3 text-[18px] font-bold text-slate-900 leading-snug bg-slate-50 focus:outline-none focus:border-emerald-600 focus:bg-white" readonly>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                        <label class="text-slate-500 block mb-1">배정 예산 (원)</label>
-                        <input type="text" inputmode="numeric" id="modalInputBudget" 
-                               class="w-full border rounded-xl p-2.5 font-bold text-emerald-800 bg-slate-50" 
+                        <label class="text-[15px] font-bold text-slate-700 block mb-1.5">배정 예산 (원)</label>
+                        <input type="text" inputmode="numeric" id="modalInputBudget"
+                               class="w-full border-2 border-slate-300 rounded-xl px-3.5 py-3 text-[18px] font-black text-emerald-700 leading-snug bg-slate-50 focus:outline-none focus:border-emerald-600 focus:bg-white"
                                oninput="formatCurrencyInput(this)" readonly>
                     </div>
                     <div>
-                        <label class="text-slate-500 block mb-1">실 집행액 (원)</label>
-                        <input type="text" inputmode="numeric" id="modalInputSpent" 
-                               class="w-full border rounded-xl p-2.5 font-bold text-rose-600 bg-slate-50" 
+                        <label class="text-[15px] font-bold text-slate-700 block mb-1.5">실 집행액 (원)</label>
+                        <input type="text" inputmode="numeric" id="modalInputSpent"
+                               class="w-full border-2 border-slate-300 rounded-xl px-3.5 py-3 text-[18px] font-black text-rose-600 leading-snug bg-slate-50 focus:outline-none focus:border-emerald-600 focus:bg-white"
                                oninput="formatCurrencyInput(this)" readonly>
                     </div>
                 </div>
                 <div>
-                    <label class="text-slate-500 block mb-1">행사 세부 프로그램 & 장소</label>
-                    <textarea id="modalInputDesc" rows="3" class="w-full border rounded-xl p-2.5 text-slate-700 bg-slate-50 leading-relaxed font-medium" readonly></textarea>
+                    <label class="text-[15px] font-bold text-slate-700 block mb-1.5">행사 세부 프로그램 &amp; 장소</label>
+                    <textarea id="modalInputDesc" rows="4" class="w-full border-2 border-slate-300 rounded-xl px-3.5 py-3 text-[17px] font-semibold text-slate-900 leading-relaxed bg-slate-50 focus:outline-none focus:border-emerald-600 focus:bg-white break-keep" readonly></textarea>
                 </div>
                 <!-- 입·출금 내역 목록은 '회비·재정' 탭의 월별 카드 한 곳에서만 보여 줍니다(중복 제거). -->
                 <div class="pt-1">
                     <button id="goToFinanceFromModalBtn" onclick="goToFinanceFromModal()"
-                            class="w-full inline-flex items-center justify-center gap-1.5 bg-sky-50 hover:bg-sky-100 active:scale-[0.99] text-sky-900 border border-sky-200 font-bold py-3 rounded-xl text-xs shadow-2xs transition">
+                            class="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl text-[16px] leading-snug shadow-md transition">
                         💰 회비·재정 탭에서 입·출금 내역 보기 →
                     </button>
                 </div>
             </div>
-            <div id="modalAdminBtnArea" class="hidden pt-2 border-t">
-                <button onclick="savePlanModalChanges()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs shadow-sm">
+            <div id="modalAdminBtnArea" class="hidden pt-3 border-t-2 border-slate-100">
+                <button onclick="savePlanModalChanges()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl text-[16px] shadow-sm">
                     수정 내용 저장 및 클라우드 동기화
                 </button>
             </div>
@@ -1734,6 +1738,10 @@
                     ? "bg-sky-800 text-white"
                     : (isDec ? "bg-amber-500 text-white" : (isOff ? "bg-slate-200 text-slate-500" : "bg-emerald-600 text-white"));
                 card.className = `p-3.5 rounded-2xl border ${borderClass} shadow-2xs cursor-pointer transition-all duration-200`;
+                card.setAttribute("role", "button");
+                card.setAttribute("tabindex", "0");
+                card.setAttribute("aria-label", `${item.month} ${item.program} 상세보기`);
+                card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPlanModal(item.id); } });
                 const expCount = (expenseRecords || []).filter(r => r.planId === item.id).length;
                 const budgetNum = Number(item.budget || 0);
                 const spentNum = Number(item.spent || 0);
@@ -1781,6 +1789,9 @@
                             <h4 class="font-black text-[18px] text-slate-900 tracking-tight leading-snug line-clamp-3">${item.program}</h4>
                         </div>
                         ${rightBlock}
+                    </div>
+                    <div class="mt-2.5 pt-2 border-t border-slate-100 flex justify-end">
+                        <span class="inline-flex items-center gap-1 text-[14px] font-black text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1 leading-none">상세보기 <i class="fa-solid fa-chevron-right text-[10px]"></i></span>
                     </div>
                 `;
                 container.appendChild(card);

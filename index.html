@@ -1858,14 +1858,30 @@
         // 상단 '원우회 통장 실 잔고' 카드는 총 수입 − 총 지출 단일 공식으로 계산합니다.
         // 전년도 이월금(carry1·carry2·carry3)은 관리자 참고·정산용이라 이 계산에 더하거나 빼지 않습니다.
         // 2026년 12월(id 0) 지출도 총 지출에 포함합니다. (이월금 등록은 총무가 입금 등록으로 직접 합니다)
+        // ★ excludeFromBalance === true 항목(8대·현금 정산분 등)은 목록·영수증에는 그대로 남기고
+        //    잔고 계산(총 수입·총 지출·실 잔고)에서만 제외합니다. ★
+        function isBalanceExcluded(rec) {
+            return !!(rec && rec.excludeFromBalance === true);
+        }
+        function settledBadgeText(rec) {
+            return String((rec && rec.settledNote) || "8대·현금정산");
+        }
+        function balanceExcludedBadgeHtml(rec) {
+            if (!isBalanceExcluded(rec)) return "";
+            return `<span class="text-[11px] px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 font-black whitespace-nowrap">${escReportHtml(settledBadgeText(rec))}</span>`;
+        }
+        function computeTotalIncome() {
+            return (incomeRecords || []).filter(r => !isBalanceExcluded(r)).reduce((sum, r) => sum + Number(r.amount || 0), 0);
+        }
+        function computeTotalSpent() {
+            return (expenseRecords || []).filter(r => !isBalanceExcluded(r)).reduce((sum, r) => sum + Number(r.amount || 0), 0);
+        }
         function computeRealBalance() {
-            const totalIncome = (incomeRecords || []).reduce((sum, r) => sum + Number(r.amount || 0), 0);
-            const totalSpent = (budgetPlans || []).reduce((sum, p) => sum + Number(p.spent || 0), 0);
-            return totalIncome - totalSpent;
+            return computeTotalIncome() - computeTotalSpent();
         }
         function updateBudgetSummaryStats() {
-            const totalIncome = (incomeRecords || []).reduce((sum, r) => sum + Number(r.amount || 0), 0);
-            const totalSpent = (budgetPlans || []).reduce((sum, p) => sum + Number(p.spent || 0), 0);
+            const totalIncome = computeTotalIncome();
+            const totalSpent = computeTotalSpent();
             const realBalance = computeRealBalance();
 
             const balanceEl = document.getElementById("statRealBalanceLarge");
@@ -2888,7 +2904,7 @@
             document.getElementById("receiptModalTitle").innerText =
                 `${rec.date || ''} · ${rec.item || '지출'}`;
             document.getElementById("receiptModalMeta").innerText =
-                `-${Number(rec.amount || 0).toLocaleString()}원 · ${expensePlanLabel(rec)}${rec.memo ? ` · ${rec.memo}` : ''}`;
+                `-${Number(rec.amount || 0).toLocaleString()}원 · ${expensePlanLabel(rec)}${rec.memo ? ` · ${rec.memo}` : ''}${isBalanceExcluded(rec) ? ` · ${settledBadgeText(rec)}` : ''}`;
             const replaceBtn = document.getElementById("receiptReplaceBtn");
             if (replaceBtn) replaceBtn.classList.toggle("hidden", !isAdminLoggedIn);
             img.removeAttribute("src");
@@ -3016,7 +3032,7 @@
                 return `
                 <div class="card">
                     <div class="card-head">
-                        <span class="no">No. ${idx + 1}</span>
+                        <span class="no">No. ${idx + 1}${it.settledNote ? ` <span class="badge">${escReportHtml(it.settledNote)}</span>` : ''}</span>
                         <span class="amount">${Number(it.amount || 0).toLocaleString()}원</span>
                     </div>
                     <table class="meta">
@@ -3057,6 +3073,7 @@
   .card { border: 1px solid #94a3b8; border-radius: 6px; padding: 8px 10px 10px; break-inside: avoid; page-break-inside: avoid; }
   .card-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #0f172a; padding-bottom: 5px; margin-bottom: 6px; }
   .card-head .no { font-size: 13px; font-weight: 900; }
+  .card-head .badge { display: inline-block; margin-left: 4px; padding: 1px 5px; border-radius: 4px; background: #fef3c7; color: #78350f; border: 1px solid #fcd34d; font-size: 10px; font-weight: 800; vertical-align: middle; }
   .card-head .amount { font-size: 15px; font-weight: 900; color: #b91c1c; }
   table.meta { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-bottom: 8px; }
   table.meta th { text-align: left; color: #64748b; font-weight: 700; white-space: nowrap; padding: 2px 6px 2px 0; width: 1%; }
@@ -3160,6 +3177,7 @@ function downloadAllReceipts() {
                             amount: Number(rec.amount || 0),
                             memo: rec.memo || "",
                             planLabel: expensePlanLabel(rec),
+                            settledNote: isBalanceExcluded(rec) ? settledBadgeText(rec) : "",
                             dataUrl: dataUrl
                         });
                     } else {
@@ -3291,8 +3309,9 @@ function downloadAllReceipts() {
             const incomes = (incomeRecords || []).filter(inMonth);
             const expenses = (expenseRecords || []).filter(inMonth);
             // 수입 합계 = 해당 기간 입금 합계, 지출 합계 = 해당 기간 지출 합계, 차액 = 수입 − 지출.
-            const incomeSum = incomes.reduce((s, r) => s + Number(r.amount || 0), 0);
-            const expenseSum = expenses.reduce((s, r) => s + Number(r.amount || 0), 0);
+            // ★ excludeFromBalance 항목(8대·현금 정산분 등)은 목록엔 그대로 보이지만 합계에서는 제외합니다. ★
+            const incomeSum = incomes.filter(r => !isBalanceExcluded(r)).reduce((s, r) => s + Number(r.amount || 0), 0);
+            const expenseSum = expenses.filter(r => !isBalanceExcluded(r)).reduce((s, r) => s + Number(r.amount || 0), 0);
             const diff = incomeSum - expenseSum;
             const goodsCount = incomes.filter(r => Number(r.amount || 0) === 0).length;
 
@@ -3374,6 +3393,7 @@ function downloadAllReceipts() {
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="text-[16px] font-bold text-slate-900">${rec.sender || '입금'}</span>
                                 <span class="text-[12px] px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold whitespace-nowrap">${rec.category || '입금'}</span>
+                                ${balanceExcludedBadgeHtml(rec)}
                             </div>
                             <div class="text-[13px] text-slate-600 mt-1 leading-snug">${rec.date || ''}${rec.memo ? ` · ${rec.memo}` : ''}</div>
                         </div>
@@ -3389,6 +3409,7 @@ function downloadAllReceipts() {
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="text-[16px] font-bold text-slate-900">${rec.item || '지출'}</span>
                                 <span class="text-[12px] px-1.5 py-0.5 rounded-md bg-slate-200/80 text-slate-800 font-bold whitespace-nowrap">${expensePlanLabel(rec)}</span>
+                                ${balanceExcludedBadgeHtml(rec)}
                             </div>
                             <div class="text-[13px] text-slate-600 mt-1 leading-snug">${rec.date || ''}${rec.attendees ? ` · ${rec.attendees}명` : ''}${rec.memo ? ` · ${rec.memo}` : ''}</div>
                             ${hasReceiptOf(rec)

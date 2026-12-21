@@ -3487,8 +3487,10 @@ function downloadAllReceipts() {
         }
         // 입금자명으로 원우를 찾습니다: 정확히 일치 → 이름이 포함된 경우(가장 긴 이름)
         // 회비 대상 목록(members)을 넘기면 그 목록 안에서만 찾습니다(제외된 원우가 명부 외 입금으로 잡히도록).
+        // '고광석 찬조잔액(이명욱 입금)'처럼 괄호 안에 입금자 이름을 덧붙인 입금자명은
+        // 괄호 안 이름을 원우 회비로 잡지 않도록 괄호 밖만으로 원우를 찾습니다.
         function memberMatchIndex(sender, memberList) {
-            const norm = normalizeName(sender);
+            const norm = normalizeName(String(sender || "").replace(/\([^)]*\)|\[[^\]]*\]|（[^）]*）/g, " "));
             const members = Array.isArray(memberList) ? memberList : (Array.isArray(MEMBERS_MASTER_DATA) ? MEMBERS_MASTER_DATA : []);
             if (!norm || members.length === 0) return -1;
             let exact = -1;

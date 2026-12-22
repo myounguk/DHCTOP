@@ -321,7 +321,7 @@
                             <tr class="bg-slate-100 text-slate-700">
                                 <th class="px-0.5 py-2 text-[13px] font-bold text-left rounded-l-lg whitespace-nowrap">성명</th>
                                 <th class="px-0.5 py-2 text-[13px] font-bold text-right whitespace-nowrap">정기회비</th>
-                                <th class="px-0.5 py-2 text-[13px] font-bold text-right whitespace-nowrap">찬조</th>
+                                <th class="px-0.5 py-2 text-[13px] font-bold text-right whitespace-nowrap">분담금</th>
                                 <th class="px-0.5 py-2 text-[13px] font-bold text-right whitespace-nowrap">합계</th>
                                 <th class="px-0.5 py-2 text-[13px] font-bold text-center rounded-r-lg whitespace-nowrap">상태</th>
                             </tr>
@@ -333,7 +333,7 @@
                 <div id="duesExternalBox" class="hidden"></div>
                 <p class="text-[12px] text-slate-500 leading-relaxed border-t border-slate-100 pt-2.5">
                     ※ 성명 아래 배지는 직책, 작은 날짜는 최근 입금일입니다.<br>
-                    ※ 정기회비 아래 <b class="text-slate-700">○만</b>은 그 원우가 내야 할 2027년 연회비 기준액입니다(전 원우 공통 40만 + 임원 분담금: 동기회장 200만 · 골프회장 50만).<br>
+                    ※ 정기회비는 전 원우 공통 <b class="text-slate-700">40만</b> 기준입니다. 임원 분담금은 <b class="text-amber-700">분담금</b> 칸에 따로 표시합니다(동기회장 200만 · 골프회장 50만).<br>
                     ※ 입금자명에 원우 성명이 들어 있으면 자동으로 그 원우에게 합산합니다. 명부에 없는 이름은 위 ‘명부 외 입금·찬조’에 따로 모았습니다.
                 </p>
                 </div>
@@ -355,6 +355,7 @@
                             <input type="text" id="incomeSender" placeholder="입금자명 (예: 홍길동)" class="border rounded-xl p-2.5 font-bold">
                             <select id="incomeCategory" class="border rounded-xl p-2.5 bg-slate-50 font-medium">
                                 <option value="정기회비">정기회비</option>
+                                <option value="분담금">분담금</option>
                                 <option value="특별찬조금">특별찬조금</option>
                                 <option value="행사참가비">행사참가비</option>
                                 <option value="전년도이월금">전년도이월금</option>
@@ -924,12 +925,15 @@
         let duesTarget = Number(String(localStorage.getItem("dhc_dues_target_2027") || "0").replace(/[^0-9]/g, "")) || 0;
         // ★ 2027년 연회비 기준: 전 원우 공통 연회비(기본 40만) + 직책별 임원 분담금(동기회장 +200만 · 골프회장 +50만) ★
         //  - 원우 명부는 Firebase에서만 불러오므로, 직책·분담금은 성명으로 매칭합니다.
-        //  - extraAmount 가 없는 직책은 전 원우 공통 연회비(duesTarget, 기본 400,000원)만 냅니다.
+        //  - 정기회비 기준액은 전 원우 공통 연회비 하나(40만)이고, 직책별 분담금(extraAmount)은 회비 시트 '분담금' 칸의 기준액으로 따로 보여 줍니다.
         //  - 수석부회장처럼 나중에 선임되는 직책은 Firebase dhc_data/duesRoleOverrides 에
         //    { "성명": { "role": "수석부회장", "badge": "수석부회장", "extraAmount": 500000 } }
-        //    형태로 넣으면 공통 연회비에 분담금이 더해져 바로 반영됩니다.
+        //    형태로 넣으면 분담금 칸에 바로 반영됩니다.
         //    (예전에 쓰던 { "amount": 절대 기준액 } 형태도 하위 호환으로 계속 읽습니다.)
         const DEFAULT_DUES_BASE = 400000;
+        // 회비 내역 시트(납부 대상)에서 빼는 이름 — 주소록·명부에는 그대로 둡니다.
+        //   김영숙 원장(명부 고유번호 0)은 원우가 아니고, 서성욱 원우는 학교 팀원이라 회비 대상에서 뺍니다.
+        const DUES_EXCLUDED_NAMES = ["김영숙", "서성욱"];
         const DUES_ROLE_DEFAULTS = {
             "이정영": { role: "동기회장", badge: "동기회장", extraAmount: 2000000, badgeClass: "bg-amber-100 text-amber-900" },
             "안명숙": { role: "골프회장", badge: "골프회장", extraAmount: 500000, badgeClass: "bg-emerald-100 text-emerald-900" },
@@ -3452,13 +3456,16 @@ function downloadAllReceipts() {
             const v = roleInfo.extraAmount;
             return v !== undefined && v !== null && v !== "" && !isNaN(Number(v));
         }
-        // 개인 기준액 = 공통 연회비 + 분담금(extraAmount). 예전 amount 오버라이드가 오면 절대 기준액으로 하위 호환.
+        // 정기회비 기준액은 전 원우 공통 연회비(target, 40만) 하나로 통일합니다(2026-12-22).
         function duesBaseAmountFor(roleInfo, target) {
-            if (roleInfo) {
-                if (hasDuesExtraAmount(roleInfo)) return Number(target) + Number(roleInfo.extraAmount);
-                if (Number(roleInfo.amount) > 0) return Number(roleInfo.amount);
-            }
             return Number(target);
+        }
+        // 직책별 분담금 기준액(extraAmount). 예전 절대 기준액(amount) 오버라이드가 오면 공통 연회비를 뺀 차액을 씁니다.
+        function duesExtraAmountFor(roleInfo, target) {
+            if (!roleInfo) return 0;
+            if (hasDuesExtraAmount(roleInfo)) return Number(roleInfo.extraAmount);
+            const legacy = Number(roleInfo.amount || 0);
+            return legacy > Number(target) ? legacy - Number(target) : 0;
         }
         // 400000 → "40만", 2000000 → "200만" (만 단위가 안 맞으면 금액 그대로)
         function formatDuesBaseShort(amount) {
@@ -3507,15 +3514,16 @@ function downloadAllReceipts() {
         }
         function buildDuesSheet() {
             const members = Array.isArray(MEMBERS_MASTER_DATA) ? MEMBERS_MASTER_DATA : [];
-            // 회비 납부 대상은 원우만: 김영숙 원장님(고유번호 0 또는 성명 '김영숙')은 제외합니다.
+            // 회비 납부 대상은 원우만: 김영숙 원장님(고유번호 0 또는 성명 '김영숙')과 학교 팀원인 서성욱 원우는 제외합니다.
             // (원우 주소록 MEMBERS_MASTER_DATA 자체는 그대로 유지)
-            const duesMembers = members.filter(m => !(toMemberNo(m.no) === 0 || String(m.name || "").trim() === "김영숙"));
-            // 공통 연회비(전 원우). 직책별 분담금(extraAmount)이 있는 원우는 공통 연회비 + 분담금이 그 원우의 개인 기준액이 됩니다.
+            const duesMembers = members.filter(m => !(toMemberNo(m.no) === 0 || DUES_EXCLUDED_NAMES.indexOf(String(m.name || "").trim()) >= 0));
+            // 정기회비 기준액은 전 원우 공통 연회비(target, 40만) 하나로 통일합니다.
+            // 직책별 분담금(extraAmount)은 '분담금' 칸의 기준액으로 따로 표시합니다.
             const target = duesTargetAmount();
             const rows = duesMembers.map(m => {
                 const roleInfo = duesRoleInfo(m.name);
                 const baseAmount = duesBaseAmountFor(roleInfo, target);
-                const extraAmount = hasDuesExtraAmount(roleInfo) ? Number(roleInfo.extraAmount) : 0;
+                const extraAmount = duesExtraAmountFor(roleInfo, target);
                 return {
                     no: toMemberNo(m.no),
                     name: m.name || "",
@@ -3560,7 +3568,7 @@ function downloadAllReceipts() {
             });
             rows.forEach(row => {
                 row.lastIncomes.sort((a, b) => String(b.date).localeCompare(String(a.date)));
-                // 각자의 개인 기준액(baseAmount) 이상 정기회비를 내면 완납, 일부만 냈으면 일부(%), 0원이면 미납
+                // 공통 연회비 기준액(baseAmount, 40만) 이상 정기회비를 내면 완납, 일부만 냈으면 일부(%), 0원이면 미납
                 if (row.baseAmount > 0) {
                     row.status = row.dues >= row.baseAmount ? "완납" : (row.dues > 0 ? "일부" : "미납");
                     row.progressPct = Math.min(100, Math.floor((row.dues / row.baseAmount) * 100));
@@ -3674,7 +3682,7 @@ function downloadAllReceipts() {
                             <span class="block truncate">${row.name}</span>${row.roleBadge ? `<span class="inline-block mt-0.5 px-0.5 py-px rounded text-[11px] font-black leading-tight whitespace-nowrap ${row.roleBadgeClass}">${row.roleBadge}</span>` : ''}${row.lastDate ? `<span class="block text-[12px] font-semibold text-slate-600 leading-tight whitespace-nowrap">${String(row.lastDate).slice(5)}</span>` : ''}
                         </td>
                         <td class="px-0.5 py-2 text-right font-bold text-emerald-800 whitespace-nowrap overflow-hidden text-ellipsis text-[15px] tracking-tight leading-tight">${row.dues ? row.dues.toLocaleString() : '-'}<span class="block text-[14px] font-bold text-slate-700 tracking-normal leading-tight">${formatDuesBaseShort(row.baseAmount)}</span></td>
-                        <td class="px-0.5 py-2 text-right font-bold text-amber-700 whitespace-nowrap overflow-hidden text-ellipsis text-[15px] tracking-tight leading-tight">${row.other ? row.other.toLocaleString() : '-'}</td>
+                        <td class="px-0.5 py-2 text-right font-bold text-amber-700 whitespace-nowrap overflow-hidden text-ellipsis text-[15px] tracking-tight leading-tight">${row.other ? row.other.toLocaleString() : '-'}${row.extraAmount > 0 ? `<span class="block text-[14px] font-bold text-slate-700 tracking-normal leading-tight">${formatDuesBaseShort(row.extraAmount)}</span>` : ''}</td>
                         <td class="px-0.5 py-2 text-right font-bold text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis text-[15px] tracking-tight leading-tight">${row.total ? row.total.toLocaleString() : '-'}</td>
                         <td class="px-0.5 py-2 text-center whitespace-nowrap">${duesStatusChip(row.status, row.progressPct)}</td>
                     </tr>`).join("");
@@ -3731,12 +3739,12 @@ function downloadAllReceipts() {
                 alert("원우 명부를 불러온 뒤에 저장할 수 있습니다.");
                 return;
             }
-            const lines = [["성명", "직책", "기준회비", "정기회비", "찬조/기타", "합계", "최근 입금일", "상태"]];
+            const lines = [["성명", "직책", "연회비 기준", "정기회비", "분담금", "분담금 기준", "합계", "최근 입금일", "상태"]];
             sheet.rows.forEach(r => lines.push([
-                r.name, r.role || "", r.baseAmount, r.dues, r.other, r.total, r.lastDate,
+                r.name, r.role || "", r.baseAmount, r.dues, r.other, r.extraAmount || "", r.total, r.lastDate,
                 r.status === "일부" ? `일부(${r.progressPct}%)` : r.status
             ]));
-            lines.push(["합계", "", sheet.totals.base, sheet.totals.dues, sheet.totals.other, sheet.totals.total, "", ""]);
+            lines.push(["합계", "", sheet.totals.base, sheet.totals.dues, sheet.totals.other, "", sheet.totals.total, "", ""]);
             if (sheet.external.length > 0) {
                 lines.push([]);
                 lines.push(["명부 외 입금·찬조"]);

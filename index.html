@@ -3473,6 +3473,13 @@ function downloadAllReceipts() {
             if (n >= 10000 && n % 10000 === 0) return (n / 10000).toLocaleString() + "만";
             return n.toLocaleString() + "원";
         }
+        // 금액 자릿수가 길면(맥만 원대 이상) 22% 칸 안에 잘리지 않고 들어오도록 글자 크기를 줄입니다.
+        function duesAmountSizeClass(text) {
+            const len = String(text || "").length;
+            if (len >= 10) return "text-[12px]";
+            if (len >= 9) return "text-[13px]";
+            return "text-[15px]";
+        }
         // "40+분담200" 처럼 공통 연회비(만) + 분담금(만)을 짧게 표기
         function formatDuesExtraHint(baseAmount, extraAmount) {
             const b = Number(baseAmount || 0), e = Number(extraAmount || 0);
@@ -3681,9 +3688,9 @@ function downloadAllReceipts() {
                         <td class="px-0.5 py-2 font-bold text-[15px] text-slate-900 overflow-hidden leading-tight">
                             <span class="block truncate">${row.name}</span>${row.roleBadge ? `<span class="inline-block mt-0.5 px-0.5 py-px rounded text-[11px] font-black leading-tight whitespace-nowrap ${row.roleBadgeClass}">${row.roleBadge}</span>` : ''}${row.lastDate ? `<span class="block text-[12px] font-semibold text-slate-600 leading-tight whitespace-nowrap">${String(row.lastDate).slice(5)}</span>` : ''}
                         </td>
-                        <td class="px-0.5 py-2 text-right font-bold text-emerald-800 whitespace-nowrap overflow-hidden text-ellipsis text-[15px] tracking-tight leading-tight">${row.dues ? row.dues.toLocaleString() : '-'}<span class="block text-[14px] font-bold text-slate-700 tracking-normal leading-tight">${formatDuesBaseShort(row.baseAmount)}</span></td>
-                        <td class="px-0.5 py-2 text-right font-bold text-amber-700 whitespace-nowrap overflow-hidden text-ellipsis text-[15px] tracking-tight leading-tight">${row.other ? row.other.toLocaleString() : '-'}${row.extraAmount > 0 ? `<span class="block text-[14px] font-bold text-slate-700 tracking-normal leading-tight">${formatDuesBaseShort(row.extraAmount)}</span>` : ''}</td>
-                        <td class="px-0.5 py-2 text-right font-bold text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis text-[15px] tracking-tight leading-tight">${row.total ? row.total.toLocaleString() : '-'}</td>
+                        <td class="px-0.5 py-2 text-right font-bold text-emerald-800 whitespace-nowrap overflow-hidden text-ellipsis ${duesAmountSizeClass(row.dues ? row.dues.toLocaleString() : '-')} tracking-tight leading-tight">${row.dues ? row.dues.toLocaleString() : '-'}<span class="block text-[14px] font-bold text-slate-700 tracking-normal leading-tight">${formatDuesBaseShort(row.baseAmount)}</span></td>
+                        <td class="px-0.5 py-2 text-right font-bold text-amber-700 whitespace-nowrap overflow-hidden text-ellipsis ${duesAmountSizeClass(row.other ? row.other.toLocaleString() : '-')} tracking-tight leading-tight">${row.other ? row.other.toLocaleString() : '-'}${row.extraAmount > 0 ? `<span class="block text-[14px] font-bold text-slate-700 tracking-normal leading-tight">${formatDuesBaseShort(row.extraAmount)}</span>` : ''}</td>
+                        <td class="px-0.5 py-2 text-right font-bold text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis ${duesAmountSizeClass(row.total ? row.total.toLocaleString() : '-')} tracking-tight leading-tight">${row.total ? row.total.toLocaleString() : '-'}</td>
                         <td class="px-0.5 py-2 text-center whitespace-nowrap">${duesStatusChip(row.status, row.progressPct)}</td>
                     </tr>`).join("");
             }
@@ -3691,10 +3698,10 @@ function downloadAllReceipts() {
                 foot.innerHTML = sheet.rows.length === 0 ? "" : `
                     <tr class="bg-slate-50 border-t-2 border-slate-200">
                         <td class="px-0.5 py-2 font-black text-slate-800 text-[15px] leading-tight">합계<span class="block text-[12px] font-bold text-slate-600">${sheet.rows.length}명</span></td>
-                        <td class="px-0.5 py-2 text-right font-bold text-emerald-800 whitespace-nowrap text-[15px] tracking-tight">${sheet.totals.dues.toLocaleString()}</td>
-                        <td class="px-0.5 py-2 text-right font-bold text-amber-700 whitespace-nowrap text-[15px] tracking-tight">${sheet.totals.other.toLocaleString()}</td>
-                        <td class="px-0.5 py-2 text-right font-bold text-slate-900 whitespace-nowrap text-[15px] tracking-tight">${sheet.totals.total.toLocaleString()}</td>
-                        <td class="px-0.5 py-2 text-center text-[12px] text-slate-600 leading-tight whitespace-nowrap">완납 ${sheet.fullPaidCount}명</td>
+                        <td class="px-0.5 py-2 text-right font-bold text-emerald-800 whitespace-nowrap overflow-hidden text-ellipsis ${duesAmountSizeClass(sheet.totals.dues.toLocaleString())} tracking-tight">${sheet.totals.dues.toLocaleString()}</td>
+                        <td class="px-0.5 py-2 text-right font-bold text-amber-700 whitespace-nowrap overflow-hidden text-ellipsis ${duesAmountSizeClass(sheet.totals.other.toLocaleString())} tracking-tight">${sheet.totals.other.toLocaleString()}</td>
+                        <td class="px-0.5 py-2 text-right font-bold text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis ${duesAmountSizeClass(sheet.totals.total.toLocaleString())} tracking-tight">${sheet.totals.total.toLocaleString()}</td>
+                        <td class="px-0.5 py-2 text-center text-[11px] text-slate-600 leading-tight whitespace-nowrap">완납 ${sheet.fullPaidCount}명</td>
                     </tr>
                     <tr class="bg-slate-50">
                         <td colspan="5" class="px-1.5 pb-2 text-center text-[12px] text-slate-600 leading-snug">${duesBaseSummaryText(sheet)}</td>

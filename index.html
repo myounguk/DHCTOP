@@ -65,8 +65,8 @@
                 </button>
                 <!-- 실시간 동기화 상태 인디케이터 -->
                 <button onclick="handleSyncBadgeClick()" id="syncStatusBadge" class="flex items-center gap-1.5 text-[11px] font-semibold text-white bg-white/15 px-2.5 py-1 rounded-full border border-white/25 transition hover:bg-white/25">
-                    <span id="syncDot" class="w-2 h-2 rounded-full bg-lime-300 animate-pulse"></span>
-                    <span id="syncText">실시간 동기화</span>
+                    <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-200 animate-pulse"></span>
+                    <span id="syncText">연결 확인 중…</span>
                 </button>
             </div>
         </div>
@@ -957,6 +957,11 @@
         let currentModalEditId = null;
         let currentSelectedMember = null;
         let firebaseUrl = localStorage.getItem("dhc_firebase_url") || DEFAULT_FIREBASE_URL;
+        // ★ 연결·동기화 배지 상태 ★
+        //  'checking': 연결 확인 중(초기·온라인 복귀 직후) · 'online': 실제 Firebase 조회 성공(초록)
+        //  'offline': 기기 오프라인 또는 네트워크 오류(주황) · 'error': 서버 응답 오류
+        //  'local': Firebase URL 미설정(로컬 모드)
+        let syncState = (typeof navigator !== "undefined" && navigator.onLine === false) ? "offline" : "checking";
         // 설정 화면에서 방금 입력한 키(메모리에만 보관 · 저장은 관리자 전용 클라우드 노드로만 합니다)
         let geminiApiKey = "";
         // ★ 관리자 전용 Gemini 키 (Firebase dhc_private/geminiApiKey · 관리자만 읽고 쓰기 가능) ★
@@ -1234,6 +1239,7 @@
             updateBudgetSummaryStats();
             updateAdminUI();
             updateSyncBadge();
+            initSyncBadgeListeners();
 
             // 원우 본인 확인: 저장된 확인 정보가 있으면 바로 열고, 없으면 게이트 표시
             const stored = getStoredVerification();
@@ -1262,19 +1268,60 @@
             });
         };
 
+        function setSyncState(state) {
+            syncState = state;
+            updateSyncBadge();
+        }
+
         function updateSyncBadge() {
             const badge = document.getElementById("syncStatusBadge");
             const dot = document.getElementById("syncDot");
             const text = document.getElementById("syncText");
-            if (firebaseUrl) {
-                dot.className = "w-2 h-2 rounded-full bg-lime-300 animate-pulse";
-                text.innerText = "실시간 동기화";
-                badge.className = "flex items-center gap-1.5 text-[11px] font-semibold text-white bg-white/15 px-2.5 py-1 rounded-full border border-white/25 transition hover:bg-white/25";
-            } else {
+            if (!badge || !dot || !text) return;
+            if (!firebaseUrl) {
+                syncState = "local";
                 dot.className = "w-2 h-2 rounded-full bg-amber-300";
                 text.innerText = "로컬 모드";
                 badge.className = "flex items-center gap-1.5 text-[11px] font-semibold text-amber-50 bg-amber-900/50 px-2.5 py-1 rounded-full border border-amber-200/50 cursor-pointer hover:bg-amber-900/70 transition";
+                return;
             }
+            // 기기가 오프라인이면 어떤 상태보다 우선해 즉시 오프라인으로 표시합니다.
+            if (typeof navigator !== "undefined" && navigator.onLine === false) syncState = "offline";
+            if (syncState === "online") {
+                dot.className = "w-2 h-2 rounded-full bg-lime-300 animate-pulse";
+                text.innerText = "실시간 동기화";
+                badge.className = "flex items-center gap-1.5 text-[11px] font-semibold text-white bg-white/15 px-2.5 py-1 rounded-full border border-white/25 transition hover:bg-white/25";
+            } else if (syncState === "offline") {
+                dot.className = "w-2 h-2 rounded-full bg-amber-300";
+                text.innerText = "오프라인 · 캐시";
+                badge.className = "flex items-center gap-1.5 text-[11px] font-semibold text-amber-50 bg-amber-900/60 px-2.5 py-1 rounded-full border border-amber-200/60 cursor-pointer hover:bg-amber-900/80 transition";
+            } else if (syncState === "error") {
+                dot.className = "w-2 h-2 rounded-full bg-rose-300";
+                text.innerText = "동기화 오류";
+                badge.className = "flex items-center gap-1.5 text-[11px] font-semibold text-rose-50 bg-rose-900/60 px-2.5 py-1 rounded-full border border-rose-200/60 cursor-pointer hover:bg-rose-900/80 transition";
+            } else {
+                // 연결 확인 중: 초록불은 실제 Firebase 조회가 성공했을 때만 켭니다.
+                syncState = "checking";
+                dot.className = "w-2 h-2 rounded-full bg-amber-200 animate-pulse";
+                text.innerText = "연결 확인 중…";
+                badge.className = "flex items-center gap-1.5 text-[11px] font-semibold text-white bg-white/15 px-2.5 py-1 rounded-full border border-white/25 transition hover:bg-white/25";
+            }
+        }
+
+        function initSyncBadgeListeners() {
+            if (initSyncBadgeListeners.done) return;
+            initSyncBadgeListeners.done = true;
+            // 비행기 모드·네트워크 끊김: 즉시 오프라인 배지로 전환
+            window.addEventListener("offline", function () {
+                if (!firebaseUrl) return;
+                setSyncState("offline");
+            });
+            // 네트워크 복귀: '연결 확인 중…'으로 두고 실제 Firebase 조회가 성공해야 초록불로 복귀
+            window.addEventListener("online", function () {
+                if (!firebaseUrl) return;
+                setSyncState("checking");
+                fetchFromFirebase(true);
+            });
         }
 
         function handleSyncBadgeClick() {
@@ -1282,6 +1329,7 @@
                 if (isAdminLoggedIn) openConfigModal();
                 else alert("Firebase DB URL을 연결하면 모든 기기에서 실시간 동기화됩니다.");
             } else {
+                if (typeof navigator === "undefined" || navigator.onLine !== false) setSyncState("checking");
                 fetchFromFirebase();
             }
         }
@@ -2326,7 +2374,7 @@
                 else if (code === "auth/user-not-found" || code === "auth/wrong-password" || code === "auth/invalid-credential" || code === "auth/invalid-login-credentials") setAdminLoginMessage("이메일 또는 비밀번호가 올바르지 않습니다.");
                 else if (code === "auth/too-many-requests") setAdminLoginMessage("시도가 많아 잠시 막혔습니다. 잠시 후 다시 시도해 주세요.");
                 else if (code === "auth/operation-not-allowed") setAdminLoginMessage("관리자 이메일 로그인이 아직 켜지지 않았습니다. Firebase Console에서 이메일/비밀번호 로그인을 활성화해 주세요.");
-                else if (code === "auth/network-request-failed") setAdminLoginMessage("인터넷 연결을 확인해 주세요.");
+                else if (code === "auth/network-request-failed") { setAdminLoginMessage("인터넷 연결을 확인해 주세요."); if (firebaseUrl) setSyncState("offline"); }
                 else setAdminLoginMessage("로그인하지 못했습니다. 이메일과 비밀번호를 확인해 주세요.");
                 if (pwdInput) { pwdInput.focus(); try { pwdInput.select(); } catch (e) {} }
             } finally {
@@ -3944,12 +3992,15 @@ function downloadAllReceipts() {
                 
                 if (res.ok) {
                     console.log("클라우드 저장 성공");
+                    if (firebaseUrl) setSyncState("online");
                     return true;
                 } else {
                     alert(`⚠️ Firebase 저장 실패 (오류 코드: ${res.status})\n총무(관리자) 로그인이 유지되는지 확인해 주세요. (관리자만 저장할 수 있습니다)`);
                     return false;
                 }
             } catch (err) {
+                // 네트워크 오류(오프라인·timeout·fetch throw)면 배지를 즉시 오프라인으로 내립니다.
+                if (firebaseUrl) setSyncState("offline");
                 alert("⚠️ 클라우드 통신 에러:\n" + err.message);
                 return false;
             } finally {
@@ -3959,11 +4010,34 @@ function downloadAllReceipts() {
 
         async function fetchFromFirebase(isSilent = false) {
             if (!firebaseUrl) return;
+            // 기기가 오프라인이면 조회를 시도하지 않고 바로 오프라인 배지로 표시합니다.
+            if (typeof navigator !== "undefined" && navigator.onLine === false) {
+                setSyncState("offline");
+                return;
+            }
+            let timer = null;
             try {
                 const endpoint = withAuthParam(firebaseUrl.replace(/\/$/, "") + "/dhc_data.json", await getIdToken());
-                const res = await fetch(endpoint);
-                if (!res.ok) return;
+                // 토큰을 받는 사이에 연결이 끊겼을 수 있습니다.
+                if (typeof navigator !== "undefined" && navigator.onLine === false) {
+                    setSyncState("offline");
+                    return;
+                }
+                const controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
+                if (controller) {
+                    // 8초 안에 응답이 없으면 timeout(네트워크 오류)으로 보고 오프라인 배지로 내립니다.
+                    timer = setTimeout(function () { try { controller.abort(); } catch (err) {} }, 8000);
+                }
+                const res = await fetch(endpoint, controller ? { signal: controller.signal } : undefined);
+                if (timer) { clearTimeout(timer); timer = null; }
+                if (!res.ok) {
+                    // 서버가 응답했지만 오류(권한 등) — 실제 동기화가 아니므로 초록불을 끕니다.
+                    setSyncState("error");
+                    return;
+                }
                 const data = await res.json();
+                // 실제 Firebase 조회가 200으로 성공했을 때만 초록 '실시간 동기화'로 표시합니다.
+                setSyncState("online");
                 if (isSavingToCloud) return; // 저장 중 끼어든 응답은 무시(되돌림 방지)
                 
                 // 데이터가 있을 때만 덮어씌움 (빈 데이터로 인한 0원 리셋 방지)
@@ -4020,7 +4094,10 @@ function downloadAllReceipts() {
                     generateDefaultKakao();
                 }
             } catch (e) {
+                if (timer) clearTimeout(timer);
                 console.error("Firebase 읽기 실패:", e);
+                // timeout·fetch throw 등 네트워크 오류: 즉시 오프라인 배지로 전환
+                if (firebaseUrl) setSyncState("offline");
             }
         }
 

@@ -3,7 +3,7 @@
    - 외부 요청(Firebase RTDB, Firebase SDK, CDN 등)은 가로채지 않고 그대로 통과시킵니다(캐시 안 함).
    - 같은 출처의 정적 파일만 캐시해 두었다가 오프라인일 때 대체로 엽니다.
    - skipWaiting + clients.claim 으로 새 버전이 즉시 적용됩니다. */
-var CACHE_NAME = 'dhctop-v8';
+var CACHE_NAME = 'dhctop-v9';
 var PRECACHE = [
   './',
   './index.html',
